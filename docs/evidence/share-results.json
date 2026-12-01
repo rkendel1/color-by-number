@@ -1,0 +1,72 @@
+[
+  {
+    "name": "The menu opens the share sheet with a preview of the picture so far",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The animation is not offered until the picture is finished",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Share hands the system share sheet a real PNG named after the picture",
+    "ok": true,
+    "detail": "{\"name\":\"cottage-garden.png\",\"size\":313403}"
+  },
+  {
+    "name": "Save to device downloads a PNG",
+    "ok": true,
+    "detail": "cottage-garden.png"
+  },
+  {
+    "name": "Copy image puts the image on the clipboard",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Print is offered for images",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The coloring page is a printable sheet: numbered outlines plus a color key, taller than the picture",
+    "ok": true,
+    "detail": "2400x3994"
+  },
+  {
+    "name": "The animation is offered once the picture is finished (when the browser can record video)",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The animation is a real video file",
+    "ok": true,
+    "detail": "cottage-garden-animation.mp4 1679558 bytes"
+  },
+  {
+    "name": "Print and copy are not offered for a video",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "My artwork has a Share button on every picture",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Backup & Restore shares a picture the same way",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "With no system share sheet, Save to device is the main button and Share is not shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "No script errors anywhere",
+    "ok": true,
+    "detail": ""
+  }
+]

@@ -1,0 +1,109 @@
+{
+  "rows": [
+    {
+      "kind": "flowers",
+      "complexity": "standard",
+      "mode": "inline",
+      "yields": false,
+      "totalMs": 535,
+      "frames": 3,
+      "medianGapMs": 132.4,
+      "p95GapMs": 410.9,
+      "maxGapMs": 410.9,
+      "framesOver50ms": 2,
+      "docChecksum": "1a27efb95686a5df",
+      "geometryChecksum": "c853aaa4d07fb3af"
+    },
+    {
+      "kind": "flowers",
+      "complexity": "standard",
+      "mode": "inline",
+      "yields": true,
+      "totalMs": 477,
+      "frames": 7,
+      "medianGapMs": 20.5,
+      "p95GapMs": 356.2,
+      "maxGapMs": 356.2,
+      "framesOver50ms": 1,
+      "docChecksum": "1a27efb95686a5df",
+      "geometryChecksum": "c853aaa4d07fb3af"
+    },
+    {
+      "kind": "flowers",
+      "complexity": "standard",
+      "mode": "worker",
+      "yields": true,
+      "totalMs": 524,
+      "frames": 32,
+      "medianGapMs": 16.7,
+      "p95GapMs": 17.4,
+      "maxGapMs": 17.5,
+      "framesOver50ms": 0,
+      "docChecksum": "1a27efb95686a5df",
+      "geometryChecksum": "c853aaa4d07fb3af"
+    },
+    {
+      "kind": "flowers",
+      "complexity": "detailed",
+      "mode": "inline",
+      "yields": true,
+      "totalMs": 1005,
+      "frames": 9,
+      "medianGapMs": 25.2,
+      "p95GapMs": 773.1,
+      "maxGapMs": 773.1,
+      "framesOver50ms": 2,
+      "docChecksum": "4273ace8036fd600",
+      "geometryChecksum": "5c13e7aee1e06d35"
+    },
+    {
+      "kind": "flowers",
+      "complexity": "detailed",
+      "mode": "worker",
+      "yields": true,
+      "totalMs": 1026,
+      "frames": 62,
+      "medianGapMs": 16.7,
+      "p95GapMs": 17.3,
+      "maxGapMs": 17.6,
+      "framesOver50ms": 0,
+      "docChecksum": "4273ace8036fd600",
+      "geometryChecksum": "5c13e7aee1e06d35"
+    },
+    {
+      "kind": "large4000x3000",
+      "complexity": "standard",
+      "mode": "inline",
+      "yields": true,
+      "totalMs": 157,
+      "frames": 7,
+      "medianGapMs": 13.6,
+      "p95GapMs": 48,
+      "maxGapMs": 48,
+      "framesOver50ms": 0,
+      "docChecksum": "3eea54d611276b54",
+      "geometryChecksum": "e2ad712f9518f100"
+    },
+    {
+      "kind": "large4000x3000",
+      "complexity": "standard",
+      "mode": "worker",
+      "yields": true,
+      "totalMs": 204,
+      "frames": 13,
+      "medianGapMs": 16.6,
+      "p95GapMs": 18.7,
+      "maxGapMs": 18.7,
+      "framesOver50ms": 0,
+      "docChecksum": "3eea54d611276b54",
+      "geometryChecksum": "e2ad712f9518f100"
+    }
+  ],
+  "sameAsNode": true,
+  "browserDecode": {
+    "width": 360,
+    "height": 480,
+    "checksum": "3a8baacad420565d",
+    "badFile": "invalid-image/normalize"
+  }
+}

@@ -1,0 +1,127 @@
+[
+  {
+    "name": "Home offers 'Color your own photo'",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The create screen offers choosing and taking a photo, and says nothing leaves the device",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Choosing a photo opens the framing step",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The Square preset makes the frame square",
+    "ok": true,
+    "detail": "354x266 -> 354x354"
+  },
+  {
+    "name": "Zooming changes what is framed",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Dragging moves the photo",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Cancel stops a conversion in progress, leaving nothing half-made",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "A live preview and the shape count appear for Standard",
+    "ok": true,
+    "detail": "146 shapes"
+  },
+  {
+    "name": "Each level gives a different page: Simple < Standard < Detailed",
+    "ok": true,
+    "detail": "{\"standard\":146,\"simple\":46,\"detailed\":186}"
+  },
+  {
+    "name": "Saving opens the new picture ready to color, with the chosen name",
+    "ok": true,
+    "detail": "Fixture dog"
+  },
+  {
+    "name": "The original photo is stored byte-for-byte unchanged",
+    "ok": true,
+    "detail": "image/png"
+  },
+  {
+    "name": "The framing and the algorithm are recorded",
+    "ok": true,
+    "detail": "{\"preset\":\"square\",\"zoom\":2.5,\"cx\":264.4067796610169,\"cy\":192.2033898305084,\"x\":192,\"y\":120,\"width\":144,\"height\":144}"
+  },
+  {
+    "name": "Coloring works on a photo picture",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The clock shows the time allowed and waits for the first colored region",
+    "ok": true,
+    "detail": "4:25"
+  },
+  {
+    "name": "A real tap starts the clock and it counts down",
+    "ok": true,
+    "detail": "4:25 -> 4:23"
+  },
+  {
+    "name": "The clock survives leaving and coming back",
+    "ok": true,
+    "detail": "4:23"
+  },
+  {
+    "name": "Finishing starts the celebration",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The celebration ends on its own and offers to watch it again",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Finishing against the clock shows stars and the time",
+    "ok": true,
+    "detail": "★★★Finished in 0:03 with 4:23 to spare"
+  },
+  {
+    "name": "A photo picture offers 'Make another version'",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "It starts from the stored original with the same framing",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "The new version is a separate picture; the first is untouched",
+    "ok": true,
+    "detail": "2 pictures"
+  },
+  {
+    "name": "Your photos are listed with the starter pictures",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Deleting a photo picture removes it with its colors and original",
+    "ok": true,
+    "detail": "{\"pics\":1,\"projects\":1}"
+  },
+  {
+    "name": "No script errors anywhere",
+    "ok": true,
+    "detail": ""
+  }
+]

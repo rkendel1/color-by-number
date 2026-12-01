@@ -1,0 +1,191 @@
+{
+  "at": "2026-12-01T17:16:44.384Z",
+  "note": "Desktop Chrome with phone-like touch emulation. Not physical-device testing.",
+  "measurements": {
+    "forceKill": [
+      {
+        "delayAfterLastTapMs": 0,
+        "filledAtKill": 60,
+        "requested": 61,
+        "durable": 60,
+        "restored": 59,
+        "lost": 1
+      },
+      {
+        "delayAfterLastTapMs": 30,
+        "filledAtKill": 60,
+        "requested": 61,
+        "durable": 61,
+        "restored": 60,
+        "lost": 0
+      },
+      {
+        "delayAfterLastTapMs": 200,
+        "filledAtKill": 60,
+        "requested": 61,
+        "durable": 61,
+        "restored": 60,
+        "lost": 0
+      }
+    ],
+    "gestures": [
+      {
+        "cpuThrottle": 1,
+        "frames": 398,
+        "gapP50": 16.7,
+        "gapP95": 17.6,
+        "gapMax": 18,
+        "over25ms": 0,
+        "over50ms": 0,
+        "accidentalFills": 0,
+        "taps": 10,
+        "tapToFrameP50": 31.6,
+        "tapToFrameMax": 32.1
+      },
+      {
+        "cpuThrottle": 4,
+        "frames": 762,
+        "gapP50": 16.7,
+        "gapP95": 17.6,
+        "gapMax": 18,
+        "over25ms": 0,
+        "over50ms": 0,
+        "accidentalFills": 0,
+        "taps": 3,
+        "tapToFrameP50": 31.8,
+        "tapToFrameMax": 32.1
+      },
+      {
+        "cpuThrottle": 6,
+        "frames": 1182,
+        "gapP50": 16.7,
+        "gapP95": 17.9,
+        "gapMax": 34.2,
+        "over25ms": 3,
+        "over50ms": 0,
+        "accidentalFills": 0,
+        "taps": 2,
+        "tapToFrameP50": 33.9,
+        "tapToFrameMax": 33.9
+      }
+    ],
+    "launch": {
+      "coldLaunchToHomeMs": 184,
+      "warmLaunchToHomeMs": 145,
+      "homeToColoringMs": 61,
+      "openExistingProjectMs": 38,
+      "library250": {
+        "artworkScreenMs": {
+          "cpu1": 1400,
+          "cpu4": 1677
+        },
+        "backupScreenMs": {
+          "cpu1": 1243,
+          "cpu4": 1310
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "Force-kill: only writes still in flight at the instant of the kill can be lost; everything acknowledged was restored",
+      "ok": true,
+      "detail": "[\"0ms after last tap: 60 filled, 1 write(s) in flight, restored 59\",\"30ms after last tap: 60 filled, 0 write(s) in flight, restored 60\",\"200ms after last tap: 60 filled, 0 write(s) in flight, restored 60\"]"
+    },
+    {
+      "name": "Force-kill: a fill is safe within 30 ms of the tap (nothing in flight after a 30 ms pause)",
+      "ok": true,
+      "detail": "[1,0,0]"
+    },
+    {
+      "name": "Force-kill: the project reopens at its own route after the kill",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Lifecycle: page frozen then resumed keeps fills, selected color, undo history and zoom",
+      "ok": true,
+      "detail": "done 12, zoom 8.17"
+    },
+    {
+      "name": "Lifecycle: after the freeze, a fresh tab at the same route finds everything saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Lifecycle: coloring works afterwards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Lifecycle: backgrounded (tab hidden) and returned: state intact and saved",
+      "ok": true,
+      "detail": "visibility was \"hidden\""
+    },
+    {
+      "name": "Rotation: landscape then portrait keeps the picture, fills and what you were looking at",
+      "ok": true,
+      "detail": "canvas in landscape 844x230; zoom 1.00 → 1.00"
+    },
+    {
+      "name": "Back navigation returns to the same project with state intact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reload at the project's route restores it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Low storage (simulated QuotaExceededError): the person is told, quietly, that saving is failing",
+      "ok": true,
+      "detail": "banner shown"
+    },
+    {
+      "name": "Low storage: coloring itself keeps working in memory",
+      "ok": true,
+      "detail": "done 22"
+    },
+    {
+      "name": "Low storage: once space returns the warning clears and everything, including fills made while failing, is saved",
+      "ok": true,
+      "detail": "requested 11, durable 11"
+    },
+    {
+      "name": "Low storage: after a reload every fill is there",
+      "ok": true,
+      "detail": "done 24"
+    },
+    {
+      "name": "SW update: the new worker takes over and the old cache is removed",
+      "ok": true,
+      "detail": "[[\"color-anything-v1\"],[\"color-anything-v2-test\"]]"
+    },
+    {
+      "name": "SW update: project data is untouched (service-worker caches never hold project data)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SW update: and the updated app still works offline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Gestures (real touch events): pinch to the limit, pan and pinch back never filled a region, at any throttle",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Gestures: frame cadence stayed smooth (no frame over 50 ms) at 1x, 4x and 6x CPU throttle",
+      "ok": true,
+      "detail": "1x: p95 17.6 max 18; 4x: p95 17.6 max 18; 6x: p95 17.9 max 34.2"
+    },
+    {
+      "name": "Measured: cold/warm launch, opening a project, and 250-project library screens (see measurements)",
+      "ok": true,
+      "detail": "{\"coldLaunchToHomeMs\":184,\"warmLaunchToHomeMs\":145,\"homeToColoringMs\":61,\"openExistingProjectMs\":38,\"library250\":{\"artworkScreenMs\":{\"cpu1\":1400,\"cpu4\":1677},\"backupScreenMs\":{\"cpu1\":1243,\"cpu4\":1310}}}"
+    }
+  ]
+}

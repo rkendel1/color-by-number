@@ -1,0 +1,156 @@
+{
+  "label": "Chrome emulating a phone (cpu throttle 6x)",
+  "at": "2026-12-01T16:44:19.206Z",
+  "touchLab": {
+    "frames": 0,
+    "framesOver25ms": 0,
+    "framesOver50ms": 0,
+    "maxGapMs": 0,
+    "tapsRegistered": 0,
+    "regionsFilled": 0,
+    "tapToNextFrameMs": null
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "platform": "MacIntel",
+    "screen": {
+      "width": 390,
+      "height": 844,
+      "availWidth": 390,
+      "availHeight": 844
+    },
+    "window": {
+      "innerWidth": 390,
+      "innerHeight": 844
+    },
+    "devicePixelRatio": 3,
+    "orientation": "portrait-primary",
+    "displayMode": "browser-tab",
+    "iosStandalone": null,
+    "secureContext": true,
+    "online": true,
+    "maxTouchPoints": 1,
+    "hardwareConcurrency": 14,
+    "deviceMemoryGB": 32,
+    "safeAreaInsets": {
+      "top": "0px",
+      "right": "0px",
+      "bottom": "0px",
+      "left": "0px"
+    },
+    "storage": {
+      "persisted": false,
+      "quotaMB": 10738,
+      "usageMB": 1
+    },
+    "serviceWorker": {
+      "supported": true,
+      "controlled": true,
+      "active": "activated"
+    },
+    "cachesAvailable": true,
+    "apis": {
+      "share": true,
+      "canShare": true,
+      "compressionStream": true,
+      "fileSystemAccess": true,
+      "offscreenCanvas": true
+    }
+  },
+  "serviceWorker": {
+    "registered": true,
+    "activeState": "activated",
+    "scope": "http://localhost:54315/",
+    "controlled": true,
+    "cacheNames": [
+      "color-anything-v1"
+    ],
+    "cachedEntries": 8,
+    "appShellCached": true
+  },
+  "indexedDb": {
+    "writes": 200,
+    "committedMs": {
+      "n": 200,
+      "p50": 0.6,
+      "p95": 1.4,
+      "max": 4.1
+    },
+    "readBackOk": true
+  },
+  "persistence": {
+    "fills": 80,
+    "requestedVersion": 80,
+    "durableWhenLastTapReturned": 80,
+    "maxVersionsBehind": 0,
+    "writes": 80,
+    "failures": 0,
+    "restoredFills": 80,
+    "allRestored": true,
+    "totalMs": 689.8
+  },
+  "backup250": {
+    "projects": 250,
+    "archiveKB": 297,
+    "exportMs": 352,
+    "readAndValidateMs": 23.5,
+    "commitMs": 130.5,
+    "restoredProjects": 250,
+    "added": 250
+  },
+  "render": {
+    "picture": "cottage-garden",
+    "regions": 99,
+    "vertices": 2210,
+    "dpr": 3,
+    "canvasPx": "1170x1440",
+    "zoom1x": {
+      "drawMs": {
+        "n": 90,
+        "p50": 0.1,
+        "p95": 0.4,
+        "max": 5.2
+      },
+      "frameGapMs": {
+        "n": 88,
+        "p50": 16.7,
+        "p95": 17.7,
+        "max": 18.2
+      },
+      "framesOver25ms": 0,
+      "framesOver50ms": 0
+    },
+    "zoom4x": {
+      "drawMs": {
+        "n": 90,
+        "p50": 0.1,
+        "p95": 0.5,
+        "max": 1.3
+      },
+      "frameGapMs": {
+        "n": 88,
+        "p50": 16.7,
+        "p95": 17.7,
+        "max": 18
+      },
+      "framesOver25ms": 0,
+      "framesOver50ms": 0
+    },
+    "zoom12x": {
+      "drawMs": {
+        "n": 90,
+        "p50": 0.1,
+        "p95": 0.6,
+        "max": 1.1
+      },
+      "frameGapMs": {
+        "n": 88,
+        "p50": 16.7,
+        "p95": 17.8,
+        "max": 18.2
+      },
+      "framesOver25ms": 0,
+      "framesOver50ms": 0
+    }
+  }
+}

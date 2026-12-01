@@ -1,0 +1,38 @@
+{
+  "name": "color-by-number",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "feltkit dev",
+    "build": "feltkit build",
+    "start": "feltkit start",
+    "test": "feltkit test",
+    "inspect": "feltkit inspect",
+    "deploy": "feltkit deploy",
+    "typecheck": "tsc --noEmit",
+    "e2e": "node scripts/e2e.mjs && node scripts/e2e-app.mjs && node --import tsx scripts/e2e-backup.mts && node --import tsx scripts/e2e-create.mts && node --import tsx scripts/e2e-share.mts",
+    "convert:gallery": "node --import tsx scripts/gallery.mts",
+    "convert:bench": "node --expose-gc --import tsx scripts/bench.mts",
+    "convert:jank": "node --import tsx scripts/jank.mts",
+    "device:lab": "node --import tsx scripts/device-lab.mts",
+    "device:check": "node --import tsx scripts/device-check-runner.mts",
+    "e2e:reliability": "node --import tsx scripts/e2e-reliability.mts"
+  },
+  "dependencies": {
+    "@feltdb/feltkit": "^0.5.4",
+    "@feltdb/webllm": ">=0.25.0 <1.0.0",
+    "@mlc-ai/web-llm": "^0.2.84",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  }
+}

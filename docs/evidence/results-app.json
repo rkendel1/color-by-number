@@ -1,0 +1,175 @@
+{
+  "at": "2026-12-01T19:26:44.917Z",
+  "results": [
+    {
+      "name": "Home: a calm launchpad with one big action",
+      "ok": true,
+      "detail": "ready in 156 ms"
+    },
+    {
+      "name": "Home: New picture, My artwork, and a small selection of ready pictures",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Home: no sign-in, streaks, points, feed or onboarding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Home: picture previews are real images, not blank",
+      "ok": true,
+      "detail": "distinct colors per thumbnail: 158,109,124,124"
+    },
+    {
+      "name": "New picture: six distinct pictures, all new",
+      "ok": true,
+      "detail": "shown in 130 ms"
+    },
+    {
+      "name": "Choosing a new picture opens it with its own project",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "coloring works in the second picture",
+      "ok": true,
+      "detail": "done=6"
+    },
+    {
+      "name": "Menu lists New picture, Restart this picture, My artwork, Home",
+      "ok": true,
+      "detail": "New picture | Beat the clock | Share or save… | Restart this picture | My artwork | Backup & Restore | Home"
+    },
+    {
+      "name": "New picture shows the one in progress and the rest new, with progress kept",
+      "ok": true,
+      "detail": "{\"cottage-garden\":\"new\",\"botanical-vase\":\"in_progress\",\"cozy-cat\":\"new\",\"mountain-lake\":\"new\",\"balloon-village\":\"new\",\"rosette\":\"new\"}"
+    },
+    {
+      "name": "My artwork: both pictures in progress with titles and status",
+      "ok": true,
+      "detail": "[\"Sleepy cat\",\"Flowers in a vase\"]"
+    },
+    {
+      "name": "My artwork: thumbnails show the colors so far",
+      "ok": true,
+      "detail": "distinct colors: 38,62"
+    },
+    {
+      "name": "Returning finds the first picture intact (fills, selected color, undo/redo, view)",
+      "ok": true,
+      "detail": "done 5, undo 5/redo 1, zoom 8.17 (was 8.17)"
+    },
+    {
+      "name": "Switching did not create duplicate projects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Restart explains what will be cleared and cannot be undone",
+      "ok": true,
+      "detail": "Restart this picture?The colors you've added to Flowers in a vase will be cleare"
+    },
+    {
+      "name": "Restart's safe choice is first and focused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Keep coloring changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Confirmed restart clears fills, completion and undo/redo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "The reset is durable and reload restores the same project",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Restart did not create or remove projects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A picture can be finished and says so quietly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Completed artwork is browsable in My artwork",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reload keeps you in My artwork",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Favorites persist and are listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Reopening a completed picture shows it finished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Delete asks first, and says it cannot be undone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Keep it leaves the picture alone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Delete removes every record of that picture and nothing else",
+      "ok": true,
+      "detail": "removed progress:p_183a64f8a44e42699fa6, project:p_183a64f8a44e42699fa6, view:p_183a64f8a44e42699fa6"
+    },
+    {
+      "name": "Home after deleting: Start coloring offers a picture not yet finished",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "The back button works between screens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Offline: My artwork loads from the device",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Offline: choose a new picture, color it, reload, work is still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Slice 1A work appears on Home as Continue, with no action from the user",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Migrated project resumes exactly: fills, selected color, undo history",
+      "ok": true,
+      "detail": "{\"projectId\":\"cottage-garden\",\"pictureId\":\"cottage-garden\",\"done\":12,\"selected\":3,\"undo\":3,\"redo\":0,\"complete\":false,\"zoom\":1}"
+    },
+    {
+      "name": "No script errors anywhere",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "at": "2026-12-01T19:27:01.819Z",
+  "results": [
+    {
+      "name": "Device A: three pictures colored (one finished) through the real UI",
+      "ok": true,
+      "detail": "cottage 18 (undo history kept), rosette finished"
+    },
+    {
+      "name": "A picture made from a photo opens and colors on the same device",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Device A has four projects and one user picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Back up everything downloads a ZIP that an independent tool accepts",
+      "ok": true,
+      "detail": "154142 bytes"
+    },
+    {
+      "name": "The manifest is readable and complete: format, version, 4 projects, user picture with its original photo",
+      "ok": true,
+      "detail": "files: 8"
+    },
+    {
+      "name": "Built-in pictures are referenced, not duplicated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Exporting one project gives just that project",
+      "ok": true,
+      "detail": "Color-Anything-rosette-2026-12-01.zip"
+    },
+    {
+      "name": "PNG export: full-resolution image rendered from the project data, not a screenshot",
+      "ok": true,
+      "detail": "2400×2400 (the screen is 780 px wide)"
+    },
+    {
+      "name": "PNG export shows the finished colors (pixel at the centre equals the palette color)",
+      "ok": true,
+      "detail": "got 240,185,74, want 240,185,74"
+    },
+    {
+      "name": "Device B is a fresh profile, and the app opens with the network off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Refused with a plain explanation: notbackup.zip",
+      "ok": true,
+      "detail": "This file can't be opened as a backup: this is not a ZIP archive (no end-of-archive record"
+    },
+    {
+      "name": "Refused with a plain explanation: flipped.zip",
+      "ok": true,
+      "detail": "pictures/mine-1/geometry.bin does not match its checksum (the file may be damaged or edite"
+    },
+    {
+      "name": "Refused with a plain explanation: newer.zip",
+      "ok": true,
+      "detail": "This backup was made by a newer version of Color Anything (backup format 2; this version u"
+    },
+    {
+      "name": "Refused with a plain explanation: truncated.zip",
+      "ok": true,
+      "detail": "This backup file looks incomplete: it ends too soon. It may be an interrupted download or "
+    },
+    {
+      "name": "Nothing was written by the refused files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Preview explains what is in the backup before anything changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cancel changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Offline restore brought back all four projects and the user's picture",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Every restored project is logically identical to the original (fills, selection, undo/redo, view, favorite, completion)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Restored cottage resumes exactly: same fills, selected color, undo/redo and zoom",
+      "ok": true,
+      "detail": "done 18, undo 18/redo 2, zoom 8.17"
+    },
+    {
+      "name": "…and can be colored further, offline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "The restored photo-made picture opens, and colors, offline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "My artwork lists everything, favorite and finished included",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "The favorite survived the move",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Restoring again shows what is identical or changed, with safe defaults (skip identical, copy changed)",
+      "ok": true,
+      "detail": "[\"Restore as a copy\",\"Skip\",\"Restore as a copy\",\"Skip\"]"
+    },
+    {
+      "name": "Restore-as-copy adds a copy of each changed project and leaves the original colored work untouched",
+      "ok": true,
+      "detail": "6 projects"
+    },
+    {
+      "name": "Retrying the same restore does not create another copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Replace is blocked until the person explicitly confirms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "After confirmation, that one project is replaced with the backup's state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A failing IndexedDB batch is rolled back completely (verified in a real browser)",
+      "ok": true,
+      "detail": "20 keys before and after"
+    },
+    {
+      "name": "A valid batch commits",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "No script errors anywhere",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
