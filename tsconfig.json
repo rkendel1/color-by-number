@@ -23,6 +23,7 @@
     "src",
     "feltkit",
     "tests",
+    "shared",
     "vite.config.ts"
   ]
 }

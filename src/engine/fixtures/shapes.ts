@@ -1,4 +1,4 @@
-import type { Point } from "../types.js";
+import type { Point } from "../types";
 
 const TAU = Math.PI * 2;
 

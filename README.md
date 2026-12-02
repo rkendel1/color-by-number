@@ -3,14 +3,19 @@
 When you're bored, make something. A calm color-by-number: open it, start coloring, stop whenever.
 No account, no onboarding, no streaks, no network needed to color.
 
+**Play with a friend:** take turns coloring one picture. Start a game, send the link; your friend opens it in any
+browser, picks a name and plays. No app or account for them. See [docs/play-with-a-friend.md](docs/play-with-a-friend.md).
+
 Built on [FeltKit](https://www.npmjs.com/package/@feltdb/feltkit) (scaffolded with `npm create feltkit@latest`).
 Needs **Node 26+** (`nvm use 26`).
 
 ```bash
 npm install
 npm run dev        # app + FeltKit dev server (Studio link is printed)
-npm test           # unit tests (engine) + the scaffold's FeltKit tests
+npm test           # unit tests (engine) + friend-game tests on a real FeltDB
 npm run typecheck
+npm run e2e:friends            # two browsers playing a friend game against a running instance
+npx feltkit build ios          # native bundle (also: android); then npm run typecheck:native
 npm run build && npm run e2e   # real-browser checks (coloring, navigation, backup/restore) on the production build; writes docs/evidence/
 npm run convert:gallery        # conversion sheets (docs/conversion); also convert:bench, convert:jank
 ```
@@ -36,14 +41,18 @@ native target is a thin client of a server instance with no offline writes, whic
 | Offline | `public/sw.js`, `manifest.webmanifest` | App shell cached after first load |
 | Fixture page | `src/engine/fixtures/cottage.ts` | ~100 regions, built from code, deterministic |
 | Image-to-coloring engine (Slice 2) | `src/conversion/` | Standalone and deterministic; not wired into the app yet. See [docs/conversion/](docs/conversion/README.md) |
-| FeltKit backend | `feltkit/`, `native/` | Still the scaffold's task-manager sample. **Not used by coloring.** Kept for the future sync adapter; will be replaced |
+| Play with a friend | `feltkit/games.ts`, `shared/friendGame.ts`, `src/friends/` | Games and every turn in the starter's FeltDB; the friend joins by a FeltKit guest link. The only part that talks to a server, loaded only when opened |
+| Native app (iOS/Android) | `native/` | React Native + Expo via `feltkit build ios\|android`: pictures, coloring (SVG, pinch/pan/tap through the shared engine), friend games, sharing, haptics, turn notifications. Bundles build; not yet run on a device |
+| FeltKit gaps | [docs/feltkit-gaps.md](docs/feltkit-gaps.md) | What FeltKit lacks for this (guest redeem API, push, silent notification drop, native typecheck/Metro, host gating) |
 
-FeltDB is a future sync/backup target, not the authority for a fill. Sync would plug in beside `ProgressPersistence`
+For coloring on your own, FeltDB is a future sync/backup target, not the authority for a fill (for a friend game it is the
+authority: the server checks every turn). Sync would plug in beside `ProgressPersistence`
 without touching the engine.
 
 ## Not yet built
 
-Importing a photo through the UI (the conversion engine exists but is not connected), sharing, automatic backup reminders, native build. `?debug` on the URL exposes `window.__ca`
+Automatic backup reminders; push notifications when the app or tab is closed (FeltKit gap G2); the native app on a real
+device (bundles compile, see docs/feltkit-gaps.md); playing a photo picture with a friend (starter pictures only). `?debug` on the URL exposes `window.__ca`
 (session + controller) for the e2e script.
 
 

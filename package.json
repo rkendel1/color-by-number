@@ -11,13 +11,15 @@
     "inspect": "feltkit inspect",
     "deploy": "feltkit deploy",
     "typecheck": "tsc --noEmit",
-    "e2e": "node scripts/e2e.mjs && node scripts/e2e-app.mjs && node --import tsx scripts/e2e-backup.mts && node --import tsx scripts/e2e-create.mts && node --import tsx scripts/e2e-share.mts",
+    "e2e": "node scripts/e2e.mjs && node scripts/e2e-app.mjs && node --import tsx scripts/e2e-backup.mts && node --import tsx scripts/e2e-create.mts && node --import tsx scripts/e2e-share.mts && node --import tsx scripts/e2e-friends.mts",
     "convert:gallery": "node --import tsx scripts/gallery.mts",
     "convert:bench": "node --expose-gc --import tsx scripts/bench.mts",
     "convert:jank": "node --import tsx scripts/jank.mts",
     "device:lab": "node --import tsx scripts/device-lab.mts",
     "device:check": "node --import tsx scripts/device-check-runner.mts",
-    "e2e:reliability": "node --import tsx scripts/e2e-reliability.mts"
+    "e2e:reliability": "node --import tsx scripts/e2e-reliability.mts",
+    "typecheck:native": "node scripts/typecheck-native.mjs",
+    "e2e:friends": "node --import tsx scripts/e2e-friends.mts"
   },
   "dependencies": {
     "@feltdb/feltkit": "^0.5.4",

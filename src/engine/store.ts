@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type ColoringSession, type SavedProgress, type Settings } from "./session.js";
+import { DEFAULT_SETTINGS, type ColoringSession, type SavedProgress, type Settings } from "./session";
 
 /** The only storage the app needs: small values by key. IndexedDB in the browser, a Map in tests. */
 export interface KeyValueStore {

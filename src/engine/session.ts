@@ -1,4 +1,4 @@
-import type { ColoringPage, ColoringRegion } from "./types.js";
+import type { ColoringPage, ColoringRegion } from "./types";
 
 /** How many fills can be undone. Older ones simply stay filled. */
 export const HISTORY_LIMIT = 300;
@@ -30,6 +30,8 @@ export type TapResult =
   | { kind: "none" }
   | { kind: "already"; regionId: number }
   | { kind: "wrong"; regionId: number; correctColorId: number }
+  /** A gate (setGate) said no: e.g. it is the other player's turn. Nothing changed. */
+  | { kind: "blocked"; regionId: number }
   | { kind: "filled"; regionId: number; colorId: number; autoSelected: boolean; completedColor: boolean; completedPage: boolean };
 
 /** All coloring state and rules. No DOM, no storage, no network: the UI and persistence observe it. */
@@ -44,6 +46,7 @@ export class ColoringSession {
   private readonly left = new Map<number, number>();
   private readonly listeners = new Set<() => void>();
   private ticks = 0;
+  private gate: ((region: ColoringRegion) => boolean) | null = null;
 
   readonly page: ColoringPage;
   private readonly now: () => string;
@@ -114,11 +117,20 @@ export class ColoringSession {
     this.emit();
   }
 
+  /**
+   * Decides whether a fill may happen at all (playing with a friend: only on your turn, at most a turn's worth). Applies
+   * to taps and redo; undo is always allowed. Null removes it.
+   */
+  setGate(gate: ((region: ColoringRegion) => boolean) | null): void {
+    this.gate = gate;
+  }
+
   /** A tap on the page. `regionId` is whatever hit testing found there (or null for the margin). Safe to repeat. */
   tapRegion(regionId: number | null): TapResult {
     const region = regionId === null ? undefined : this.byId.get(regionId);
     if (!region) return { kind: "none" };
     if (this.filled.has(region.id)) return { kind: "already", regionId: region.id };
+    if (this.gate && !this.gate(region)) return { kind: "blocked", regionId: region.id };
     let autoSelected = false;
     if (this.settings.autoSelect && this.selected !== region.paletteId) {
       this.selected = region.paletteId;
@@ -156,6 +168,7 @@ export class ColoringSession {
     const id = this.redoStack.pop();
     if (id === undefined) return null;
     const region = this.byId.get(id)!;
+    if (this.gate && !this.gate(region)) return (this.redoStack.push(id), null);
     this.fill(region);
     this.undoStack.push(id);
     this.selected = region.paletteId;

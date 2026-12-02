@@ -1,10 +1,10 @@
-import { buildCottagePage } from "../engine/fixtures/cottage.js";
-import type { ColoringPage } from "../engine/types.js";
-import { buildBalloonPage } from "./balloon.js";
-import { buildBotanicalPage } from "./botanical.js";
-import { buildCatPage } from "./cat.js";
-import { buildLakePage } from "./lake.js";
-import { buildRosettePage } from "./rosette.js";
+import { buildCottagePage } from "../engine/fixtures/cottage";
+import type { ColoringPage } from "../engine/types";
+import { buildBalloonPage } from "./balloon";
+import { buildBotanicalPage } from "./botanical";
+import { buildCatPage } from "./cat";
+import { buildLakePage } from "./lake";
+import { buildRosettePage } from "./rosette";
 
 /**
  * A picture is a reusable coloring template: geometry and palette, no one's progress. A *project* (see src/projects)

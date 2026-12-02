@@ -1,4 +1,4 @@
-import type { PinchState } from "./viewport.js";
+import type { PinchState } from "./viewport";
 
 export interface GestureHandlers {
   onTap(x: number, y: number): void;

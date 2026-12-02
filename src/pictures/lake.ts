@@ -1,6 +1,6 @@
-import { buildPage } from "../engine/page.js";
-import type { ColoringPage, Point } from "../engine/types.js";
-import { blob, cloud, ellipse, landscape, poly, rect, circle } from "../engine/fixtures/shapes.js";
+import { buildPage } from "../engine/page";
+import type { ColoringPage, Point } from "../engine/types";
+import { blob, cloud, ellipse, landscape, poly, rect, circle } from "../engine/fixtures/shapes";
 
 const PALETTE = [
   { id: 1, hex: "#7aa7d6", name: "High sky" },

@@ -1,7 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
+import { captureInvite } from "./friends/invite";
 import "./styles.css";
+
+// A friend's game link (`/?guest=…&game=…`) opens the join screen. Nothing else here talks to a server.
+captureInvite();
 
 // Coloring needs no server and no session, so nothing here talks to FeltKit at startup.
 createRoot(document.getElementById("root")!).render(

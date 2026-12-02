@@ -1,6 +1,6 @@
 // Keeps the app on the device so it opens and works with no network. Coloring never calls a server; this only makes
 // the app itself (page, scripts, styles, icons) available offline after the first visit.
-const CACHE = "color-anything-v1";
+const CACHE = "color-anything-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 // FeltKit's own endpoints are never cached.
 const SKIP = /^\/(_feltkit|appport|mcp|api)(\/|$)/;
@@ -61,6 +61,24 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => undefined);
       return cached ?? (await refresh) ?? Response.error();
+    })(),
+  );
+});
+
+// "It's your turn" (src/friends/notify.ts): tapping it brings the game's tab forward, or opens it.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? "/", self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((w) => w.url === url) ?? windows[0];
+      if (open) {
+        await open.focus();
+        if (open.url !== url && "navigate" in open) await open.navigate(url);
+        return;
+      }
+      await self.clients.openWindow(url);
     })(),
   );
 });

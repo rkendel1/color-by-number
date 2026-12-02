@@ -1,5 +1,8 @@
 # Slice 0 — Native target audit
 
+> Update: the native app now exists (`native/`) and both bundles build. Gaps found since are in
+> [feltkit-gaps.md](feltkit-gaps.md) (G8–G11 are native).
+
 Audited: `create-feltkit@0.5.4` (`tasks` template), `@feltdb/feltkit@0.5.4`, on macOS, Xcode 27.0, Node 26.14.0.
 Sources: `node_modules/@feltdb/feltkit/docs/NATIVE.md`, `dist/native/build.js`, and commands run in this repo.
 
