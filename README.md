@@ -20,8 +20,12 @@ npm run build && npm run e2e   # real-browser checks (coloring, navigation, back
 npm run convert:gallery        # conversion sheets (docs/conversion); also convert:bench, convert:jank
 ```
 
-Open it on a phone: run `npm run build && npx feltkit start`, then visit the machine's address (Add to Home Screen
-for a full-screen app). The service worker caches the app after the first visit, so it also works offline.
+Open it on a phone: run `npm run build && npx feltkit start`, then visit the machine's address. Coloring works there.
+Offline use (the service worker) needs https, or `localhost`.
+
+Signing in (only needed to start a game with a friend) also needs https in production: the session cookie is `Secure`, so
+over plain http the browser drops it (Chrome makes an exception for `localhost`). To try it on your own network over
+http, start with `ALLOW_HTTP_SIGN_IN=1 npx feltkit start`. The session is then sent unencrypted: local testing only.
 
 ## Architecture (Slice 1A)
 

@@ -59,6 +59,17 @@ function Unreachable() {
   );
 }
 
+/**
+ * A sign-in can succeed on the server and still leave the browser signed out: over plain http the browser may throw away
+ * the (Secure) session cookie, and FeltKit reports nothing. So ask the server who we are before believing it.
+ */
+async function sessionKept(): Promise<boolean> {
+  return !!(await friendsClient().session()).principal;
+}
+
+const NOT_KEPT =
+  "The server accepted that, but this browser didn't keep you signed in. This usually means the page was opened over plain http: use an https address, or Chrome at http://localhost.";
+
 // ---------------------------------------------------------------- lobby (the person starting games)
 
 function Lobby({ start }: { start?: string }) {
@@ -66,6 +77,14 @@ function Lobby({ start }: { start?: string }) {
   const { session, signInAsDevUser, signOut, refresh } = useSession();
   const principal = session?.principal ?? null;
   const host = !!principal && can(session?.permissions ?? [], "games.host");
+  const [notKept, setNotKept] = useState(false);
+  const signedIn = () => {
+    refresh();
+    sessionKept().then(
+      (kept) => setNotKept(!kept),
+      () => {}, // unreachable: the server check on this screen says so
+    );
+  };
   return (
     <main className="screen friends" data-testid="friends-lobby">
       <ScreenHeader title="Play with a friend" subtitle="Take turns coloring one picture. Your friend just opens a link: no app, no account." />
@@ -81,13 +100,18 @@ function Lobby({ start }: { start?: string }) {
           {session.devUsers?.length ? (
             <div className="dev-users">
               {session.devUsers.map((u) => (
-                <button key={u.id} className="quiet" data-testid={`dev-${u.id}`} onClick={() => void signInAsDevUser(u.id).then(refresh)}>
+                <button key={u.id} className="quiet" data-testid={`dev-${u.id}`} onClick={() => void signInAsDevUser(u.id).then(signedIn)}>
                   Continue as {u.name}
                 </button>
               ))}
             </div>
           ) : null}
-          {session.accounts ? <SignIn className="feltkit-signin" title="Your account" onSignedIn={refresh} /> : null}
+          {notKept ? (
+            <p className="friends-error" role="alert" data-testid="session-not-kept">
+              {NOT_KEPT} If you were creating an account, it exists now: sign in with it once you're there.
+            </p>
+          ) : null}
+          {session.accounts ? <SignIn className="feltkit-signin" title="Your account" onSignedIn={signedIn} /> : null}
         </section>
       )}
     </main>
@@ -261,8 +285,11 @@ function Join() {
       await redeemGuest(invite.token, name.trim());
       rememberName(name.trim());
       refresh();
-      const client = friendsClient();
-      await client.session(); // picks up the new session's CSRF token before the first write
+      // Also picks up the new session's CSRF token before the first write.
+      if (!(await sessionKept())) {
+        setError(NOT_KEPT);
+        return;
+      }
       if (invite.gameId) await join({ gameId: invite.gameId });
       clearInvite();
       if (invite.gameId) navigate({ name: "play", gameId: invite.gameId }, { replace: true });
