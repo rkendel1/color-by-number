@@ -2,9 +2,8 @@
 /* eslint-disable */
 import { createApi } from "@feltdb/feltkit/client";
 import type * as app_module from "../app.js";
+import type * as games_module from "../games.js";
 import type * as inbox_module from "../inbox.js";
-import type * as projects_module from "../projects.js";
-import type * as tasks_module from "../tasks.js";
 
 /** Typed references to every query and mutation. Type-only imports: no backend code reaches the browser. */
-export const api = createApi<{ "app": typeof app_module; "inbox": typeof inbox_module; "projects": typeof projects_module; "tasks": typeof tasks_module }>();
+export const api = createApi<{ "app": typeof app_module; "games": typeof games_module; "inbox": typeof inbox_module }>();

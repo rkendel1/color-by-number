@@ -1,73 +1,72 @@
 /**
- * The application: its name, who may do what, and its data.
+ * The application's server side: who may do what, and the data FeltDB keeps.
  *
- * Everything here is stored in one FeltDB instance per environment. In development
- * that is .feltkit/development/state — run `npx feltkit inspect` to see it.
+ * Coloring on your own never touches this: it runs on the device with no account and no network (see README). This is
+ * only for **playing with a friend**: a game both people can reach lives in this app's FeltDB instance, owned by the
+ * person who started it. In development that is .feltkit/development/state (`npx feltkit inspect`).
  */
 import { feltkit, s } from "@feltdb/feltkit";
 
+const DAY = 24 * 3_600_000;
+
 export const app = feltkit({
   name: "color-by-number",
-  description: "A small task manager that demonstrates the whole FeltKit platform.",
-  // Roles grant AppPort permissions. "tasks.*" grants every tasks.<x> permission.
+  description: "Color Anything: color-by-number, alone on your device or turn by turn with a friend.",
   roles: {
-    // Members use the app and Studio's agent (feltkit.agent.*: create, approve, and follow agent tasks).
-    // notifications.*: a principal reads, marks, and dismisses only its own notifications.
-    // webhooks.emit + webhooks.deliver: their changes notify registered endpoints (task.created,
-    // task.completed); each delivery runs as the person whose change emitted it.
-    member: ["projects.*", "tasks.*", "files.*", "notifications.*", "webhooks.emit", "webhooks.deliver", "feltkit.agent.*"],
-    // Viewers read. They can see agent tasks but not start or approve them.
-    viewer: ["projects.read", "tasks.read", "files.read", "notifications.read", "feltkit.agent.read"],
-    // Agents can read, complete tasks, and leave notes. They cannot create or delete.
-    // feltkit.agent.*: discover the app (feltkit_context), work tasks, propose actions; a person approves.
-    agent: ["projects.read", "tasks.read", "tasks.complete", "tasks.note", "files.read", "files.write", "notifications.send", "webhooks.emit", "webhooks.deliver", "feltkit.agent.*"],
-    // Admins configure the app in Studio → Services: the model (intelligence.*), stored
-    // credentials (credential.*), configuration, API keys, webhooks, jobs, and schedules.
-    // Credentials are stored by reference; the value never enters FeltDB.
-    // feltkit.operations.*: in production, admins are Studio's operators (npx feltkit operator grant).
-    admin: ["intelligence.*", "credential.*", "configuration.*", "apikeys.*", "webhooks.*", "jobs.*", "schedules.*", "feltkit.operations.*"],
+    // People with an account start games, invite a friend and see their own inbox.
+    member: ["games.*", "notifications.*"],
+    // A friend who opened a game link: no account, reaches only that one game (resource-bound functions in games.ts).
+    // notifications.send: afterCommit effects run as the caller, so the friend's turn can only tell the starter if the
+    // friend may send (docs/feltkit-gaps.md, G5). A guest still reaches nothing but its own game's functions.
+    friend: ["games.play", "notifications.send"],
+    admin: ["configuration.*", "feltkit.operations.*"],
   },
-  // People sign up and sign in with an e-mail address and a password (stored in this app's FeltDB;
-  // only a hash of the password). A new account is a member.
-  auth: { accounts: { roles: ["member"] } },
-  // Development-only identities. Sign in as them from the app or the dashboard.
+  auth: {
+    // The person starting a game signs up / in with an e-mail address and a password. A new account is a member.
+    accounts: { roles: ["member"] },
+    // The friend needs no account and no app: a guest link admits them to one game. A link lasts 30 days (FeltKit's
+    // maximum); each visit through it gives a guest session of at most 12 hours (FeltKit's limit; see docs/feltkit-gaps.md).
+    guests: { roles: ["friend"], ttlMs: 30 * DAY },
+  },
   dev: {
     users: [
       { id: "ada", name: "Ada Lovelace", roles: ["member", "admin"] },
-      { id: "grace", name: "Grace Hopper", roles: ["viewer"] },
+      { id: "sam", name: "Sam Rivera", roles: ["member"] },
     ],
   },
-  // AppPort Services, stored in this app's FeltDB instance, each configured in Studio →
-  // Services. Intelligence is the model the agent decides with (Studio → Models).
   services: {
-    files: true,
-    // The types this app sends; Studio offers them when you send one by hand.
-    notifications: { types: ["task.completed"] },
+    // "It's your turn" and "your friend joined", in the starter's inbox (Studio offers these types when sending by hand).
+    notifications: { types: ["game.your-turn", "game.joined", "game.finished"] },
     configuration: true,
-    // A request authenticated by an API key holds these roles.
-    apiKeys: { roles: ["member"] },
-    // The events this app emits (feltkit/tasks.ts); Studio offers them when you register an endpoint.
-    webhooks: { events: ["task.created", "task.completed"] },
-    // Job type → the mutation that runs it, as the principal that queued it, with retries.
-    jobs: { handlers: { "projects.clear-completed": "projects:clearCompleted" } },
-    schedules: true,
-    intelligence: true,
   },
 });
 
-export const projects = app.collection("projects", {
-  name: s.string({ minLength: 1, maxLength: 80 }),
+/** One picture colored together. `filled` is the authoritative set of colored regions, checked turn by turn. */
+export const games = app.collection("games", {
+  pictureId: s.string({ minLength: 1, maxLength: 80 }),
+  title: s.string({ minLength: 1, maxLength: 120 }),
+  hostId: s.string(),
+  hostName: s.string({ maxLength: 80 }),
+  friendName: s.optional(s.string({ maxLength: 80 })),
+  /** The guest link the friend's seat belongs to (a new invitation replaces it). */
+  friendLinkId: s.optional(s.string()),
+  status: s.enum(["waiting", "playing", "done"]),
+  turn: s.enum(["host", "friend"]),
+  turnNumber: s.integer({ minimum: 0 }),
+  filled: s.array(s.integer({ minimum: 0 })),
+  total: s.integer({ minimum: 1 }),
   createdAt: s.number(),
-  createdBy: s.string(),
+  updatedAt: s.number(),
+  completedAt: s.optional(s.number()),
 });
 
-export const tasks = app.collection("tasks", {
-  projectId: s.string(),
-  title: s.string({ minLength: 1, maxLength: 200 }),
-  details: s.optional(s.string({ maxLength: 4000 })),
-  done: s.boolean(),
-  createdAt: s.number(),
-  createdBy: s.string(),
-  completedAt: s.optional(s.number()),
-  completedBy: s.optional(s.string()),
+/** Every turn ever played, kept as the game's history (who colored what, when). Never rewritten. */
+export const turns = app.collection("turns", {
+  gameId: s.string(),
+  number: s.integer({ minimum: 1 }),
+  seat: s.enum(["host", "friend"]),
+  by: s.string(),
+  name: s.string({ maxLength: 80 }),
+  regions: s.array(s.integer({ minimum: 0 })),
+  at: s.number(),
 });

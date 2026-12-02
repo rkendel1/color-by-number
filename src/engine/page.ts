@@ -1,5 +1,5 @@
-import { computeLabel, polygonArea, polygonBBox, RegionIndex } from "./geometry.js";
-import type { ColoringPage, ColoringRegion, PaletteColor, Point } from "./types.js";
+import { computeLabel, polygonArea, polygonBBox, RegionIndex } from "./geometry";
+import type { ColoringPage, ColoringRegion, PaletteColor, Point } from "./types";
 
 export interface PageSpec {
   id: string;

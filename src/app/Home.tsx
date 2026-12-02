@@ -77,6 +77,11 @@ export function Home() {
         <span>Turn a pet, a drawing or a place you love into a coloring page</span>
       </button>
 
+      <button className="door wide friends-door" onClick={() => navigate({ name: "friends" })} data-testid="home-friends">
+        <strong>Play with a friend</strong>
+        <span>Take turns on one picture. Send a link: they don't need the app</span>
+      </button>
+
       <nav className="doors" aria-label="Pictures">
         <button className="door" onClick={() => navigate({ name: "pictures" })}>
           <strong>New picture</strong>

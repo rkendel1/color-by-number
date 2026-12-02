@@ -1,4 +1,4 @@
-import type { Rect } from "./types.js";
+import type { Rect } from "./types";
 
 /** Maps image coordinates to screen (CSS pixel) coordinates: screen = image * scale + translate. */
 export interface Viewport {

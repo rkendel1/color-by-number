@@ -291,3 +291,27 @@ label.quiet.big { background: color-mix(in srgb, var(--accent) 16%, transparent)
 .share-actions .primary { margin: 0; }
 .share-actions .quiet { padding: 13px 18px; }
 .seg button:disabled { opacity: 0.45; }
+
+/* Play with a friend (src/friends) */
+.friends-note { background: var(--card); border-radius: 18px; padding: 16px; margin-top: 14px; box-shadow: 0 1px 8px rgba(90, 70, 50, 0.08); }
+.friends-note p { margin: 4px 0 0; }
+.friends-error { color: #8a3b1f; margin-top: 10px; }
+.friends-signin { display: grid; gap: 12px; }
+.dev-users { display: flex; flex-wrap: wrap; gap: 8px; }
+.feltkit-signin { background: var(--card); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.feltkit-signin input { padding: 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; }
+.feltkit-signin button { padding: 12px; border-radius: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.door.notify { background: var(--card); }
+.badge.turn { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--ink); }
+.muted { color: var(--muted); }
+.dialog.pick { max-width: 640px; max-height: 88dvh; overflow-y: auto; }
+.dialog.pick .grid { margin-top: 12px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.invite-link { width: 100%; margin-top: 12px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 0.85rem; background: var(--paper); color: var(--ink); }
+.join-form { display: grid; gap: 8px; margin-top: 18px; }
+.join-form input { padding: 14px; border-radius: 14px; border: 1px solid var(--line); font: inherit; font-size: 1.1rem; background: var(--card); color: var(--ink); }
+.turnbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px calc(14px + var(--right)) 6px calc(14px + var(--left)); background: var(--card); border-top: 1px solid var(--line); }
+.turnbar .primary { margin: 0; width: auto; padding: 12px 18px; font-size: 1rem; }
+.waiting { background: var(--card); border-top: 1px solid var(--line); padding: 14px calc(16px + var(--right)) calc(var(--bottom) + 14px) calc(16px + var(--left)); text-align: center; }
+.waiting p { margin: 0 0 8px; color: var(--muted); }
+.quiet.small { padding: 8px 12px; font-size: 0.85rem; }
+.boot.small { height: 80px; }

@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 
 /** Hash routes: back button, reload and offline all work with no server involvement. */
-export type Route = { name: "home" } | { name: "pictures" } | { name: "artwork" } | { name: "backup" } | { name: "device-check" } | { name: "create"; from?: string } | { name: "color"; projectId: string };
+export type Route = { name: "home" } | { name: "pictures" } | { name: "artwork" } | { name: "backup" } | { name: "device-check" } | { name: "create"; from?: string } | { name: "color"; projectId: string }
+  // Play with a friend (src/friends): the lobby (optionally starting a game on a picture), one game, and a friend's landing page.
+  | { name: "friends"; start?: string }
+  | { name: "play"; gameId: string }
+  | { name: "join" };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#/, "").split("/").filter(Boolean);
@@ -10,6 +14,9 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "backup") return { name: "backup" };
   if (parts[0] === "device-check") return { name: "device-check" };
   if (parts[0] === "create") return parts[1] ? { name: "create", from: decodeURIComponent(parts[1]) } : { name: "create" };
+  if (parts[0] === "friends") return parts[1] === "new" && parts[2] ? { name: "friends", start: decodeURIComponent(parts[2]) } : { name: "friends" };
+  if (parts[0] === "play" && parts[1]) return { name: "play", gameId: decodeURIComponent(parts[1]) };
+  if (parts[0] === "join") return { name: "join" };
   if (parts[0] === "color" && parts[1]) return { name: "color", projectId: decodeURIComponent(parts[1]) };
   return { name: "home" };
 }
@@ -28,6 +35,12 @@ export function routeHref(route: Route): string {
       return route.from ? `#/create/${encodeURIComponent(route.from)}` : "#/create";
     case "color":
       return `#/color/${encodeURIComponent(route.projectId)}`;
+    case "friends":
+      return route.start ? `#/friends/new/${encodeURIComponent(route.start)}` : "#/friends";
+    case "play":
+      return `#/play/${encodeURIComponent(route.gameId)}`;
+    case "join":
+      return "#/join";
     default:
       return "#/";
   }

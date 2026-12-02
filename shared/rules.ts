@@ -10,9 +10,17 @@ export function can(granted: string[], permission: string): boolean {
 
 /** A failed call, as a sentence for the person. */
 export function describe(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
-  if (e?.code === "FORBIDDEN") return `Not allowed: ${e.message}. Switch to a member to make changes.`;
+  const e = error as { code?: string; message?: string; hint?: string } | null;
+  if (e?.hint === "GUEST_LINK") return "This game link has expired or was withdrawn. Ask your friend to send a new one.";
   if (e?.code === "UNAUTHORIZED") return "Sign in to continue.";
-  if (e?.code === "CONFLICT") return e.message ?? "That changed elsewhere.";
+  if (e?.code === "FORBIDDEN") return `Not allowed: ${e.message}`;
+  if (e?.code === "CONFLICT") return "The game moved on while you were coloring. Here is the latest.";
+  if (e?.code === "UNAVAILABLE" || e?.code === "NETWORK") return "Can't reach the game right now. Check your connection and try again.";
   return e?.message ?? String(error);
+}
+
+/** Whether the friend's guest session has ended (it lasts at most 12 hours): they need to open the link again. */
+export function needsLinkAgain(error: unknown): boolean {
+  const e = error as { code?: string } | null;
+  return e?.code === "UNAUTHORIZED";
 }

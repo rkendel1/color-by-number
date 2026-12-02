@@ -1,5 +1,13 @@
 {
-  "name": "Tasks",
-  "bundleIdentifier": "dev.feltkit.example.tasks",
-  "scheme": "feltkit-tasks"
+  "name": "Color Anything",
+  "bundleIdentifier": "com.kendelconsulting.coloranything",
+  "package": "com.kendelconsulting.coloranything",
+  "scheme": "coloranything",
+  "dependencies": {
+    "react-native-svg": "15.16.0",
+    "react-native-safe-area-context": "5.11.1",
+    "expo-haptics": "58.0.8",
+    "expo-notifications": "58.1.10",
+    "expo-file-system": "58.0.15"
+  }
 }

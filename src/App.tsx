@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { AppContext, useApp } from "./app/AppContext";
 import { Artwork } from "./app/Artwork";
 import { Home } from "./app/Home";
@@ -17,6 +17,9 @@ import { loadChallenge, saveChallenge } from "./projects/challenge";
 import { ProjectRepository } from "./projects/repository";
 import type { SavedView } from "./ui/controller";
 import { Workspace } from "./Workspace";
+
+// Playing with a friend is the one part that talks to a server: its screens and the FeltKit client load only when opened.
+const FriendsRoot = lazy(() => import("./friends/FriendsRoot"));
 
 export function App() {
   const services = useMemo(() => {
@@ -48,6 +51,11 @@ export function App() {
       {route.name === "device-check" && <DeviceCheck />}
       {route.name === "create" && <Create key={route.from ?? "new"} from={route.from} />}
       {route.name === "color" && <ProjectScreen key={route.projectId} projectId={route.projectId} />}
+      {(route.name === "friends" || route.name === "play" || route.name === "join") && (
+        <Suspense fallback={<div className="boot" aria-busy="true" />}>
+          <FriendsRoot route={route} />
+        </Suspense>
+      )}
     </AppContext.Provider>
   );
 }

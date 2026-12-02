@@ -176,3 +176,23 @@ test("palette counts on the real fixture add up while coloring it completely", (
   assert.equal(s.isComplete, true);
   assert.ok(page.palette.every((c) => s.remaining(c.id) === 0));
 });
+
+test("a gate blocks fills (and redo) without changing anything; undo still works", () => {
+  const s = new ColoringSession(buildCottagePage(), null, { autoSelect: true });
+  const [a, b] = s.page.regions;
+  let open = true;
+  s.setGate(() => open);
+  assert.equal(s.tapRegion(a!.id).kind, "filled");
+  open = false;
+  const before = s.version;
+  assert.deepEqual(s.tapRegion(b!.id), { kind: "blocked", regionId: b!.id });
+  assert.equal(s.version, before);
+  assert.equal(s.isFilled(b!.id), false);
+  assert.equal(s.undo(), a!.id, "undo is never gated");
+  assert.equal(s.redo(), null, "redo is a fill, so it is gated");
+  assert.equal(s.canRedo, true, "and stays available for when the gate opens");
+  open = true;
+  assert.equal(s.redo(), a!.id);
+  s.setGate(null);
+  assert.equal(s.tapRegion(b!.id).kind, "filled");
+});

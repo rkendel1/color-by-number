@@ -1,4 +1,4 @@
-import type { ColoringRegion, Point, Rect } from "./types.js";
+import type { ColoringRegion, Point, Rect } from "./types";
 
 export function polygonArea(poly: readonly Point[]): number {
   let sum = 0;

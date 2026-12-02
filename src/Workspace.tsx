@@ -269,6 +269,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
               ) : (
                 <MenuItem label="Beat the clock" hint="A countdown, with stars for finishing fast" onClick={() => (setMenu(false), setPaceDialog(true))} />
               ))}
+            {!userPictureId && <MenuItem label="Play this with a friend" hint="Take turns on a fresh copy. They just open a link" onClick={() => navigate({ name: "friends", start: session.page.id })} />}
             <MenuItem label="Share or save…" hint="Send it, save it, copy it or print it" onClick={() => (setMenu(false), setSharing(true))} />
             <MenuItem label="Restart this picture" hint="Clear colors and start over" onClick={() => (setMenu(false), setConfirmRestart(true))} />
             {userPictureId && <MenuItem label="Make another version" hint="Same photo, a different detail or framing" onClick={() => navigate({ name: "create", from: userPictureId })} />}

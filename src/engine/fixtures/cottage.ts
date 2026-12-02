@@ -1,6 +1,6 @@
-import { buildPage } from "../page.js";
-import type { ColoringPage, Point } from "../types.js";
-import { blob, circle, cloud, ellipse, landscape, poly, rect, ribbon, transform } from "./shapes.js";
+import { buildPage } from "../page";
+import type { ColoringPage, Point } from "../types";
+import { blob, circle, cloud, ellipse, landscape, poly, rect, ribbon, transform } from "./shapes";
 
 const W = 1000;
 const H = 1400;
