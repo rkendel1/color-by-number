@@ -45,9 +45,10 @@ export default function App({ link, onLinkHandled }: NativeAppProps) {
   }, [link, onLinkHandled]);
   return (
     <SafeAreaProvider>
-      <Navigator render={(screen) => <ScreenFor screen={screen} />} />
-      <Outside />
-      <TurnWatcher />
+      <Navigator render={(screen) => <ScreenFor screen={screen} />}>
+        <Outside />
+        <TurnWatcher />
+      </Navigator>
       {notice ? <Banner text={notice} onClose={() => setNotice(null)} /> : null}
     </SafeAreaProvider>
   );

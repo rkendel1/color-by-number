@@ -3,6 +3,7 @@
   "bundleIdentifier": "com.kendelconsulting.coloranything",
   "package": "com.kendelconsulting.coloranything",
   "scheme": "coloranything",
+  "offline": true,
   "dependencies": {
     "react-native-svg": "15.16.0",
     "react-native-safe-area-context": "5.11.1",

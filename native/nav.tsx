@@ -27,7 +27,8 @@ export function useNav(): Nav {
 const DURATION = 260;
 const EDGE = 24;
 
-export function Navigator({ render }: { render(screen: Screen): ReactNode }) {
+/** `children` render inside the navigator (always mounted, on top of the screens), so they can use `useNav`. */
+export function Navigator({ render, children }: { render(screen: Screen): ReactNode; children?: ReactNode }) {
   const [stack, setStack] = useState<Array<{ key: number; screen: Screen }>>([{ key: 0, screen: { name: "tabs" } }]);
   const nextKey = useRef(1);
   const width = Dimensions.get("window").width;
@@ -119,6 +120,7 @@ export function Navigator({ render }: { render(screen: Screen): ReactNode }) {
           );
         })}
       </View>
+      {children}
     </NavContext.Provider>
   );
 }

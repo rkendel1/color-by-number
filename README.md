@@ -20,6 +20,12 @@ npm run build && npm run e2e   # real-browser checks (coloring, navigation, back
 npm run convert:gallery        # conversion sheets (docs/conversion); also convert:bench, convert:jank
 ```
 
+iOS Simulator (needs Xcode and CocoaPods; Ruby 4 needs `gem install nkf benchmark logger base64 bigdecimal mutex_m drb csv observer`):
+`npx feltkit dev --port 3200`, then `npx feltkit build ios --compile --instance http://localhost:3200`, then in `.feltkit/native`
+`npx expo start --clear`, `xcrun simctl install booted build/ios/Build/Products/Debug-iphonesimulator/ColorAnything.app`
+and `xcrun simctl launch booted com.kendelconsulting.coloranything`. The Debug app loads its JavaScript from Metro. It is
+unsigned: it runs on the Simulator only; a device or App Store build needs signing (`eas.json` is generated for EAS).
+
 Open it on a phone: run `npm run build && npx feltkit start`, then visit the machine's address. Coloring works there.
 Offline use (the service worker) needs https, or `localhost`.
 
