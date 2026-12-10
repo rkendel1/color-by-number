@@ -25,6 +25,8 @@ export interface ConversionRequest {
     minimumRegionArea?: number;
     /** Number of palette colors (3-32). Default depends on complexity. */
     paletteSize?: number;
+    /** Make a value study instead: this many greys (3, 5 or 7), 1 darkest (see values.ts). Ignores color settings. */
+    values?: 3 | 5 | 7;
     /** How the picture is cut into regions: "watershed" (contour-following, default) or "slic" (the original superpixel engine). */
     regionFormer?: RegionFormer;
   };
@@ -145,6 +147,7 @@ export const ALGORITHMS: Record<RegionFormer, { name: string; version: string }>
   slic: { name: "slic-ward", version: "1.0.0" },
   watershed: { name: "watershed-vtracer", version: "2.1.0" },
 };
+export const VALUE_ALGORITHM = { name: "value-study", version: "1.0.0" };
 
 export interface DocumentRegion {
   id: number;
