@@ -7,7 +7,13 @@ export interface WorkerLike {
   onerror: ((e: ErrorEvent) => void) | null;
 }
 
-const defaultWorker = (): WorkerLike => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as WorkerLike;
+let makeWorker = (): WorkerLike => new Worker(new URL("./worker.ts", import.meta.url), { type: "module" }) as unknown as WorkerLike;
+const defaultWorker = (): WorkerLike => makeWorker();
+
+/** For a host that cannot load the worker from a URL (the single-file page inside the phone app, src/studio). */
+export function setWorkerFactory(factory: () => WorkerLike): void {
+  makeWorker = factory;
+}
 
 /**
  * Runs a conversion in a Web Worker. The picture is copied to the worker (the caller's pixels are never detached or

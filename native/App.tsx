@@ -9,7 +9,7 @@
  * renders this inside <FeltKitProvider>.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ReactNode } from "react";
-import { ActivityIndicator, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
 // @ts-ignore FeltKit's build typecheck cannot see native.json modules (docs/feltkit-gaps.md, G8); `npm run typecheck:native` checks them.
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 // @ts-ignore same as above
@@ -27,7 +27,9 @@ import { PICTURES, getPicture, loadPage } from "../src/pictures";
 import { FIRST_VIEW, type LayerView } from "../src/ui/layers";
 import { monoPalette, numberOf, shades } from "../src/ui/mono";
 import { Board, type BoardHandle } from "./Board";
+import { ImportStudio } from "./Import";
 import { LayerBar } from "./LayerBar";
+import { importedPage, removePicture, useImported } from "./pictures";
 import { isMono, setMono, useMono } from "./prefs";
 import { Navigator, useNav, type Screen } from "./nav";
 import { loadProgress, progressSummary, saveProgress } from "./store";
@@ -61,6 +63,7 @@ export default function App({ link, onLinkHandled }: NativeAppProps) {
 function ScreenFor({ screen }: { screen: Screen }) {
   if (screen.name === "color") return <ColorScreen pictureId={screen.pictureId} />;
   if (screen.name === "game") return <GameScreen gameId={screen.gameId} />;
+  if (screen.name === "import") return <ImportScreen />;
   return <Tabs />;
 }
 
@@ -151,12 +154,24 @@ function PicturesTab() {
     return () => sub.remove();
   }, []);
   const mono = useMono();
+  const imported = useImported();
+  // "Add your own" first, then your pictures (newest first), then the ones that come with the app.
+  const items: Tile[] = [
+    { kind: "add", id: "add" },
+    ...imported.map((p): Tile => ({ kind: "picture", id: p.id, title: p.title, subject: "From my photo", page: p.page, mine: true })),
+    ...PICTURES.map((p): Tile => ({ kind: "picture", id: p.id, title: p.title, subject: p.subject, page: loadPage(p.id)!, mine: false })),
+  ];
+  const confirmRemove = (id: string, title: string) =>
+    Alert.alert(`Remove "${title}"?`, "The picture, your photo of it in this app and your coloring will be deleted from this device.", [
+      { text: "Keep", style: "cancel" },
+      { text: "Remove", style: "destructive", onPress: () => removePicture(id) },
+    ]);
   // Two columns on a phone, more on an iPad.
   const columns = width >= 1000 ? 4 : width >= 700 ? 3 : 2;
   const column = (width - 16 * (columns + 1)) / columns;
   return (
     <FlatList
-      data={PICTURES as typeof PICTURES extends readonly (infer P)[] ? P[] : never}
+      data={items}
       keyExtractor={(p) => p.id}
       key={columns}
       numColumns={columns}
@@ -178,17 +193,44 @@ function PicturesTab() {
         </View>
       }
       renderItem={({ item }) => {
-        const page = loadPage(item.id)!;
-        const { percent } = progressSummary(item.id, page.regions.length);
+        if (item.kind === "add") {
+          return (
+            <Card width={column} onPress={() => nav.push({ name: "import" })} label="Add your own: make a coloring page from a photo or artwork">
+              <View style={[styles.addTile, { width: column - 16, height: column - 16 }]}>
+                <Text style={styles.addPlus}>+</Text>
+              </View>
+              <Text style={styles.cardTitle}>Add your own</Text>
+              <Text style={styles.cardSub}>A photo or artwork</Text>
+            </Card>
+          );
+        }
+        const { percent } = progressSummary(item.id, item.page.regions.length);
         return (
           <Card width={column} onPress={() => nav.push({ name: "color", pictureId: item.id })} label={`${item.title}, ${percent === 100 ? "finished" : percent ? `${percent}% done` : "new"}`}>
-            <Thumbnail page={page} filled={loadProgress(item.id)?.filled ?? null} width={column - 16} mono={mono} />
+            <Thumbnail page={item.page} filled={loadProgress(item.id)?.filled ?? null} width={column - 16} mono={mono} />
             <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardSub}>{percent === 100 ? "Finished" : percent ? `${percent}% done` : item.subject}</Text>
+            {item.mine ? (
+              <Pressable onPress={() => confirmRemove(item.id, item.title)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${item.title}`}>
+                <Text style={styles.remove}>Remove</Text>
+              </Pressable>
+            ) : null}
           </Card>
         );
       }}
     />
+  );
+}
+
+type Tile = { kind: "add"; id: string } | { kind: "picture"; id: string; title: string; subject: string; page: ColoringPage; mine: boolean };
+
+function ImportScreen() {
+  const nav = useNav();
+  return (
+    <View style={styles.fill}>
+      <Header title="Add your own" />
+      <ImportStudio onDone={(pictureId) => nav.open({ name: "color", pictureId })} />
+    </View>
   );
 }
 
@@ -219,7 +261,8 @@ const Thumbnail = memo(function Thumbnail({ page, filled, width, mono = isMono()
 // ---------------------------------------------------------------- coloring on your own
 
 function ColorScreen({ pictureId }: { pictureId: string }) {
-  const page = loadPage(pictureId)!;
+  // Looked up once: the screen keeps its page even if the list of pictures changes underneath it.
+  const page = useMemo(() => loadPage(pictureId) ?? importedPage(pictureId)!, [pictureId]);
   const session = useMemo(() => new ColoringSession(page, loadProgress(pictureId)), [page, pictureId]);
   useSyncExternalStore(session.subscribe, () => session.version);
   // Every change is saved; leaving or backgrounding the app saves at once.
@@ -678,6 +721,9 @@ function Centered({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  addTile: { alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 2, borderStyle: "dashed", borderColor: C.accent },
+  addPlus: { fontSize: 56, color: C.accent },
+  remove: { color: C.warn, fontWeight: "600", paddingTop: 4 },
   pad: { padding: 16, gap: 8 },
   gap: { gap: 12, marginTop: 12 },
   monoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", maxWidth: 360 },

@@ -41,7 +41,7 @@ interface Converted {
 }
 
 /** Make a coloring page from a photo: choose, frame, pick the detail with a live preview, then save. Everything stays on this device. */
-export function Create({ from }: { from?: string }) {
+export function Create({ from, tip }: { from?: string; tip?: string }) {
   const { store, repo, catalog, ready } = useApp();
   const [step, setStep] = useState<Step>("pick");
   const [photo, setPhoto] = useState<OpenPhoto | null>(null);
@@ -122,13 +122,13 @@ export function Create({ from }: { from?: string }) {
 
   return (
     <main className="screen create" data-step={step}>
-      <ScreenHeader title={from ? "Another version" : "Color your photo"} subtitle={step === "pick" ? "Turn a picture from your phone into a coloring page. It never leaves this device." : undefined} />
+      <ScreenHeader title={from ? "Another version" : "Color your photo"} subtitle={step === "pick" ? "Turn a picture of yours into a coloring page. It never leaves this device." : undefined} />
       {error && (
         <div className="notice bad" role="alert" data-testid="create-error">
           {error}
         </div>
       )}
-      {step === "pick" && <Pick onFile={choose} loading={loading} />}
+      {step === "pick" && <Pick onFile={choose} loading={loading} tip={tip} />}
       {step === "frame" && photo && rect && (
         <Frame
           photo={photo}
@@ -160,7 +160,7 @@ export function Create({ from }: { from?: string }) {
   );
 }
 
-function Pick({ onFile, loading }: { onFile(f: File | undefined | null): void; loading: boolean }) {
+function Pick({ onFile, loading, tip }: { onFile(f: File | undefined | null): void; loading: boolean; tip?: string }) {
   const [over, setOver] = useState(false);
   return (
     <section
@@ -183,6 +183,7 @@ function Pick({ onFile, loading }: { onFile(f: File | undefined | null): void; l
       </label>
       <ul className="tips">
         <li>Pets, kids' drawings, flowers and landscapes work best.</li>
+        {tip && <li>{tip}</li>}
         <li>Your original photo is kept safe and never changed.</li>
         <li>Nothing is uploaded: it all happens on this device.</li>
       </ul>

@@ -19,12 +19,16 @@
     "device:check": "node --import tsx scripts/device-check-runner.mts",
     "e2e:reliability": "node --import tsx scripts/e2e-reliability.mts",
     "typecheck:native": "node scripts/typecheck-native.mjs",
+    "build:studio": "node scripts/build-studio.mjs",
+    "build:ios": "npm run build:studio && feltkit build ios",
+    "start:ios": "cd .feltkit/native && npx expo start",
     "e2e:friends": "node --import tsx scripts/e2e-friends.mts"
   },
   "dependencies": {
     "@feltdb/feltkit": "^0.6.2",
     "@feltdb/webllm": ">=0.25.0 <1.0.0",
     "@mlc-ai/web-llm": "^0.2.84",
+    "expo": "^58.1.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

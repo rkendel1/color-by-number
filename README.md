@@ -21,8 +21,8 @@ npm run convert:gallery        # conversion sheets (docs/conversion); also conve
 ```
 
 iOS Simulator (needs Xcode and CocoaPods; Ruby 4 needs `gem install nkf benchmark logger base64 bigdecimal mutex_m drb csv observer`):
-`npx feltkit dev --port 3200`, then `npx feltkit build ios --compile --instance http://localhost:3200`, then in `.feltkit/native`
-`npx expo start --clear`, `xcrun simctl install booted build/ios/Build/Products/Debug-iphonesimulator/ColorAnything.app`
+`npx feltkit dev --port 3200`, then `npm run build:ios -- --compile --instance http://localhost:3200`, then `npm run start:ios`
+(Metro; it has to run from `.feltkit/native`, not from the project root), then in `.feltkit/native` `xcrun simctl install booted build/ios/Build/Products/Debug-iphonesimulator/ColorAnything.app`
 and `xcrun simctl launch booted com.kendelconsulting.coloranything`. The Debug app loads its JavaScript from Metro. It is
 unsigned: it runs on the Simulator only; a device or App Store build needs signing (`eas.json` is generated for EAS).
 
@@ -43,7 +43,9 @@ http, start with `ALLOW_HTTP_SIGN_IN=1 npx feltkit start`. The session is then s
 
 **Share** (web) sends a link or a file. A link to a starter picture carries the picture in the address (`#/p/<picture>/<colored regions>[/bw]`), so it needs no account or server, but the app has to be hosted at an address the other person can reach. **Line art** exports black outlines on white with no numbers.
 
-The iOS app has black and white, the shade views and Procreate export for the starter pictures. It does not yet have "Color your own photo", picture links or line art export.
+The iOS app has black and white, the shade views and Procreate export. It does not have picture links or line art export.
+
+**Add your own (iOS app)** makes a coloring page from a photo, a picture taken with the camera, or artwork exported from Procreate as PNG or JPEG. It is the web app's create screen running in a WebView (`src/studio/`), because the shape finder is WebAssembly. `npm run build:studio` turns it into a single page bundled with the app, which is not allowed to use the network; `npm run build:ios` runs that first, so use it rather than `feltkit build ios` directly. Pictures and originals are stored in the app's documents folder. They are not part of friend games, and the iOS app has no backup or "another version" yet. `node --import tsx scripts/e2e-studio.mts` checks the page in Chrome.
 
 ## Architecture (Slice 1A)
 

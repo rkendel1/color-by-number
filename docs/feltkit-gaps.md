@@ -175,3 +175,13 @@ NATIVE.md records the same workaround on Node 24).
   app; **no APK was produced here**. On a normal machine: `ANDROID_HOME=<sdk> npx feltkit build android --compile`.
 * **Not verified:** the native app on a device, Simulator or emulator (this machine has no macOS, no KVM); push of any
   kind (G2); a real phone's notification or share sheet; an iPhone/Android browser as the friend.
+
+## G13. `native.json` cannot set Info.plist entries or config plugins
+
+**Evidence.** `feltkit build ios` (0.6.2) rewrites `app.json` each time, and `native.json` accepts only `dependencies`
+among the things that shape it. The photo import needs a camera permission text, without which iOS closes the app.
+
+**Here.** `expo-image-picker` is listed in `native.json` only because Expo applies its plugin automatically; that gives
+the camera and photo library texts in Expo's generic wording, plus a microphone text the app never uses.
+
+**Needed.** `plugins` and `ios.infoPlist` in `native.json`.

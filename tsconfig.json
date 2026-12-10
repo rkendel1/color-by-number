@@ -25,5 +25,6 @@
     "tests",
     "shared",
     "vite.config.ts"
-  ]
+  ],
+  "extends": "expo/tsconfig.base"
 }

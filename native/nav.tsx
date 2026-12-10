@@ -6,7 +6,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, BackHandler, Dimensions, Easing, PanResponder, StyleSheet, View } from "react-native";
 
-export type Screen = { name: "tabs" } | { name: "color"; pictureId: string } | { name: "game"; gameId: string };
+export type Screen = { name: "tabs" } | { name: "color"; pictureId: string } | { name: "game"; gameId: string } | { name: "import" };
 
 interface Nav {
   push(screen: Screen): void;
