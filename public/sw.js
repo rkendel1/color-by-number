@@ -1,6 +1,6 @@
 // Keeps the app on the device so it opens and works with no network. Coloring never calls a server; this only makes
 // the app itself (page, scripts, styles, icons) available offline after the first visit.
-const CACHE = "color-anything-v2";
+const CACHE = "color-anything-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"];
 // FeltKit's own endpoints are never cached.
 const SKIP = /^\/(_feltkit|appport|mcp|api)(\/|$)/;

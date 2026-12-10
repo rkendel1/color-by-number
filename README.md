@@ -45,7 +45,16 @@ http, start with `ALLOW_HTTP_SIGN_IN=1 npx feltkit start`. The session is then s
 
 The iOS app has black and white, the shade views and Procreate export. It does not have picture links or line art export.
 
-**Add your own (iOS app)** makes a coloring page from a photo, a picture taken with the camera, or artwork exported from Procreate as PNG or JPEG. It is the web app's create screen running in a WebView (`src/studio/`), because the shape finder is WebAssembly. `npm run build:studio` turns it into a single page bundled with the app, which is not allowed to use the network; `npm run build:ios` runs that first, so use it rather than `feltkit build ios` directly. Pictures and originals are stored in the app's documents folder. They are not part of friend games, and the iOS app has no backup or "another version" yet. `node --import tsx scripts/e2e-studio.mts` checks the page in Chrome.
+**Shades** (on the create screen, web and iOS): **Color** keeps the photo's own colors. **3, 5 or 7** makes a value study in greys, 1 darkest (`src/conversion/values.ts`); smooth shading becomes a few broad shapes instead of many rings. **Line work** is for drawings: the page is the ink (1) and the paper (2), and it is preselected when a picture looks like a drawing. Very tight hatching merges into a solid patch. These have been judged on synthetic pictures and drawings, not yet on real photos or artwork.
+
+**Add your own (iOS app)** makes a coloring page from a photo, a picture taken with the camera, or artwork exported from Procreate as PNG or JPEG. It is the web app's create screen running in a WebView (`src/studio/`), because the shape finder is WebAssembly. `npm run build:studio` turns it into a single page bundled with the app, which is not allowed to use the network; `npm run build:ios` runs that first and sets the permission texts the app shows (`scripts/build-ios.mjs`), so use it rather than `feltkit build ios` directly. Pictures and originals are stored in the app's documents folder. They are not part of friend games, and the iOS app has no backup or "another version" yet. `node --import tsx scripts/e2e-studio.mts` checks the page in Chrome.
+
+## Accounts, the policy link and the icon
+
+- **Delete account** is under "With a friend" (web and iOS) and under About (iOS). It erases the person's games, e-mail address, password and sessions from the server. It needs the app's own build of FeltKit in `vendor/` (docs/feltkit-gaps.md, G14). `npm run e2e:account` checks it.
+- **Privacy and user policy:** put its https address in `shared/links.ts`. A release iOS build refuses to run without it.
+- **Welcome screens** (iOS) show on first launch, and again from About.
+- **Icon and launch screen** come from `assets/brand/mark.svg`; `npm run brand` redraws every PNG. The app draws the same mark in `native/Logo.tsx`.
 
 ## Architecture (Slice 1A)
 

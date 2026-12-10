@@ -181,7 +181,24 @@ NATIVE.md records the same workaround on Node 24).
 **Evidence.** `feltkit build ios` (0.6.2) rewrites `app.json` each time, and `native.json` accepts only `dependencies`
 among the things that shape it. The photo import needs a camera permission text, without which iOS closes the app.
 
-**Here.** `expo-image-picker` is listed in `native.json` only because Expo applies its plugin automatically; that gives
-the camera and photo library texts in Expo's generic wording, plus a microphone text the app never uses.
+**Here.** `scripts/build-ios.mjs` runs FeltKit's build, adds the plugin options to `app.json` (our camera and photo
+texts; no microphone or Face ID entry; the launch screen and app icon), then regenerates and recompiles the native project.
 
 **Needed.** `plugins` and `ios.infoPlist` in `native.json`.
+
+## G14. Accounts cannot be deleted
+
+**Evidence.** `auth.accounts` has sign-up, sign-in, password and e-mail changes, and an operator `setDisabled`; nothing
+deletes an account (0.6.2, 0.6.3 and the source at `0278cb1`). App code is refused the account collections, including
+through `ctx.unsafe.feltdb`.
+
+**Why it matters.** Apple requires apps that let people create an account to let them delete it (guideline 5.1.1(v)).
+
+**Here.** The app installs its own build of FeltKit, `vendor/feltdb-feltkit-0.6.2-delete.tgz`, made by
+`scripts/vendor-feltkit.mjs`: `POST /api/auth/delete`, `client.deleteAccount()` and `useSession().deleteAccount`.
+`feltkit/account.ts` erases the person's games first. It is a packaged dependency so that `feltkit deploy` carries it.
+Notifications are dismissed, not erased (the Notifications service offers no erase). To move to a newer FeltKit:
+`node scripts/vendor-feltkit.mjs <version>`, install the file it names, then run `npm run e2e:account`.
+
+**Needed.** An account deletion method and route (account, address record, sessions), a client call for web and native,
+and a hook for the app to delete its own records about that person.

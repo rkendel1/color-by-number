@@ -1,30 +1,34 @@
-/** Black and white, remembered on this device. A viewing preference only: progress is the same either way. */
+/** Small things remembered on this device: black and white (a viewing preference only) and whether the welcome was seen. */
 import { useSyncExternalStore } from "react";
 import { File, Paths } from "expo-file-system";
 
 const file = () => new File(Paths.document, "preferences.json");
 const listeners = new Set<() => void>();
-let mono: boolean | null = null;
+interface Prefs {
+  mono?: boolean;
+  welcomed?: boolean;
+}
+let prefs: Prefs | null = null;
 
-export function isMono(): boolean {
-  if (mono === null) {
+function read(): Prefs {
+  if (prefs === null) {
     try {
       const f = file();
-      mono = f.exists ? (JSON.parse(f.textSync()) as { mono?: boolean }).mono === true : false;
+      prefs = f.exists ? (JSON.parse(f.textSync()) as Prefs) : {};
     } catch {
-      mono = false;
+      prefs = {};
     }
   }
-  return mono;
+  return prefs;
 }
 
-export function setMono(next: boolean): void {
-  mono = next;
+function write(change: Prefs): void {
+  const next = (prefs = { ...read(), ...change });
   for (const l of listeners) l();
   void (async () => {
     const f = file();
     if (!f.exists) f.create();
-    await f.write(JSON.stringify({ mono: next }));
+    await f.write(JSON.stringify(next));
   })().catch(() => {}); // not remembered; still applies until the app is closed
 }
 
@@ -33,4 +37,10 @@ const subscribe = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
+export const isMono = (): boolean => read().mono === true;
+export const setMono = (mono: boolean): void => write({ mono });
 export const useMono = (): boolean => useSyncExternalStore(subscribe, isMono);
+
+const isWelcomed = (): boolean => read().welcomed === true;
+export const setWelcomed = (welcomed: boolean): void => write({ welcomed });
+export const useWelcomed = (): boolean => useSyncExternalStore(subscribe, isWelcomed);

@@ -69,6 +69,15 @@ try {
   const facts = await page.$eval("[data-testid=facts]", (e) => e.textContent ?? "");
   check("The photo is converted inside the page (worker and WebAssembly)", /\d+ shapes/.test(facts), facts);
   await page.screenshot({ path: join(root, "docs/evidence/studio-1-detail.png") });
+  check("A photo starts in full color", (await page.$eval('[data-shades="full"]', (e) => e.getAttribute("aria-checked"))) === "true");
+  for (const shades of [3, 5, 7]) {
+    await page.click(`[data-shades="${shades}"]`);
+    await page.waitForFunction((n) => new RegExp(`\\d+ shapes, [2-${n}] shades`).test(document.querySelector("[data-testid=facts]")?.textContent ?? ""), { timeout: 30000 }, shades);
+    check(`${shades} shades gives at most ${shades} greys`, true, await page.$eval("[data-testid=facts]", (e) => e.textContent ?? ""));
+  }
+  await page.click('[data-shades="3"]');
+  await page.screenshot({ path: join(root, "docs/evidence/studio-2-three-shades.png") });
+  await page.click('[data-shades="full"]');
 
   // The stand-in app refuses the first save and accepts the second.
   await page.click("[data-testid=save-picture]");
@@ -87,6 +96,25 @@ try {
   check("The app's catalog opens the saved picture", resolved && resolved.page.regions.length > 20, `${resolved?.page.regions.length} regions, ${resolved?.page.palette.length} colors`);
   const psd = buildProcreatePsd(resolved!.page, true);
   check("…and makes a layered Procreate file from it", new TextDecoder().decode(psd.slice(0, 4)) === "8BPS", `${(psd.length / 1e6).toFixed(1)} MB`);
+  // A drawing: black strokes on white paper.
+  const w = 900;
+  const h = 1200;
+  const drawing = new Uint8ClampedArray(w * h * 4).fill(255);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const r = Math.hypot(x - 450, y - 500);
+      const ink = Math.abs(r - 300) < 5 || Math.abs(r - 180) < 3 || Math.abs(r - 80) < 3 || (Math.abs(x - 450) < 4 && y > 800 && y < 1100);
+      if (ink) drawing.set([20, 20, 20, 255], (y * w + x) * 4);
+    }
+  }
+  writeFileSync(join(dir, "drawing.png"), encodePng(w, h, drawing));
+  await page.goto("https://studio.invalid/", { waitUntil: "load" });
+  await (await waitFor("[data-testid=photo-input]") as import("puppeteer-core").ElementHandle<HTMLInputElement>).uploadFile(join(dir, "drawing.png"));
+  await (await waitFor("[data-testid=frame-next]"))!.click();
+  await waitFor("[data-testid=facts]");
+  const lines = await page.$eval("[data-testid=facts]", (e) => e.textContent ?? "");
+  check("A drawing is recognised and starts on Line work", (await page.$eval('[data-shades="lines"]', (e) => e.getAttribute("aria-checked"))) === "true" && /2 shades/.test(lines), lines);
+  await page.screenshot({ path: join(root, "docs/evidence/studio-3-line-work.png") });
   check("The page asked the network for nothing", requests.length === 0, requests.join(" "));
   check("No errors in the page", errors.length === 0, errors.join(" | "));
 } catch (e) {

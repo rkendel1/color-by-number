@@ -13,7 +13,7 @@ import { connectedComponents, slic } from "./slic.js";
 import { validate } from "./validate.js";
 import { watershedSegment } from "./watershed.js";
 import { vectorize } from "./vectorize.js";
-import { VALUE_PROFILES, valueRegions } from "./values.js";
+import { LINE_PROFILES, VALUE_PROFILES, valueRegions } from "./values.js";
 import {
   ALGORITHMS,
   VALUE_ALGORITHM,
@@ -55,13 +55,13 @@ async function run(request: ConversionRequest, options: ConvertOptions, watershe
   // The watershed pages are tuned separately (see profiles.ts): more colors, because every neighbouring pair of regions must differ.
   const watershed = base && former === "watershed" ? { ...base, paletteSize: base.watershedPalette, processLongSide: base.watershedLongSide, regionMin: base.watershedMin, regionMax: base.watershedMax } : base;
   const values = request.options?.values;
-  const tonal = values ? VALUE_PROFILES[request.complexity as Complexity] : undefined;
-  const profile = watershed && tonal ? { ...watershed, paletteSize: values!, processLongSide: tonal.longSide, minAreaFraction: tonal.minAreaFraction } : watershed;
+  const tonal = values ? (values === "lines" ? LINE_PROFILES : VALUE_PROFILES)[request.complexity as Complexity] : undefined;
+  const profile = watershed && tonal ? { ...watershed, paletteSize: values === "lines" ? 2 : values!, processLongSide: tonal.longSide, minAreaFraction: tonal.minAreaFraction } : watershed;
   if (!profile) throw new ConversionError("invalid-image", "normalize", `unknown complexity ${String(request.complexity)}`);
   const lower: Complexity | undefined = request.complexity === "detailed" ? "standard" : request.complexity === "standard" ? "simple" : undefined;
   const opts = request.options ?? {};
   const preserveEdges = opts.preserveEdges ?? true;
-  const paletteSize = Math.max(3, Math.min(32, Math.round(values ?? opts.paletteSize ?? profile.paletteSize)));
+  const paletteSize = values ? profile.paletteSize : Math.max(3, Math.min(32, Math.round(opts.paletteSize ?? profile.paletteSize)));
 
   try {
     const src = request.image;
@@ -165,13 +165,13 @@ async function run(request: ConversionRequest, options: ConvertOptions, watershe
       return { labels: colored.labels, n: colored.n, regionPalette: colored.regionPalette, area: colored.stats.area, palette: colored.palette, meanDeltaE: colored.meanDeltaE, joined: colored.joined, recolored: colored.recolored, absorbed: cleaned.absorbed, superpixels: sp.count };
     };
     const colored = tonal
-      ? { ...(await valueRegions(labRaw, grad, pw, ph, { values: paletteSize, blur: tonal.blur, minArea: minAreaPx, minRadius: watershedMinRadius }, ctx)), recolored: 0 }
+      ? { ...(await valueRegions(labRaw, grad, pw, ph, { values: values!, blur: tonal.blur, minArea: minAreaPx, minRadius: values === "lines" ? 0.9 : watershedMinRadius }, ctx)), recolored: 0 }
       : await colorPage();
     const uncapped = tonal !== undefined || former === "watershed";
     const labels = colored.labels;
     const n = colored.n;
 
-    const vec = await ctx.run("boundaries", () => vectorize(labels, pw, ph, n, scale, ctx, TUNING.boundaryTolerance), (v) => ({ vertices: v.vertexCount, chains: v.chainCount }));
+    const vec = await ctx.run("boundaries", () => vectorize(labels, pw, ph, n, scale, ctx, values === "lines" ? 0.7 : TUNING.boundaryTolerance), (v) => ({ vertices: v.vertexCount, chains: v.chainCount }));
 
     // Label points, then painting order: regions inside another's hole are painted after it. Region id = position + 1.
     const ordered = await ctx.run(

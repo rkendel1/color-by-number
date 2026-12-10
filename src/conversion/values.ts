@@ -10,7 +10,7 @@ import type { Context } from "./context.js";
 import { cleanup, consolidate } from "./merge.js";
 import { regionMeans } from "./raster.js";
 import { connectedComponents } from "./slic.js";
-import type { Complexity, DocumentPaletteEntry } from "./types.js";
+import type { Complexity, DocumentPaletteEntry, ImageSource, ShadeChoice } from "./types.js";
 
 export interface ValueProfile {
   /** Longest side of the working copy: more than the color pages use, so edges stay smooth and thin shapes survive. */
@@ -25,6 +25,35 @@ export const VALUE_PROFILES: Record<Complexity, ValueProfile> = {
   standard: { longSide: 520, blur: 1.6, minAreaFraction: 0.0004 },
   detailed: { longSide: 720, blur: 1, minAreaFraction: 0.00016 },
 };
+
+/** Drawings are worked far larger, so a pen line stays a line. No smoothing: every stroke is meant. */
+export const LINE_PROFILES: Record<Complexity, ValueProfile> = {
+  simple: { longSide: 700, blur: 0, minAreaFraction: 0.00012 },
+  standard: { longSide: 1000, blur: 0, minAreaFraction: 0.00005 },
+  detailed: { longSide: 1300, blur: 0, minAreaFraction: 0.00003 },
+};
+
+/**
+ * Whether a picture looks like a drawing rather than a photo or painting: mostly bare paper, some dark ink, and almost
+ * nothing in between. Used to suggest "lines"; the person can always choose otherwise.
+ */
+export function looksLikeLineArt(image: ImageSource): boolean {
+  const { data, width, height } = image;
+  const step = Math.max(1, Math.floor((width * height) / 40000));
+  let paper = 0;
+  let ink = 0;
+  let between = 0;
+  let n = 0;
+  for (let p = 0; p < width * height; p += step) {
+    const a = data[p * 4 + 3]! / 255;
+    const v = ((0.299 * data[p * 4]! + 0.587 * data[p * 4 + 1]! + 0.114 * data[p * 4 + 2]!) * a) / 255 + (1 - a);
+    n++;
+    if (v > 0.82) paper++;
+    else if (v < 0.35) ink++;
+    else between++;
+  }
+  return paper / n > 0.7 && ink / n > 0.004 && between / n < 0.08;
+}
 
 /** Greys closer than this (CIELAB lightness) can't be told apart, so a picture without the range gets fewer. */
 const MIN_STEP = 7;
@@ -89,6 +118,22 @@ function nearest(tones: readonly number[], v: number): number {
   return best;
 }
 
+/** Ink and paper: ink is anything clearly darker than the paper, thickened by a pixel so its outlines can't collapse. */
+function inkAndPaper(L: Float32Array, w: number, h: number): Int32Array {
+  const sorted = Float32Array.from(L).sort();
+  const dark = sorted[Math.floor(sorted.length * 0.005)]!;
+  const light = sorted[Math.floor(sorted.length * 0.95)]!;
+  const limit = dark + (light - dark) * 0.65;
+  const out = new Int32Array(w * h).fill(1);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (L[y * w + x]! >= limit) continue;
+      for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) out[yy * w + xx] = 0;
+    }
+  }
+  return out;
+}
+
 /** Each pixel takes the grey most of its neighbours have, which removes hairline bands and ragged edges. */
 function majority(labels: Int32Array, w: number, h: number, tones: number): Int32Array {
   const out = new Int32Array(w * h);
@@ -128,12 +173,13 @@ export async function valueRegions(
   grad: Float32Array,
   w: number,
   h: number,
-  options: { values: number; blur: number; minArea: number; minRadius: number },
+  options: { values: ShadeChoice; blur: number; minArea: number; minRadius: number },
   ctx: Context,
 ): Promise<ValueRegions> {
   const { L, tones } = await ctx.run(
     "quantize",
     () => {
+      if (options.values === "lines") return { L: Float32Array.from({ length: w * h }, (_, i) => labRaw[i * 3]!), tones: [0, 100] };
       const L = blurred(labRaw, w, h, options.blur);
       return { L, tones: chooseTones(L, options.values) };
     },
@@ -145,9 +191,12 @@ export async function valueRegions(
   const sp = await ctx.run(
     "segment",
     () => {
-      let map: Int32Array = new Int32Array(w * h);
-      for (let i = 0; i < map.length; i++) map[i] = nearest(tones, L[i]!);
-      map = majority(majority(map, w, h, tones.length), w, h, tones.length);
+      let map: Int32Array;
+      if (options.values === "lines") map = inkAndPaper(L, w, h);
+      else {
+        map = Int32Array.from(L, (v) => nearest(tones, v));
+        map = majority(majority(map, w, h, tones.length), w, h, tones.length);
+      }
       for (let i = 0; i < map.length; i++) flat[i * 3] = tones[map[i]!]!;
       return connectedComponents(map, w, h);
     },

@@ -3,7 +3,8 @@ import { fromBase64 } from "../backup/base64";
 import { convertInWorker, warmUpConversion } from "../conversion/client";
 import { toColoringPage } from "../conversion/adapter";
 import { PROFILES } from "../conversion/profiles";
-import { ConversionError, type Complexity, type ConversionResult, type StageEvent } from "../conversion/types";
+import { ConversionError, type Complexity, type ConversionResult, type ShadeChoice, type StageEvent } from "../conversion/types";
+import { looksLikeLineArt } from "../conversion/values";
 import type { ColoringPage } from "../engine/types";
 import type { UserPictureCrop } from "../pictures/catalog";
 import { buildUserRecord, defaultTitle, newPictureId, saveUserPicture } from "../pictures/userPictures";
@@ -19,6 +20,15 @@ const LEVELS: { id: Complexity; label: string; blurb: string }[] = [
   { id: "simple", label: "Simple", blurb: "Big, calm shapes" },
   { id: "standard", label: "Standard", blurb: "A good balance" },
   { id: "detailed", label: "Detailed", blurb: "Lots of fine shapes" },
+];
+
+/** Full color, or a study in a few greys for people who work in black and grey, or a drawing's own lines. */
+const SHADES: { id: ShadeChoice | "full"; label: string; blurb: string }[] = [
+  { id: "full", label: "Color", blurb: "The photo's own colors" },
+  { id: 3, label: "3", blurb: "Dark, middle and light" },
+  { id: 5, label: "5", blurb: "Five shades of grey" },
+  { id: 7, label: "7", blurb: "Seven shades of grey" },
+  { id: "lines", label: "Line work", blurb: "A drawing: its ink and the paper" },
 ];
 
 const STAGE_TEXT: Partial<Record<StageEvent["stage"], string>> = {
@@ -352,7 +362,7 @@ function Detail({
 }) {
   const [level, setLevel] = useState<Complexity>("standard");
   const [mode, setMode] = useState<"outline" | "colored">("outline");
-  const [converted, setConverted] = useState<Partial<Record<Complexity, Converted>>>({});
+  const [converted, setConverted] = useState<Record<string, Converted | undefined>>({});
   const [running, setRunning] = useState<{ level: Complexity; stage: string } | null>(null);
   const [problem, setProblem] = useState<{ message: string; retryWith?: Complexity } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -360,8 +370,13 @@ function Detail({
   const abort = useRef<AbortController | null>(null);
   const framingKey = `${rect.x},${rect.y},${rect.width},${rect.height}`;
   const image = useMemo(() => cropToImageSource(photo, rect), [photo, framingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A drawing starts on "Line work" (full color would lose its finer strokes); the person can pick anything else.
+  const [shade, setShade] = useState<ShadeChoice | "full">(() => (looksLikeLineArt(image) ? "lines" : "full"));
+  // Line work is traced from a larger copy than a photo needs.
+  const source = useMemo(() => (shade === "full" ? image : cropToImageSource(photo, rect, 1600)), [image, shade === "full"]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const current = converted[level];
+  const slot = (l: Complexity) => `${l}:${shade}`;
+  const current = converted[slot(level)];
   const run = useCallback(
     (which: Complexity) => {
       abort.current?.abort();
@@ -369,11 +384,11 @@ function Detail({
       abort.current = ac;
       setProblem(null);
       setRunning({ level: which, stage: "Reading your photo" });
-      convertInWorker({ image, complexity: which }, { signal: ac.signal, onStage: (e) => e.phase === "start" && STAGE_TEXT[e.stage] && setRunning({ level: which, stage: STAGE_TEXT[e.stage]! }) })
+      convertInWorker({ image: source, complexity: which, options: shade === "full" ? {} : { values: shade } }, { signal: ac.signal, onStage: (e) => e.phase === "start" && STAGE_TEXT[e.stage] && setRunning({ level: which, stage: STAGE_TEXT[e.stage]! }) })
         .then((result) => {
           if (ac.signal.aborted) return;
-          const page = toColoringPage(result.document, result.assets.geometry, { id: `preview-${framingKey}-${which}`, title: "Preview" });
-          setConverted((c) => ({ ...c, [which]: { key: framingKey, result, page } }));
+          const page = toColoringPage(result.document, result.assets.geometry, { id: `preview-${framingKey}-${which}-${shade}`, title: "Preview" });
+          setConverted((c) => ({ ...c, [`${which}:${shade}`]: { key: framingKey, result, page } }));
           setRunning(null);
         })
         .catch((e: unknown) => {
@@ -386,14 +401,14 @@ function Detail({
           setRunning(null);
         });
     },
-    [image, framingKey],
+    [source, shade, framingKey],
   );
 
   // Make the chosen level when it is chosen (or when the framing changed). Leaving the screen stops any work in progress.
   useEffect(() => {
-    if (converted[level]?.key === framingKey) return;
+    if (converted[slot(level)]?.key === framingKey) return;
     run(level);
-  }, [level, framingKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [level, shade, framingKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => abort.current?.abort(), []);
 
   const mono = useMono();
@@ -451,15 +466,27 @@ function Detail({
         </button>
       </div>
 
+      <div className="shade-choice">
+        <span id="shades-label">Shades</span>
+        <div className="seg" role="radiogroup" aria-labelledby="shades-label">
+          {SHADES.map((s) => (
+            <button key={s.id} role="radio" aria-checked={shade === s.id} data-shades={s.id} title={s.blurb} onClick={() => setShade(s.id)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <small>{SHADES.find((s) => s.id === shade)!.blurb}</small>
+      </div>
+
       <div className="levels" role="radiogroup" aria-label="Detail">
         {LEVELS.map((l) => {
-          const c = converted[l.id];
+          const c = converted[slot(l.id)];
           const n = c?.result.document.regions.length;
           return (
             <button key={l.id} role="radio" aria-checked={level === l.id} data-level={l.id} onClick={() => setLevel(l.id)}>
               <strong>{l.label}</strong>
               <span>{l.blurb}</span>
-              <small>{n ? `${n} shapes` : `about ${PROFILES[l.id].regionMin}-${PROFILES[l.id].regionMax}`}</small>
+              <small>{n ? `${n} shapes` : shade === "full" ? `about ${PROFILES[l.id].regionMin}-${PROFILES[l.id].regionMax}` : "\u00a0"}</small>
             </button>
           );
         })}
@@ -478,7 +505,7 @@ function Detail({
 
       {current && !running && (
         <p className="facts" data-testid="facts">
-          {regions} shapes, {colors} colors. About {minutes} {minutes === 1 ? "minute" : "minutes"} to color.
+          {regions} shapes, {colors} {shade === "full" ? "colors" : "shades"}. About {minutes} {minutes === 1 ? "minute" : "minutes"} to color.
         </p>
       )}
 

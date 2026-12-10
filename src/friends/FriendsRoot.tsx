@@ -19,6 +19,8 @@ import { useMono } from "../app/monoPreference";
 import { Thumb } from "../app/Thumb";
 import { thumbnailUrl } from "../app/thumbnail";
 import { navigate, type Route } from "../app/router";
+import { DeleteAccount } from "./DeleteAccount";
+import { PolicyLink } from "../app/PolicyLink";
 import { friendsClient, redeemGuest } from "./connection";
 import { clearInvite, pendingInvite, rememberName, rememberedName } from "./invite";
 import { askToNotify, notifyPermission, tellYourTurn } from "./notify";
@@ -95,7 +97,7 @@ function Lobby({ start }: { start?: string }) {
       ) : !session ? (
         <div className="boot" aria-busy="true" />
       ) : host ? (
-        <HostLobby start={start} name={principal!.displayName ?? principal!.id} onSignOut={() => void signOut()} />
+        <HostLobby start={start} name={principal!.displayName ?? principal!.id} account={principal!.id.startsWith("acct_")} onSignOut={() => void signOut()} />
       ) : (
         <section className="friends-signin">
           <p>Sign in to start a game. Your games and every turn are saved to your account, so you can pick them up anywhere.</p>
@@ -114,13 +116,16 @@ function Lobby({ start }: { start?: string }) {
             </p>
           ) : null}
           {session.accounts ? <SignIn className="feltkit-signin" title="Your account" onSignedIn={signedIn} /> : null}
+          <p className="muted">
+            <PolicyLink />
+          </p>
         </section>
       )}
     </main>
   );
 }
 
-function HostLobby({ start, name, onSignOut }: { start?: string; name: string; onSignOut(): void }) {
+function HostLobby({ start, name, account, onSignOut }: { start?: string; name: string; account: boolean; onSignOut(): void }) {
   const games = useQueryState(api.games.list);
   const startGame = useMutation(api.games.start);
   const [choosing, setChoosing] = useState(false);
@@ -185,6 +190,13 @@ function HostLobby({ start, name, onSignOut }: { start?: string; name: string; o
         <button className="text-link" onClick={onSignOut}>
           Sign out
         </button>
+        {account && (
+          <>
+            {" · "}
+            <DeleteAccount onError={(e) => setError(describe(e))} />
+          </>
+        )}
+        <PolicyLink before=" · " />
       </p>
 
       {choosing && (

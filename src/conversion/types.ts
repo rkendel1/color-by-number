@@ -5,6 +5,7 @@
 
 export type Complexity = "simple" | "standard" | "detailed";
 export type RegionFormer = "watershed" | "slic";
+export type ShadeChoice = 3 | 5 | 7 | "lines";
 
 /** Raw pixels, 8-bit RGBA, row-major, as decoded from a photo. The engine never modifies it. */
 export interface ImageSource {
@@ -25,8 +26,11 @@ export interface ConversionRequest {
     minimumRegionArea?: number;
     /** Number of palette colors (3-32). Default depends on complexity. */
     paletteSize?: number;
-    /** Make a value study instead: this many greys (3, 5 or 7), 1 darkest (see values.ts). Ignores color settings. */
-    values?: 3 | 5 | 7;
+    /**
+     * Make a value study instead: this many greys (3, 5 or 7), 1 darkest, or "lines" for a drawing (ink and paper).
+     * See values.ts. Ignores the color settings.
+     */
+    values?: ShadeChoice;
     /** How the picture is cut into regions: "watershed" (contour-following, default) or "slic" (the original superpixel engine). */
     regionFormer?: RegionFormer;
   };

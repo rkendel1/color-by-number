@@ -30,11 +30,14 @@ import { Board, type BoardHandle } from "./Board";
 import { ImportStudio } from "./Import";
 import { LayerBar } from "./LayerBar";
 import { importedPage, removePicture, useImported } from "./pictures";
-import { isMono, setMono, useMono } from "./prefs";
+import { isMono, setMono, setWelcomed, useMono, useWelcomed } from "./prefs";
+import { DeleteAccount } from "./DeleteAccount";
+import { Logo } from "./Logo";
+import { Onboarding } from "./Onboarding";
+import { openPolicy } from "./links";
+import { C } from "./theme";
 import { Navigator, useNav, type Screen } from "./nav";
 import { loadProgress, progressSummary, saveProgress } from "./store";
-
-const C = { paper: "#f6efe3", card: "#fffdf8", ink: "#3f342c", muted: "#8a7b6f", line: "#e6dccd", accent: "#5f8f6b", accentInk: "#ffffff", warn: "#8a3b1f" };
 
 // A turn notification shows even while the app is open (it is also told in the screen itself).
 Notifications.setNotificationHandler({
@@ -49,6 +52,13 @@ export default function App({ link, onLinkHandled }: NativeAppProps) {
     else if ("message" in link) setNotice(link.message);
     onLinkHandled();
   }, [link, onLinkHandled]);
+  const welcomed = useWelcomed();
+  if (!welcomed)
+    return (
+      <SafeAreaProvider>
+        <Onboarding onDone={() => setWelcomed(true)} />
+      </SafeAreaProvider>
+    );
   return (
     <SafeAreaProvider>
       <Navigator render={(screen) => <ScreenFor screen={screen} />}>
@@ -64,6 +74,7 @@ function ScreenFor({ screen }: { screen: Screen }) {
   if (screen.name === "color") return <ColorScreen pictureId={screen.pictureId} />;
   if (screen.name === "game") return <GameScreen gameId={screen.gameId} />;
   if (screen.name === "import") return <ImportScreen />;
+  if (screen.name === "about") return <AboutScreen />;
   return <Tabs />;
 }
 
@@ -182,9 +193,13 @@ function PicturesTab() {
       refreshing={false}
       ListHeaderComponent={
         <View style={styles.pad}>
-          <Text style={styles.h1} accessibilityRole="header">
-            Color Anything
-          </Text>
+          <View style={styles.brandRow}>
+            <Logo size={40} />
+            <Text style={[styles.h1, styles.fill]} accessibilityRole="header">
+              Color Anything
+            </Text>
+            <IconButton label="About, privacy and account" path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8.5v.1" onPress={() => nav.push({ name: "about" })} />
+          </View>
           <Text style={styles.muted}>When you're bored, make something.</Text>
           <View style={styles.monoRow}>
             <Text style={styles.cardTitle}>Black &amp; white</Text>
@@ -230,6 +245,27 @@ function ImportScreen() {
     <View style={styles.fill}>
       <Header title="Add your own" />
       <ImportStudio onDone={(pictureId) => nav.open({ name: "color", pictureId })} />
+    </View>
+  );
+}
+
+function AboutScreen() {
+  const nav = useNav();
+  return (
+    <View style={styles.fill}>
+      <Header title="About" />
+      <ScrollView contentContainerStyle={styles.about}>
+        <Logo size={120} />
+        <Text style={styles.h1}>Color Anything</Text>
+        <Text style={[styles.muted, styles.centered]}>Your pictures, photos and coloring stay on this device. Only games with a friend, and the account for them, are kept on the server.</Text>
+        <Pressable style={styles.quiet} onPress={openPolicy} accessibilityRole="link">
+          <Text style={styles.quietText}>Privacy &amp; user policy</Text>
+        </Pressable>
+        <Pressable style={styles.quiet} onPress={() => (nav.back(), setWelcomed(false))} accessibilityRole="button">
+          <Text style={styles.quietText}>Show the welcome again</Text>
+        </Pressable>
+        <DeleteAccount />
+      </ScrollView>
     </View>
   );
 }
@@ -404,6 +440,7 @@ function HostGames({ name, onSignOut, onError }: { name: string; onSignOut(): vo
       <Text style={styles.muted} onPress={onSignOut}>
         Signed in as {name}. Tap to sign out.
       </Text>
+      <DeleteAccount />
     </View>
   );
 }
@@ -709,6 +746,9 @@ function SignInForm(props: { devUsers: Array<{ id: string; name: string }>; acco
           <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry autoComplete="password" accessibilityLabel="Password" />
           <PrimaryButton label="Sign in" disabled={busy || !email || !password} onPress={attempt(() => props.onSignIn({ email, password }))} />
           {props.canSignUp ? <PrimaryButton label="Create account" disabled={busy || !email || !password} onPress={attempt(() => props.onSignUp({ email, password }))} /> : null}
+          <Text style={[styles.muted, styles.centered]} onPress={openPolicy} accessibilityRole="link">
+            By creating an account you agree to the privacy &amp; user policy.
+          </Text>
         </>
       ) : null}
     </View>
@@ -721,6 +761,9 @@ function Centered({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  about: { alignItems: "center", gap: 14, padding: 28 },
+  centered: { textAlign: "center", maxWidth: 440 },
   addTile: { alignItems: "center", justifyContent: "center", borderRadius: 14, borderWidth: 2, borderStyle: "dashed", borderColor: C.accent },
   addPlus: { fontSize: 56, color: C.accent },
   remove: { color: C.warn, fontWeight: "600", paddingTop: 4 },
