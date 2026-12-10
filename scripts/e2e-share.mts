@@ -196,6 +196,54 @@ try {
   check("With no system share sheet, Save to device is the main button and Share is not shown", !(await second.page.$("[data-testid=share-native]")) && (await second.page.$eval("[data-testid=share-save]", (b) => b.classList.contains("primary"))));
   await second.page.screenshot({ path: join(OUT, "share-4-no-share-sheet.png") });
 
+  // On an iPad: one shade at a time, building up, and the layered file for Procreate
+  const pad = await open(false);
+  await pad.page.setViewport({ width: 834, height: 1194, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await pad.page.evaluateOnNewDocument(`localStorage.setItem("color-anything:black-and-white", "1")`);
+  await pad.page.goto(`${BASE}?debug&open=botanical-vase`, { waitUntil: "load" });
+  await pad.page.waitForFunction(() => (window as any).__ca, { timeout: 20000 });
+  await pad.page.click("[data-testid=layers-open]");
+  await pad.page.waitForSelector("[data-testid=layerbar]");
+  /** The share of the canvas showing each grey level, ignoring paper, background and lines. */
+  const greys = () => pad.page.$eval("canvas[role=img]", (el) => {
+    const c = el as HTMLCanvasElement;
+    const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    const n = new Map<number, number>();
+    // only solid patches (the same value in a small square), so the soft edges of lines don't count as shades
+    for (let y = 0; y < c.height - 4; y++) for (let x = 0; x < c.width - 4; x++) {
+      const i = (y * c.width + x) * 4;
+      const v = d[i]!;
+      if (v <= 30 || v >= 250 || d[i + 1] !== v || d[i + 2] !== v || d[i + 3] !== 255) continue;
+      if ([4 * 4, 4 * c.width * 4, (4 * c.width + 4) * 4].every((o) => d[i + o] === v)) n.set(v, (n.get(v) ?? 0) + 1);
+    }
+    return [...n].filter(([, count]) => count > 600).map(([v]) => v).sort((a, b) => a - b);
+  });
+  await sleep(400);
+  const one = await greys();
+  await pad.page.screenshot({ path: join(OUT, "share-8-ipad-one.png") });
+  await pad.page.click("[data-testid=layers-next]");
+  await sleep(400);
+  const two = await greys();
+  await pad.page.click("[data-testid=layers-build]");
+  await sleep(400);
+  const both = await greys();
+  await pad.page.screenshot({ path: join(OUT, "share-9-ipad-build.png") });
+  check("Number 1 alone is one shade, 2 alone is a lighter one", one.length === 1 && two.length === 1 && two[0]! > one[0]!, `${one} then ${two}`);
+  check("Build up shows 1 and 2 together", both.join() === [...one, ...two].join(), both.join());
+  await pad.page.click("canvas[role=img]");
+  check("Looking at shades never colors anything", await pad.page.evaluate(() => (window as any).__ca.session.progress().done === 0));
+  await pad.page.click("[data-testid=layers-send]");
+  await pad.page.waitForSelector("[data-testid=psd-ready]", { timeout: 20000 });
+  await pad.page.screenshot({ path: join(OUT, "share-10-ipad-procreate.png") });
+  await pad.page.click("[data-testid=share-save]");
+  await pad.page.click("[data-testid=share-swatches]");
+  for (let i = 0; i < 50 && !(files().some((f) => f.endsWith(".psd")) && files().some((f) => f.endsWith(".swatches"))); i++) await sleep(100);
+  const psd = files().find((f) => f.endsWith(".psd"));
+  check("Procreate gets a layered PSD and a matching palette", psd && readFileSync(join(dl, psd)).subarray(0, 4).toString() === "8BPS" && files().some((f) => f.endsWith(".swatches")), files().filter((f) => /psd|swatches/.test(f)).join(", "));
+  await pad.page.click("[data-testid=share-done]");
+  await pad.page.click("[data-testid=layers-done]");
+  check("Done returns to coloring", !!(await pad.page.$(".palette")) && !(await pad.page.$("[data-testid=layerbar]")));
+
   check("No script errors anywhere", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {
   check("Script completed", false, e instanceof Error ? e.message : String(e));

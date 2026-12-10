@@ -1,7 +1,7 @@
 import { ColoringSession, type SavedProgress } from "../engine/session";
 import type { ColoringPage } from "../engine/types";
 import { fitViewport } from "../engine/viewport";
-import { MONO_INK, MONO_PAPER, monoPalette } from "../ui/mono";
+import { MONO_INK, MONO_PAPER, shades } from "../ui/mono";
 import { drawPage } from "../ui/render";
 
 /** Pages are drawn at this logical width and scaled up, so numbers and line widths keep the proportions they have on a phone screen. */
@@ -72,7 +72,7 @@ export async function renderColoringSheetPng(page: ColoringPage, title: string, 
   ctx.font = font(54, 650);
   ctx.fillStyle = "#8b7a6c";
   ctx.fillText("Color key", 120, keyTop);
-  (mono ? monoPalette(page.palette) : page.palette).forEach((c, i) => {
+  shades(page.palette, mono).forEach((c, i) => {
     const x = 120 + (i % cols) * cell + cell / 2;
     const y = keyTop + 60 + Math.floor(i / cols) * 240 + 70;
     ctx.fillStyle = c.hex;
@@ -86,7 +86,7 @@ export async function renderColoringSheetPng(page: ColoringPage, title: string, 
     ctx.fillStyle = "#4a3d34";
     ctx.font = font(60, 700);
     ctx.textAlign = "center";
-    ctx.fillText(String(c.id), x, y + 112);
+    ctx.fillText(String(c.number), x, y + 112);
     ctx.font = font(32, 500);
     ctx.fillStyle = "#8b7a6c";
     ctx.fillText(c.name, x, y + 152, cell - 20);

@@ -33,11 +33,17 @@ Signing in (only needed to start a game with a friend) also needs https in produ
 over plain http the browser drops it (Chrome makes an exception for `localhost`). To try it on your own network over
 http, start with `ALLOW_HTTP_SIGN_IN=1 npx feltkit start`. The session is then sent unencrypted: local testing only.
 
-## Black and white, and sending a picture
+## Black and white, shades, and sending a picture
 
-**Black & white** (home screen, picture menu or share sheet) shows every picture in numbered shades of black and grey. It only changes how pictures look: progress is the same in both. The share sheet also makes **Line art**: black outlines on white with no numbers, for a stencil or to draw over.
+**Black & white** shows every picture in shades of black and grey, numbered from **1 (darkest)** to the lightest. It only changes how pictures look: progress is the same in both.
 
-**Share** sends a link or an image. A link to a starter picture carries the picture in the address (`#/p/<picture>/<colored regions>[/bw]`), so it needs no account or server, but the app has to be hosted at an address the other person can reach. Pictures made from photos exist only on the device, so they can be sent as images only. The web app has these two features; the native app does not yet.
+**One number at a time** (the layers button) shows one shade by itself, or **Build up** shows 1 through that number together, with outlines on or off. It never colors anything.
+
+**Procreate**: the app makes a layered PSD (line art on top, one layer per number, white paper underneath) and a matching `.swatches` palette (`src/export/`, no canvas, so web and iOS share it). Layers survive only when Procreate opens the file as a new artwork (Gallery › Import, or the share sheet); Actions › Add flattens it. Opening it in Procreate itself has not been tried: the Simulator can't run Procreate.
+
+**Share** (web) sends a link or a file. A link to a starter picture carries the picture in the address (`#/p/<picture>/<colored regions>[/bw]`), so it needs no account or server, but the app has to be hosted at an address the other person can reach. **Line art** exports black outlines on white with no numbers.
+
+The iOS app has black and white, the shade views and Procreate export for the starter pictures. It does not yet have "Color your own photo", picture links or line art export.
 
 ## Architecture (Slice 1A)
 

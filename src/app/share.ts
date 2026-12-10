@@ -3,7 +3,7 @@
  * video) and does it; the screens only ask. Everything takes the browser environment as a parameter so the decisions can
  * be tested with a fake.
  */
-export type ExportFormat = "picture" | "page" | "lineart" | "animation";
+export type ExportFormat = "picture" | "page" | "lineart" | "procreate" | "animation";
 
 export interface ShareEnv {
   navigator?: Partial<Pick<Navigator, "share" | "canShare">> & { clipboard?: { write?: (items: unknown[]) => Promise<void>; writeText?: (text: string) => Promise<void> } };
@@ -47,7 +47,8 @@ export function capabilities(file: File | null, env: ShareEnv = browserEnv()): C
   } catch {
     share = false;
   }
-  const isImage = !!file && file.type.startsWith("image/");
+  // A Photoshop file is a drawing to open in an app, not a picture the browser can show, copy or print.
+  const isImage = !!file && file.type.startsWith("image/") && !file.type.includes("photoshop");
   return {
     share,
     copy: isImage && !!env.ClipboardItem && typeof env.navigator?.clipboard?.write === "function",
@@ -59,7 +60,7 @@ export function capabilities(file: File | null, env: ShareEnv = browserEnv()): C
 /** A safe file name: "Sleepy cat" -> "sleepy-cat". */
 export function fileName(title: string, format: ExportFormat, type: string): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "picture";
-  const ext = type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : type.includes("jpeg") ? "jpg" : "png";
+  const ext = type.includes("photoshop") ? "psd" : type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : type.includes("jpeg") ? "jpg" : "png";
   return `${slug}${format === "page" ? "-coloring-page" : format === "lineart" ? "-line-art" : format === "animation" ? "-animation" : ""}.${ext}`;
 }
 

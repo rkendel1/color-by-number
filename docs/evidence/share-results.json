@@ -42,7 +42,7 @@
   {
     "name": "The animation is a real video file",
     "ok": true,
-    "detail": "cottage-garden-animation.mp4 1678899 bytes"
+    "detail": "cottage-garden-animation.mp4 1678919 bytes"
   },
   {
     "name": "Print and copy are not offered for a video",
@@ -86,6 +86,31 @@
   },
   {
     "name": "With no system share sheet, Save to device is the main button and Share is not shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Number 1 alone is one shade, 2 alone is a lighter one",
+    "ok": true,
+    "detail": "55 then 75"
+  },
+  {
+    "name": "Build up shows 1 and 2 together",
+    "ok": true,
+    "detail": "55,75"
+  },
+  {
+    "name": "Looking at shades never colors anything",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Procreate gets a layered PSD and a matching palette",
+    "ok": true,
+    "detail": "flowers-in-a-vase.psd, flowers-in-a-vase.swatches"
+  },
+  {
+    "name": "Done returns to coloring",
     "ok": true,
     "detail": ""
   },

@@ -14,6 +14,7 @@ import {
   zoomPreset,
   type Viewport,
 } from "../engine/viewport.js";
+import { shownColors, type LayerView } from "./layers.js";
 import { monoPalette } from "./mono.js";
 import { REVEAL_MS, drawPage, isAnimating, prune, type RenderState } from "./render.js";
 import { burst, buildReplay, liveParticles, mulberry32, replayDone, takeAppeared, twinkle, type Particle, type Replay } from "./celebrate.js";
@@ -49,6 +50,7 @@ export class CanvasController {
   private readonly state: Pick<RenderState, "fills" | "pulses" | "ripples" | "reveal" | "replay" | "particles" | "shimmer"> = { fills: new Map(), pulses: new Map(), ripples: [], reveal: 0, replay: null, particles: [], shimmer: 0 };
   private shimmerStart = 0;
   private mono = false;
+  private view: LayerView | null = null;
   private rng = mulberry32(20240601);
   private raf = 0;
   private tween: { from: Viewport; to: Viewport; t0: number; ms: number } | null = null;
@@ -153,6 +155,14 @@ export class CanvasController {
     this.requestRender();
   }
 
+  /** Look at the picture one shade at a time (null: back to coloring). While looking, taps don't color. */
+  setLayers(view: LayerView | null): void {
+    if (view && this.state.replay) this.finishCelebration(performance.now());
+    if (view) (this.state.particles = []), (this.shimmerStart = 0);
+    this.view = view;
+    this.requestRender();
+  }
+
   private get palette() {
     return this.mono ? monoPalette(this.session.page.palette) : this.session.page.palette;
   }
@@ -240,6 +250,7 @@ export class CanvasController {
   // ---- internals
 
   private tap(x: number, y: number): void {
+    if (this.view) return;
     const p = screenToImage(this.viewport, x, y);
     const hit = this.index.hitTest(p.x, p.y);
     this.lastTapRegion = hit;
@@ -334,7 +345,7 @@ export class CanvasController {
     if (this.state.shimmer >= 1) (this.state.shimmer = 0, (this.shimmerStart = 0));
     if (this.state.particles?.length) this.state.particles = liveParticles(this.state.particles as Particle[], now);
     if (this.session.isComplete) this.state.reveal = Math.min(1, this.revealStart ? (now - this.revealStart) / REVEAL_MS : 1);
-    drawPage(this.ctx, { page: this.session.page, session: this.session, viewport: this.viewport, size: this.size, dpr: this.dpr, now, mono: this.mono, ...this.state });
+    drawPage(this.ctx, { page: this.session.page, session: this.session, viewport: this.viewport, size: this.size, dpr: this.dpr, now, mono: this.mono, layers: this.view && { shown: shownColors(this.session.page.palette, this.mono, this.view), lines: this.view.lines }, ...this.state });
     prune(this.state, now);
     if (this.tween || isAnimating(this.state, now) || (this.session.isComplete && this.state.reveal < 1) || this.state.replay || this.state.particles?.length || this.shimmerStart) this.requestRender();
   }

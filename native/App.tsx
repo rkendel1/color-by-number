@@ -9,7 +9,7 @@
  * renders this inside <FeltKitProvider>.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ReactNode } from "react";
-import { ActivityIndicator, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
 // @ts-ignore FeltKit's build typecheck cannot see native.json modules (docs/feltkit-gaps.md, G8); `npm run typecheck:native` checks them.
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 // @ts-ignore same as above
@@ -24,7 +24,11 @@ import { can, describe, needsLinkAgain } from "../shared/rules";
 import { ColoringSession, type SavedProgress, type TapResult } from "../src/engine/session";
 import type { ColoringPage } from "../src/engine/types";
 import { PICTURES, getPicture, loadPage } from "../src/pictures";
+import { FIRST_VIEW, type LayerView } from "../src/ui/layers";
+import { monoPalette, numberOf, shades } from "../src/ui/mono";
 import { Board, type BoardHandle } from "./Board";
+import { LayerBar } from "./LayerBar";
+import { isMono, setMono, useMono } from "./prefs";
 import { Navigator, useNav, type Screen } from "./nav";
 import { loadProgress, progressSummary, saveProgress } from "./store";
 
@@ -146,12 +150,17 @@ function PicturesTab() {
     const sub = AppState.addEventListener("change", () => refresh((n) => n + 1));
     return () => sub.remove();
   }, []);
-  const column = (width - 16 * 3) / 2;
+  const mono = useMono();
+  // Two columns on a phone, more on an iPad.
+  const columns = width >= 1000 ? 4 : width >= 700 ? 3 : 2;
+  const column = (width - 16 * (columns + 1)) / columns;
   return (
     <FlatList
       data={PICTURES as typeof PICTURES extends readonly (infer P)[] ? P[] : never}
       keyExtractor={(p) => p.id}
-      numColumns={2}
+      key={columns}
+      numColumns={columns}
+      extraData={mono}
       contentContainerStyle={styles.grid}
       columnWrapperStyle={{ gap: 16 }}
       onRefresh={() => refresh((n) => n + 1)}
@@ -162,6 +171,10 @@ function PicturesTab() {
             Color Anything
           </Text>
           <Text style={styles.muted}>When you're bored, make something.</Text>
+          <View style={styles.monoRow}>
+            <Text style={styles.cardTitle}>Black &amp; white</Text>
+            <Switch value={mono} onValueChange={setMono} accessibilityLabel="Black and white" />
+          </View>
         </View>
       }
       renderItem={({ item }) => {
@@ -169,7 +182,7 @@ function PicturesTab() {
         const { percent } = progressSummary(item.id, page.regions.length);
         return (
           <Card width={column} onPress={() => nav.push({ name: "color", pictureId: item.id })} label={`${item.title}, ${percent === 100 ? "finished" : percent ? `${percent}% done` : "new"}`}>
-            <Thumbnail page={page} filled={loadProgress(item.id)?.filled ?? null} width={column - 16} />
+            <Thumbnail page={page} filled={loadProgress(item.id)?.filled ?? null} width={column - 16} mono={mono} />
             <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardSub}>{percent === 100 ? "Finished" : percent ? `${percent}% done` : item.subject}</Text>
           </Card>
@@ -191,8 +204,8 @@ function Card({ children, onPress, width, label }: { children: ReactNode; onPres
 }
 
 /** The picture drawn small: finished colors where filled (all of them when `filled` is null, i.e. not started). */
-const Thumbnail = memo(function Thumbnail({ page, filled, width }: { page: ColoringPage; filled: readonly number[] | null; width: number }) {
-  const hex = new Map(page.palette.map((c) => [c.id, c.hex]));
+const Thumbnail = memo(function Thumbnail({ page, filled, width, mono = isMono() }: { page: ColoringPage; filled: readonly number[] | null; width: number; mono?: boolean }) {
+  const hex = new Map((mono ? monoPalette(page.palette) : page.palette).map((c) => [c.id, c.hex]));
   const done = filled ? new Set(filled) : null;
   return (
     <Svg width={width} height={(width * page.height) / page.width} viewBox={`0 0 ${page.width} ${page.height}`} style={styles.thumb}>
@@ -229,20 +242,26 @@ function ColorScreen({ pictureId }: { pictureId: string }) {
   const [toast, say] = useToast();
   const [nudge, setNudge] = useState<number | null>(null);
   const nav = useNav();
-  const onTap = useCallback((r: TapResult) => feedback(r, say, setNudge), [say]);
+  const onTap = useCallback((r: TapResult) => feedback(r, page, say, setNudge), [page, say]);
+  const mono = useMono();
+  const [layers, setLayers] = useState<LayerView | null>(null);
   const { done, total } = session.progress();
   return (
     <View style={styles.fill}>
       <Header title={page.title} subtitle={session.isComplete ? "Finished" : `${done} of ${total}`} progress={done / total}>
         <IconButton label="Undo" path="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" disabled={!session.canUndo} onPress={() => session.undo()} />
         <IconButton label="Redo" path="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" disabled={!session.canRedo} onPress={() => session.redo()} />
+        <IconButton label={mono ? "Show in color" : "Show in black and white"} path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m0-14h6m-6 5h9m-9 5h6" onPress={() => setMono(!mono)} />
+        <IconButton label="View one number at a time, or send to Procreate" path="M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5" onPress={() => setLayers((v) => (v ? null : FIRST_VIEW))} />
       </Header>
       <View style={styles.fill}>
-        <Board ref={board} session={session} onTap={onTap} />
-        <Fabs onFit={() => board.current?.fit()} onFind={session.isComplete ? undefined : () => board.current?.findRemaining()} />
+        <Board ref={board} session={session} onTap={onTap} mono={mono} layers={layers} />
+        <Fabs onFit={() => board.current?.fit()} onFind={session.isComplete || layers ? undefined : () => board.current?.findRemaining()} />
         {toast}
       </View>
-      {session.isComplete ? (
+      {layers ? (
+        <LayerBar page={page} mono={mono} view={layers} set={setLayers} onClose={() => setLayers(null)} />
+      ) : session.isComplete ? (
         <Finished
           text="Nice. You made this."
           actions={[
@@ -257,14 +276,14 @@ function ColorScreen({ pictureId }: { pictureId: string }) {
   );
 }
 
-function feedback(r: TapResult, say: (t: string) => void, nudge: (id: number | null) => void) {
+function feedback(r: TapResult, page: ColoringPage, say: (t: string) => void, nudge: (id: number | null) => void) {
   if (r.kind === "filled") {
     if (r.completedPage) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     else if (r.completedColor) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium), say("Color finished!");
     else void Haptics.selectionAsync();
   } else if (r.kind === "wrong") {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    say(`That one is a ${r.correctColorId}`);
+    say(`That one is a ${numberOf(page.palette, isMono(), r.correctColorId)}`);
     nudge(r.correctColorId);
   }
 }
@@ -402,9 +421,9 @@ function GameBoard({ game }: { game: GameView }) {
       if (r.kind === "blocked") {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
         say(game.yourTurn ? `That's ${limit} this turn. Send it!` : `It's ${them}'s turn.`);
-      } else feedback(r, say, setNudge);
+      } else feedback(r, page, say, setNudge);
     },
-    [game.yourTurn, limit, them, say],
+    [game.yourTurn, limit, them, say, page],
   );
   const send = async () => {
     setSending(true);
@@ -425,6 +444,7 @@ function GameBoard({ game }: { game: GameView }) {
     }
   };
   const done = session.progress().done;
+  const mono = useMono();
   return (
     <View style={styles.fill}>
       <Header title={game.title} subtitle={statusLine(game)} progress={done / game.total}>
@@ -432,7 +452,7 @@ function GameBoard({ game }: { game: GameView }) {
         {game.you === "host" && game.status !== "done" ? <IconButton label="Send the link again" path="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" onPress={() => void resend()} /> : null}
       </Header>
       <View style={styles.fill}>
-        <Board ref={board} session={session} onTap={onTap} />
+        <Board ref={board} session={session} onTap={onTap} mono={mono} />
         <Fabs onFit={() => board.current?.fit()} onFind={game.yourTurn ? () => board.current?.findRemaining() : undefined} />
         {toast}
       </View>
@@ -521,15 +541,16 @@ function Palette({ session, nudge }: { session: ColoringSession; nudge: number |
   const insets = useSafeAreaInsets();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const selected = session.selectedColorId;
-  const index = session.page.palette.findIndex((c) => c.id === selected);
+  const key = shades(session.page.palette, useMono());
+  const index = key.findIndex((c) => c.id === selected);
   useEffect(() => {
     if (index >= 0) scroll.current?.scrollTo({ x: Math.max(0, index * 64 - 120), animated: true });
   }, [index]);
   return (
     <View style={[styles.palette, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       <ScrollView ref={scroll} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.swatches} accessibilityRole="radiogroup">
-        {session.page.palette.map((c) => (
-          <Swatch key={c.id} id={c.id} hex={c.hex} name={c.name} left={session.remaining(c.id)} on={c.id === selected} nudge={nudge === c.id} onPress={() => (void Haptics.selectionAsync(), session.selectColor(c.id))} />
+        {key.map((c) => (
+          <Swatch key={c.id} id={c.number} hex={c.hex} name={c.name} left={session.remaining(c.id)} on={c.id === selected} nudge={nudge === c.id} onPress={() => (void Haptics.selectionAsync(), session.selectColor(c.id))} />
         ))}
       </ScrollView>
     </View>
@@ -659,6 +680,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   pad: { padding: 16, gap: 8 },
   gap: { gap: 12, marginTop: 12 },
+  monoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", maxWidth: 360 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   h1: { fontSize: 28, fontWeight: "700", color: C.ink },
   muted: { color: C.muted, fontSize: 15 },

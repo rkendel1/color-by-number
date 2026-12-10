@@ -6,7 +6,10 @@ import { Palette } from "./Palette";
 import { Icon } from "./icons";
 import { navigate } from "./app/router";
 import { ShareSheet } from "./app/ShareSheet";
-import { setMono, useMono } from "./app/monoPreference";
+import { isMono, setMono, useMono } from "./app/monoPreference";
+import { LayerBar } from "./app/LayerBar";
+import { FIRST_VIEW, type LayerView } from "./ui/layers";
+import { numberOf } from "./ui/mono";
 import { Toggle } from "./app/Toggle";
 import { COLOR_BONUS_MS, Countdown, PACE_LABEL, PACE_SECONDS, budgetMsFor, formatClock, type CountdownState, type Pace } from "./engine/countdown";
 
@@ -25,6 +28,9 @@ interface Props {
 export function Workspace({ session, persistence, savedView, saveView, projectId, title, challenge, userPictureId, saveChallenge }: Props) {
   useSyncExternalStore(session.subscribe, () => session.version);
   const mono = useMono();
+  // Looking at one shade at a time; null while coloring.
+  const [layers, setLayers] = useState<LayerView | null>(null);
+  const [sendFormat, setSendFormat] = useState<"picture" | "procreate">("picture");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controller = useRef<CanvasController | null>(null);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
@@ -54,9 +60,9 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
     }
     if (r.kind !== "wrong") return;
     // Gentle: say what is needed, point at it in the palette, no red and no buzz.
-    setToast({ text: `That one is a ${r.correctColorId}`, key: performance.now() });
+    setToast({ text: `That one is a ${numberOf(session.page.palette, isMono(), r.correctColorId)}`, key: performance.now() });
     setNudge(r.correctColorId);
-  }, [persistClock]);
+  }, [persistClock, session]);
 
   useEffect(() => {
     const canvas = canvasRef.current!;
@@ -105,6 +111,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
   }, [session]);
 
   useEffect(() => controller.current?.setMono(mono), [mono, session]);
+  useEffect(() => controller.current?.setLayers(layers), [layers, session]);
 
   useEffect(() => {
     if (!toast) return;
@@ -137,7 +144,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
 
   const { done, total, fraction } = session.progress();
   const complete = session.isComplete;
-  paused.current = menu || confirmRestart || paceDialog;
+  paused.current = menu || confirmRestart || paceDialog || layers !== null;
 
   // The clock counts only time spent coloring: not while a menu is open, the app is hidden, or the picture is finished.
   useEffect(() => {
@@ -190,7 +197,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
           </button>
           {/* The clock needs the room on a small phone; Share stays in the menu then. */}
           {(!clock.current || complete) && (
-            <button className="icon" aria-label="Share" data-testid="share-top" onClick={() => setSharing(true)}>
+            <button className="icon" aria-label="Share" data-testid="share-top" onClick={() => (setSendFormat("picture"), setSharing(true))}>
               <Icon name="share" />
             </button>
           )}
@@ -213,11 +220,17 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
       )}
       <main className="stage">
         <canvas ref={canvasRef} role="img" aria-label={`${title}: ${done} of ${total} regions colored`} />
+        {/* Top corner, so it doesn't pile up over the picture with the other buttons. */}
+        <div className="floating top">
+          <button className="fab" aria-label="View one number at a time" aria-pressed={layers !== null} data-testid="layers-open" onClick={() => setLayers((v) => (v ? null : FIRST_VIEW))}>
+            <Icon name="layers" />
+          </button>
+        </div>
         <div className="floating">
           <button className="fab" aria-label="Fit whole picture" onClick={() => controller.current?.fit()}>
             <Icon name="fit" />
           </button>
-          {!complete && (
+          {!complete && !layers && (
             <button className="fab" aria-label="Find a region to color" onClick={find}>
               <Icon name="find" />
             </button>
@@ -230,7 +243,9 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
         )}
       </main>
 
-      {complete ? (
+      {layers ? (
+        <LayerBar palette={session.page.palette} mono={mono} view={layers} set={setLayers} onClose={() => setLayers(null)} onSend={() => (setSendFormat("procreate"), setSharing(true))} />
+      ) : complete ? (
         <section className="finished" aria-live="polite" data-testid="finished" data-celebrating={celebrating}>
           {celebrating ? (
             <>
@@ -247,7 +262,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
               <button className="quiet" onClick={() => setConfirmRestart(true)}>
                 {clock.current ? "Try again" : "Color it again"}
               </button>
-              <button className="quiet" data-testid="share-open" onClick={() => setSharing(true)}>
+              <button className="quiet" data-testid="share-open" onClick={() => (setSendFormat("picture"), setSharing(true))}>
                 Share
               </button>
               <button className="quiet" onClick={() => navigate({ name: "pictures" })}>
@@ -281,13 +296,14 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
                 <MenuItem label="Beat the clock" hint="A countdown, with stars for finishing fast" onClick={() => (setMenu(false), setPaceDialog(true))} />
               ))}
             {!userPictureId && <MenuItem label="Play this with a friend" hint="Take turns on a fresh copy. They just open a link" onClick={() => navigate({ name: "friends", start: session.page.id })} />}
-            <MenuItem label="Share or save…" hint="Send it, save it, copy it or print it" onClick={() => (setMenu(false), setSharing(true))} />
+            <MenuItem label="Share or save…" hint="Send it, save it, copy it or print it" onClick={() => (setMenu(false), setSendFormat("picture"), setSharing(true))} />
             <MenuItem label="Restart this picture" hint="Clear colors and start over" onClick={() => (setMenu(false), setConfirmRestart(true))} />
             {userPictureId && <MenuItem label="Make another version" hint="Same photo, a different detail or framing" onClick={() => navigate({ name: "create", from: userPictureId })} />}
             <MenuItem label="My artwork" hint="See saved and finished pictures" onClick={() => navigate({ name: "artwork" })} />
             <MenuItem label="Backup & Restore" hint="Save your work to a file, or bring it back" onClick={() => navigate({ name: "backup" })} />
             <MenuItem label="Home" hint="Leave the coloring workspace" onClick={() => navigate({ name: "home" })} />
             <div className="sheet-divider" />
+            <MenuItem label="One number at a time" hint="See each shade by itself, or build them up" onClick={() => (setMenu(false), setLayers(FIRST_VIEW))} />
             <Toggle label="Black & white" hint="Black and grey shades instead of color" on={mono} set={setMono} />
             <Toggle label="Highlight matching regions" on={session.settings.highlight} set={(v) => session.setSettings({ highlight: v })} />
             <Toggle label="Move to the next color on its own" on={session.settings.autoAdvance} set={(v) => session.setSettings({ autoAdvance: v })} />
@@ -296,7 +312,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
         </>
       )}
 
-      {sharing && <ShareSheet page={session.page} filled={session.snapshot().filled} title={title} complete={complete} onClose={() => setSharing(false)} />}
+      {sharing && <ShareSheet page={session.page} filled={session.snapshot().filled} title={title} complete={complete} initialFormat={sendFormat} onClose={() => setSharing(false)} />}
 
       {paceDialog && (
         <div className="modal" onClick={() => setPaceDialog(false)}>

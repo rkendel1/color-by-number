@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadBytes } from "../backup/files";
 import type { ColoringPage } from "../engine/types";
+import { buildProcreatePsd, buildSwatches, PSD_TYPE } from "../export/procreate";
 import { getPicture } from "../pictures";
 import { renderArtworkPng, renderColoringSheetPng, renderLineArtPng } from "./exportImage";
 import { renderReplayVideo } from "./exportVideo";
@@ -17,6 +18,8 @@ interface Props {
   title: string;
   /** The picture is finished (an animation of it can be made). */
   complete: boolean;
+  /** What is selected when the sheet opens. */
+  initialFormat?: ExportFormat;
   onClose(): void;
 }
 
@@ -25,10 +28,10 @@ interface Props {
  * otherwise or as well save, copy and print. What is shared is rendered when the sheet opens, so the Share button is a
  * single tap (phones only allow sharing straight from a tap).
  */
-export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
+export function ShareSheet({ page, filled, title, complete, initialFormat = "picture", onClose }: Props) {
   const env = useMemo(() => browserEnv(), []);
   const videoType = useMemo(() => pickVideoType(env), [env]);
-  const [format, setFormat] = useState<ExportFormat>("picture");
+  const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [made, setMade] = useState<{ blob: Blob; file: File; url: string } | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,8 +55,13 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
     let url: string | null = null;
     void (async () => {
       try {
+        // Let the spinner appear before the file is built (it takes a moment).
+        if (format === "procreate") await new Promise((r) => setTimeout(r, 30));
+        if (ac.signal.aborted) return;
         const blob =
-          format === "picture"
+          format === "procreate"
+            ? new Blob([buildProcreatePsd(page, mono) as BlobPart], { type: PSD_TYPE })
+            : format === "picture"
             ? await renderArtworkPng(page, filled, undefined, mono)
             : format === "page"
               ? await renderColoringSheetPng(page, title, undefined, mono)
@@ -84,7 +92,7 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
   }, [onClose]);
 
   const caps = capabilities(made?.file ?? null, env);
-  const isImage = made?.blob.type.startsWith("image/") ?? false;
+  const isImage = (made?.blob.type.startsWith("image/") && made.blob.type !== PSD_TYPE) ?? false;
   const run = async (what: () => Promise<string | void>) => {
     setError(null);
     setNotice(null);
@@ -115,7 +123,7 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
           </p>
         )}
 
-        <h3 className="share-heading">Or send an image</h3>
+        <h3 className="share-heading">Or send a file</h3>
         <div className="seg" role="radiogroup" aria-label="What to share">
           <button role="radio" aria-checked={format === "picture"} data-format="picture" onClick={() => setFormat("picture")}>
             {complete ? "Picture" : "So far"}
@@ -126,6 +134,9 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
           <button role="radio" aria-checked={format === "lineart"} data-format="lineart" onClick={() => setFormat("lineart")}>
             Line art
           </button>
+          <button role="radio" aria-checked={format === "procreate"} data-format="procreate" onClick={() => setFormat("procreate")}>
+            Procreate
+          </button>
           {videoType && (
             <button role="radio" aria-checked={format === "animation"} data-format="animation" disabled={!complete} title={complete ? undefined : "Finish the picture to make an animation"} onClick={() => setFormat("animation")}>
               Animation
@@ -135,7 +146,12 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
 
         <div className="share-preview" data-testid="share-preview" aria-busy={!made && !error}>
           {made ? (
-            made.blob.type.startsWith("video/") ? (
+            made.blob.type === PSD_TYPE ? (
+              <div className="psd-ready" data-testid="psd-ready">
+                <strong>Layered file ready</strong>
+                <span>Line art, {page.palette.length} numbered shades and paper, each on its own layer.</span>
+              </div>
+            ) : made.blob.type.startsWith("video/") ? (
               <video src={made.url} muted autoPlay loop playsInline />
             ) : (
               <img src={made.url} alt={`${title}, ready to share`} />
@@ -156,7 +172,7 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
           )}
         </div>
         <p className="muted-line">
-          {format === "picture" ? (complete ? "Your finished artwork as a picture." : "Your picture as it is now.") : format === "page" ? "The blank numbered page with a color key: to print, or send to a friend to color." : format === "lineart" ? "Black outlines only, no numbers: for a stencil or to draw over." : "Your picture painting itself, color by color. A short video."}
+          {format === "picture" ? (complete ? "Your finished artwork as a picture." : "Your picture as it is now.") : format === "page" ? "The blank numbered page with a color key: to print, or send to a friend to color." : format === "lineart" ? "Black outlines only, no numbers: for a stencil or to draw over." : format === "procreate" ? "On iPad, send or save it, then open it in Procreate as a new artwork (from its Gallery, tap Import). Actions › Add would flatten the layers." : "Your picture painting itself, color by color. A short video."}
         </p>
 
         {error && (
@@ -168,6 +184,12 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
           <div className="notice" role="status" data-testid="share-notice">
             {notice}
           </div>
+        )}
+
+        {format === "procreate" && (
+          <button className="quiet" data-testid="share-swatches" onClick={() => void run(async () => (downloadBytes(buildSwatches(title, page.palette, mono), fileName(title, "picture", "image/png").replace(/png$/, "swatches"), "application/octet-stream"), "Palette saved. Open it with Procreate."))}>
+            Save the matching Procreate palette
+          </button>
         )}
 
         <div className="share-actions">

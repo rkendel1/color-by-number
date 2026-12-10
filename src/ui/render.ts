@@ -1,7 +1,7 @@
 import type { ColoringPage } from "../engine/types.js";
 import type { ColoringSession } from "../engine/session.js";
 import { imageToScreen, type Size, type Viewport } from "../engine/viewport.js";
-import { MONO_INK, MONO_PAPER, monoPalette } from "./mono.js";
+import { MONO_INK, MONO_PAPER, monoPalette, shades } from "./mono.js";
 import { drawParticles, drawShimmer, replayAmount, type Particle, type Replay } from "./celebrate.js";
 
 export const PAPER = "#fffdf8";
@@ -37,6 +37,8 @@ export interface RenderState {
   shimmer?: number;
   /** Black and white: greys instead of colors, black lines on white. */
   mono?: boolean;
+  /** Looking at shades one at a time: only these palette ids are filled, whatever has been colored. */
+  layers?: { shown: ReadonlySet<number>; lines: boolean } | null;
 }
 
 const paths = new WeakMap<ColoringPage, Map<number, Path2D>>();
@@ -99,6 +101,22 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
   ctx.clip();
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * vp.tx, dpr * vp.ty);
   ctx.lineJoin = "round";
+
+  if (s.layers) {
+    // Painter's order, fill and line together, so a line hidden behind a later shape stays hidden. No numbers.
+    const hex = new Map((s.mono ? monoPalette(page.palette) : page.palette).map((c) => [c.id, c.hex]));
+    for (const region of page.regions) {
+      const path = pathFor(page, region.id);
+      const on = s.layers.shown.has(region.paletteId);
+      ctx.fillStyle = on ? hex.get(region.paletteId)! : paper;
+      ctx.fill(path);
+      ctx.strokeStyle = s.layers.lines ? ink : on ? hex.get(region.paletteId)! : paper;
+      ctx.lineWidth = 1 / scale;
+      ctx.stroke(path);
+    }
+    ctx.restore();
+    return;
+  }
 
   const selected = session.selectedColorId;
   const highlight = session.settings.highlight;
@@ -185,9 +203,10 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  const numbers = new Map(shades(page.palette, !!s.mono).map((c) => [c.id, c.number]));
   for (const region of page.regions) {
     if (amounts[region.id - 1]! > 0) continue;
-    const label = String(region.paletteId);
+    const label = String(numbers.get(region.paletteId) ?? region.paletteId);
     const room = region.clearance * scale;
     const px = Math.min(18, room * 1.3, (room * 2.4) / label.length);
     if (px < 7.5) continue;
