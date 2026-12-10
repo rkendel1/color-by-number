@@ -1,6 +1,7 @@
 import type { ColoringPage } from "../engine/types.js";
 import type { ColoringSession } from "../engine/session.js";
 import { imageToScreen, type Size, type Viewport } from "../engine/viewport.js";
+import { MONO_INK, MONO_PAPER, monoPalette } from "./mono.js";
 import { drawParticles, drawShimmer, replayAmount, type Particle, type Replay } from "./celebrate.js";
 
 export const PAPER = "#fffdf8";
@@ -34,6 +35,8 @@ export interface RenderState {
   particles?: readonly Particle[];
   /** 0..1 progress of the light that crosses the finished page; 0 = not running. */
   shimmer?: number;
+  /** Black and white: greys instead of colors, black lines on white. */
+  mono?: boolean;
 }
 
 const paths = new WeakMap<ColoringPage, Map<number, Path2D>>();
@@ -75,6 +78,8 @@ export function prune(s: Pick<RenderState, "fills" | "pulses" | "ripples">, now:
 export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
   const { page, session, viewport: vp, size, dpr, now } = s;
   const scale = vp.scale;
+  const paper = s.mono ? MONO_PAPER : PAPER;
+  const ink = s.mono ? MONO_INK : INK;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, size.width, size.height);
 
@@ -84,7 +89,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
   ctx.shadowColor = "rgba(90, 70, 50, 0.20)";
   ctx.shadowBlur = 22;
   ctx.shadowOffsetY = 5;
-  ctx.fillStyle = PAPER;
+  ctx.fillStyle = paper;
   ctx.fillRect(tl.x, tl.y, page.width * scale, page.height * scale);
   ctx.restore();
 
@@ -97,7 +102,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
 
   const selected = session.selectedColorId;
   const highlight = session.settings.highlight;
-  const colors = new Map(page.palette.map((c) => [c.id, c.hex]));
+  const colors = new Map((s.mono ? monoPalette(page.palette) : page.palette).map((c) => [c.id, c.hex]));
   const outlineAlpha = 1 - 0.82 * s.reveal;
 
   // How colored a region looks right now: the person's real fills (with their short fade-in), or the celebratory replay.
@@ -115,7 +120,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
     amounts[region.id - 1] = amount;
     const lit = highlight && !s.replay && amount === 0 && region.paletteId === selected;
     // Paper first: a region painted over earlier ones must hide them until it is coloured.
-    ctx.fillStyle = PAPER;
+    ctx.fillStyle = paper;
     ctx.fill(path);
     if (amount > 0) {
       ctx.globalAlpha = amount;
@@ -132,7 +137,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
     if (pulse !== undefined) {
       const p = Math.min(1, Math.max(0, (now - pulse) / PULSE_MS));
       ctx.globalAlpha = 0.34 * Math.sin(Math.PI * p);
-      ctx.fillStyle = "#e0a63c";
+      ctx.fillStyle = s.mono ? "#6f6f6f" : "#e0a63c";
       ctx.fill(path);
       ctx.globalAlpha = 1;
     }
@@ -148,7 +153,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
   }
 
   // Outlines come last so an uncoloured region keeps a crisp edge even beside a coloured one; the line fades as the colour arrives.
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = ink;
   for (const region of page.regions) {
     const amount = amounts[region.id - 1]!;
     const alpha = outlineAlpha * (1 - amount);
@@ -190,7 +195,7 @@ export function drawPage(ctx: CanvasRenderingContext2D, s: RenderState): void {
     if (at.x < -20 || at.y < -20 || at.x > size.width + 20 || at.y > size.height + 20) continue;
     const lit = highlight && !s.replay && region.paletteId === selected;
     ctx.font = `${lit ? 700 : 600} ${px.toFixed(1)}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = ink;
     ctx.globalAlpha = lit ? 1 : 0.78;
     ctx.fillText(label, at.x, at.y + px * 0.04);
   }

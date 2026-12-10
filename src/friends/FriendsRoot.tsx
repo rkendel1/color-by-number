@@ -14,10 +14,12 @@ import { Palette } from "../Palette";
 import { Icon } from "../icons";
 import { ScreenHeader } from "../app/ScreenHeader";
 import { ShareSheet } from "../app/ShareSheet";
+import { LinkActions } from "../app/LinkActions";
+import { useMono } from "../app/monoPreference";
 import { Thumb } from "../app/Thumb";
 import { thumbnailUrl } from "../app/thumbnail";
 import { navigate, type Route } from "../app/router";
-import { friendsClient, redeemGuest, shareLink } from "./connection";
+import { friendsClient, redeemGuest } from "./connection";
 import { clearInvite, pendingInvite, rememberName, rememberedName } from "./invite";
 import { askToNotify, notifyPermission, tellYourTurn } from "./notify";
 
@@ -225,30 +227,17 @@ function GameCard({ game }: { game: GameView }) {
   );
 }
 
-/** The link to send, with the one-tap ways to send it. */
-function InviteDialog({ url, title, onClose, onOpen }: { gameId: string; url: string; title: string; onClose(): void; onOpen(): void }) {
-  const [note, setNote] = useState<string | null>(null);
-  const send = async () => {
-    try {
-      const how = await shareLink(url, title);
-      setNote(how === "copied" ? "Link copied. Paste it into a message." : how === "shared" ? "Sent." : null);
-    } catch {
-      setNote("Couldn't share or copy here. Select the link and copy it.");
-    }
-  };
+/** The link to send, with every way this browser has of sending it. */
+function InviteDialog({ url, title, onClose, onOpen }: { url: string; title: string; onClose(): void; onOpen?(): void }) {
   return (
     <div className="modal" onClick={onClose}>
       <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="invite-title" onClick={(e) => e.stopPropagation()} data-testid="invite-dialog">
         <h2 id="invite-title">Send this to a friend</h2>
         <p>They open it in any browser and pick a name. No app or account. The link works for 30 days.</p>
-        <input className="invite-link" readOnly value={url} onFocus={(e) => e.currentTarget.select()} aria-label="Game link" data-testid="invite-link" />
-        {note && <p className="muted" role="status">{note}</p>}
+        <LinkActions url={url} title="Color with me" text={`Color "${title}" with me, one turn each. No app or account needed:`} />
         <div className="dialog-actions">
-          <button className="primary" autoFocus onClick={() => void send()} data-testid="invite-share">
-            Send the link
-          </button>
-          <button className="quiet" onClick={onOpen}>
-            Take my turn now
+          <button className="quiet" onClick={onOpen ?? onClose}>
+            {onOpen ? "Take my turn now" : "Done"}
           </button>
         </div>
       </div>
@@ -416,7 +405,8 @@ function Board({ game }: { game: GameView }) {
   const [nudge, setNudge] = useState<number | null>(null);
   const [sending, setSending] = useState(false);
   const [sharing, setSharing] = useState(false);
-  const [linkNote, setLinkNote] = useState<string | null>(null);
+  const [linkUrl, setLinkUrl] = useState<string | null>(null);
+  const mono = useMono();
   const play = useMutation(api.games.playTurn);
   const invite = useMutation(api.games.invite);
   const them = game.you === "host" ? (game.friendName ?? "your friend") : game.hostName;
@@ -446,6 +436,8 @@ function Board({ game }: { game: GameView }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
+  useEffect(() => controller.current?.setMono(mono), [mono, session]);
+
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => (setToast(null), setNudge(null)), 2200);
@@ -473,10 +465,10 @@ function Board({ game }: { game: GameView }) {
   const resend = async () => {
     try {
       const link = await invite({ gameId: game.id });
-      const how = await shareLink(link.url, game.title);
-      setLinkNote(how === "copied" ? "Link copied" : how === "shared" ? "Sent" : null);
+      // Shown rather than sent here: browsers only allow sharing and copying straight from a tap.
+      setLinkUrl(link.url);
     } catch (e) {
-      setLinkNote(describe(e));
+      setToast({ text: describe(e), key: performance.now() });
     }
   };
 
@@ -505,7 +497,7 @@ function Board({ game }: { game: GameView }) {
           )}
           {game.you === "host" && !done && (
             <button className="quiet small" onClick={() => void resend()} data-testid="game-resend">
-              {linkNote ?? "Send link"}
+              Send link
             </button>
           )}
         </div>
@@ -570,6 +562,7 @@ function Board({ game }: { game: GameView }) {
           <NotifyPrompt />
         </section>
       )}
+      {linkUrl && <InviteDialog url={linkUrl} title={game.title} onClose={() => setLinkUrl(null)} />}
       {sharing && <ShareSheet page={page} filled={game.filled} title={game.title} complete={done} onClose={() => setSharing(false)} />}
     </div>
   );

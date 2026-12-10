@@ -6,6 +6,8 @@ import { Palette } from "./Palette";
 import { Icon } from "./icons";
 import { navigate } from "./app/router";
 import { ShareSheet } from "./app/ShareSheet";
+import { setMono, useMono } from "./app/monoPreference";
+import { Toggle } from "./app/Toggle";
 import { COLOR_BONUS_MS, Countdown, PACE_LABEL, PACE_SECONDS, budgetMsFor, formatClock, type CountdownState, type Pace } from "./engine/countdown";
 
 interface Props {
@@ -22,6 +24,7 @@ interface Props {
 
 export function Workspace({ session, persistence, savedView, saveView, projectId, title, challenge, userPictureId, saveChallenge }: Props) {
   useSyncExternalStore(session.subscribe, () => session.version);
+  const mono = useMono();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const controller = useRef<CanvasController | null>(null);
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null);
@@ -100,6 +103,8 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
     // The controller is created once per session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
+
+  useEffect(() => controller.current?.setMono(mono), [mono, session]);
 
   useEffect(() => {
     if (!toast) return;
@@ -183,6 +188,12 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
           <button className="icon" aria-label="Redo" disabled={!session.canRedo} onClick={() => session.redo()}>
             <Icon name="redo" />
           </button>
+          {/* The clock needs the room on a small phone; Share stays in the menu then. */}
+          {(!clock.current || complete) && (
+            <button className="icon" aria-label="Share" data-testid="share-top" onClick={() => setSharing(true)}>
+              <Icon name="share" />
+            </button>
+          )}
           <button className="icon" aria-label="Picture options" aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
             <Icon name="more" />
           </button>
@@ -277,6 +288,7 @@ export function Workspace({ session, persistence, savedView, saveView, projectId
             <MenuItem label="Backup & Restore" hint="Save your work to a file, or bring it back" onClick={() => navigate({ name: "backup" })} />
             <MenuItem label="Home" hint="Leave the coloring workspace" onClick={() => navigate({ name: "home" })} />
             <div className="sheet-divider" />
+            <Toggle label="Black & white" hint="Black and grey shades instead of color" on={mono} set={setMono} />
             <Toggle label="Highlight matching regions" on={session.settings.highlight} set={(v) => session.setSettings({ highlight: v })} />
             <Toggle label="Move to the next color on its own" on={session.settings.autoAdvance} set={(v) => session.setSettings({ autoAdvance: v })} />
             <Toggle label="Tap any region to color it" hint="Picks the right color for you" on={session.settings.autoSelect} set={(v) => session.setSettings({ autoSelect: v })} />
@@ -354,18 +366,6 @@ function MenuItem({ label, hint, onClick }: { label: string; hint: string; onCli
     <button className="menu-item" onClick={onClick}>
       <strong>{label}</strong>
       <small>{hint}</small>
-    </button>
-  );
-}
-
-function Toggle({ label, hint, on, set }: { label: string; hint?: string; on: boolean; set(v: boolean): void }) {
-  return (
-    <button className="toggle" role="switch" aria-checked={on} onClick={() => set(!on)}>
-      <span>
-        {label}
-        {hint && <small>{hint}</small>}
-      </span>
-      <i aria-hidden="true" />
     </button>
   );
 }

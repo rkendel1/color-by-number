@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { useMono } from "./app/monoPreference";
 import type { ColoringSession } from "./engine/session";
+import { monoPalette } from "./ui/mono";
 
 function inkFor(hex: string): string {
   const n = parseInt(hex.slice(1), 16);
@@ -9,6 +11,7 @@ function inkFor(hex: string): string {
 
 export function Palette({ session, nudge }: { session: ColoringSession; nudge: number | null }) {
   const selected = session.selectedColorId;
+  const colors = useMono() ? monoPalette(session.page.palette) : session.page.palette;
   const refs = useRef(new Map<number, HTMLButtonElement>());
 
   // Keep the chosen color in view when it changes by itself (auto-advance, undo, a wrong tap pointing at the right one).
@@ -19,7 +22,7 @@ export function Palette({ session, nudge }: { session: ColoringSession; nudge: n
   return (
     <nav className="palette" aria-label="Colors">
       <div className="swatches" role="radiogroup">
-        {session.page.palette.map((c) => {
+        {colors.map((c) => {
           const left = session.remaining(c.id);
           const finished = left === 0;
           return (

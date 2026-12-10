@@ -315,3 +315,15 @@ label.quiet.big { background: color-mix(in srgb, var(--accent) 16%, transparent)
 .waiting p { margin: 0 0 8px; color: var(--muted); }
 .quiet.small { padding: 8px 12px; font-size: 0.85rem; }
 .boot.small { height: 80px; }
+
+/* ---- links, black and white ---- */
+.share-heading { margin: 6px 0 0; text-align: center; font-size: 1rem; }
+.link-actions { display: grid; gap: 8px; min-width: 0; }
+.link-actions .invite-link { margin: 0; width: 100%; box-sizing: border-box; }
+.link-main { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.link-main .primary { margin: 0; }
+.link-via { display: flex; gap: 8px; }
+.link-via a { flex: 1; text-align: center; padding: 11px 6px; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.link-actions p { margin: 0; text-align: center; font-size: 0.85rem; }
+.mono-switch { background: var(--card); border-radius: 18px; padding: 4px 12px; }
+.shared-art { width: 100%; max-height: 60dvh; object-fit: contain; display: block; }

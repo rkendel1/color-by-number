@@ -34,18 +34,3 @@ export async function redeemGuest(token: string, displayName: string): Promise<v
 export function gameHref(gameId: string): string {
   return `${location.origin}/#/play/${encodeURIComponent(gameId)}`;
 }
-
-/** Send a game link: the system share sheet where there is one, else the clipboard. */
-export async function shareLink(url: string, title: string): Promise<"shared" | "copied" | "cancelled"> {
-  const text = `Color "${title}" with me, one turn each. No app or account needed:`;
-  if (typeof navigator.share === "function") {
-    try {
-      await navigator.share({ title: "Color with me", text, url });
-      return "shared";
-    } catch (e) {
-      if ((e as Error).name === "AbortError") return "cancelled";
-    }
-  }
-  await navigator.clipboard.writeText(`${text} ${url}`);
-  return "copied";
-}

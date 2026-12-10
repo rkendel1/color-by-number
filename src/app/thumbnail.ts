@@ -2,6 +2,7 @@ import { ColoringSession, type SavedProgress } from "../engine/session";
 import type { ColoringPage } from "../engine/types";
 import { fitViewport } from "../engine/viewport";
 import { drawPage } from "../ui/render";
+import { isMono } from "./monoPreference";
 
 const cache = new Map<string, string>();
 
@@ -10,9 +11,9 @@ const cache = new Map<string, string>();
  * geometry and the saved fills, so it is never stale and nothing extra has to be stored. `filled` = "all" gives the
  * finished artwork (what the picture picker shows); a number of ids gives a project's current state.
  */
-export function thumbnailUrl(page: ColoringPage, filled: readonly number[] | "all", width = 280): string {
+export function thumbnailUrl(page: ColoringPage, filled: readonly number[] | "all", width = 280, mono = isMono()): string {
   const ids = filled === "all" ? page.regions.map((r) => r.id) : filled;
-  const key = `${page.id}|${width}|${filled === "all" ? "all" : ids.length + ":" + ids.reduce((s, v) => (s * 31 + v) % 1000003, 7)}`;
+  const key = `${page.id}|${width}|${mono ? "bw" : "color"}|${filled === "all" ? "all" : ids.length + ":" + ids.reduce((s, v) => (s * 31 + v) % 1000003, 7)}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const saved: SavedProgress = { v: 1, pageId: page.id, filled: [...ids], selectedColorId: null, undo: [], redo: [], completedAt: null, updatedAt: "" };
@@ -34,6 +35,7 @@ export function thumbnailUrl(page: ColoringPage, filled: readonly number[] | "al
     pulses: new Map(),
     ripples: [],
     reveal: complete ? 0.6 : 0,
+    mono,
   });
   const url = canvas.toDataURL("image/jpeg", 0.85);
   if (cache.size > 60) cache.clear();

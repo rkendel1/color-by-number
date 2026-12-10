@@ -13,6 +13,7 @@ import { cropToImageSource, drawCrop, openPhoto, type OpenPhoto } from "./photo"
 import { navigate } from "./router";
 import { ScreenHeader } from "./ScreenHeader";
 import { thumbnailUrl } from "./thumbnail";
+import { useMono } from "./monoPreference";
 
 const LEVELS: { id: Complexity; label: string; blurb: string }[] = [
   { id: "simple", label: "Simple", blurb: "Big, calm shapes" },
@@ -394,7 +395,8 @@ function Detail({
   }, [level, framingKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => abort.current?.abort(), []);
 
-  const previewUrl = useMemo(() => (current ? thumbnailUrl(current.page, mode === "colored" ? "all" : [], 720) : null), [current, mode]);
+  const mono = useMono();
+  const previewUrl = useMemo(() => (current ? thumbnailUrl(current.page, mode === "colored" ? "all" : [], 720) : null), [current, mode, mono]);
   const regions = current?.result.document.regions.length ?? 0;
   const colors = current?.result.document.palette.length ?? 0;
   const minutes = Math.max(1, Math.round((regions * 3) / 60));

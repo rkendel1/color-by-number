@@ -3,10 +3,10 @@
  * video) and does it; the screens only ask. Everything takes the browser environment as a parameter so the decisions can
  * be tested with a fake.
  */
-export type ExportFormat = "picture" | "page" | "animation";
+export type ExportFormat = "picture" | "page" | "lineart" | "animation";
 
 export interface ShareEnv {
-  navigator?: Partial<Pick<Navigator, "share" | "canShare">> & { clipboard?: { write?: (items: unknown[]) => Promise<void> } };
+  navigator?: Partial<Pick<Navigator, "share" | "canShare">> & { clipboard?: { write?: (items: unknown[]) => Promise<void>; writeText?: (text: string) => Promise<void> } };
   ClipboardItem?: unknown;
   MediaRecorder?: { isTypeSupported(type: string): boolean };
   /** Can a canvas be recorded? (`HTMLCanvasElement.prototype.captureStream`) */
@@ -60,7 +60,7 @@ export function capabilities(file: File | null, env: ShareEnv = browserEnv()): C
 export function fileName(title: string, format: ExportFormat, type: string): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "picture";
   const ext = type.includes("mp4") ? "mp4" : type.includes("webm") ? "webm" : type.includes("jpeg") ? "jpg" : "png";
-  return `${slug}${format === "page" ? "-coloring-page" : format === "animation" ? "-animation" : ""}.${ext}`;
+  return `${slug}${format === "page" ? "-coloring-page" : format === "lineart" ? "-line-art" : format === "animation" ? "-animation" : ""}.${ext}`;
 }
 
 export type ShareResult = "shared" | "cancelled";
@@ -82,6 +82,27 @@ export async function copyImage(blob: Blob, env: ShareEnv = browserEnv()): Promi
   const Item = env.ClipboardItem as (new (items: Record<string, Blob>) => unknown) | undefined;
   if (!Item || !env.navigator?.clipboard?.write) throw new Error("Copying images isn't supported here.");
   await env.navigator.clipboard.write([new Item({ [blob.type]: blob })]);
+}
+
+/** Puts text (a link) on the clipboard. Falls back to the old way where there is no clipboard API, e.g. over plain http. */
+export async function copyText(text: string, env: ShareEnv = browserEnv()): Promise<void> {
+  if (env.navigator?.clipboard?.writeText) {
+    try {
+      return await env.navigator.clipboard.writeText(text);
+    } catch {
+      // not allowed here: try the old way
+    }
+  }
+  if (typeof document === "undefined") throw new Error("Copying isn't supported here.");
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;opacity:0";
+  document.body.appendChild(field);
+  field.select();
+  const ok = document.execCommand("copy");
+  field.remove();
+  if (!ok) throw new Error("Copying isn't supported here.");
 }
 
 /** Opens the print dialog with just the image on the page. */

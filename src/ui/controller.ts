@@ -14,6 +14,7 @@ import {
   zoomPreset,
   type Viewport,
 } from "../engine/viewport.js";
+import { monoPalette } from "./mono.js";
 import { REVEAL_MS, drawPage, isAnimating, prune, type RenderState } from "./render.js";
 import { burst, buildReplay, liveParticles, mulberry32, replayDone, takeAppeared, twinkle, type Particle, type Replay } from "./celebrate.js";
 
@@ -47,6 +48,7 @@ export class CanvasController {
   private readonly gestures: GestureRecognizer;
   private readonly state: Pick<RenderState, "fills" | "pulses" | "ripples" | "reveal" | "replay" | "particles" | "shimmer"> = { fills: new Map(), pulses: new Map(), ripples: [], reveal: 0, replay: null, particles: [], shimmer: 0 };
   private shimmerStart = 0;
+  private mono = false;
   private rng = mulberry32(20240601);
   private raf = 0;
   private tween: { from: Viewport; to: Viewport; t0: number; ms: number } | null = null;
@@ -145,6 +147,16 @@ export class CanvasController {
     return imageToScreen(this.viewport, r.labelPosition.x, r.labelPosition.y);
   }
 
+  /** Show the picture in black and white, or in color. */
+  setMono(mono: boolean): void {
+    this.mono = mono;
+    this.requestRender();
+  }
+
+  private get palette() {
+    return this.mono ? monoPalette(this.session.page.palette) : this.session.page.palette;
+  }
+
   fit(): void {
     this.moveTo(fitViewport(this.size, this.content), 260);
   }
@@ -200,7 +212,7 @@ export class CanvasController {
     this.state.replay = null;
     const w = this.size.width;
     const h = this.size.height;
-    const colors = this.session.page.palette.map((c) => c.hex);
+    const colors = this.palette.map((c) => c.hex);
     for (const [fx, fy] of [[0.3, 0.38], [0.7, 0.34], [0.5, 0.55]] as const) this.state.particles = [...(this.state.particles ?? []), ...burst(this.rng, w * fx, h * fy, colors, 34, now)];
     this.shimmerStart = now;
     try {
@@ -312,7 +324,7 @@ export class CanvasController {
         if (!region) continue;
         const at = imageToScreen(this.viewport, region.labelPosition.x, region.labelPosition.y);
         if (at.x < 0 || at.y < 0 || at.x > this.size.width || at.y > this.size.height) continue;
-        const color = this.session.page.palette.find((c) => c.id === region.paletteId)?.hex ?? "#ffffff";
+        const color = this.palette.find((c) => c.id === region.paletteId)?.hex ?? "#ffffff";
         spawned.push(twinkle(this.rng, at.x, at.y, color, now));
       }
       if (spawned.length) this.state.particles = [...(this.state.particles ?? []), ...spawned];
@@ -322,7 +334,7 @@ export class CanvasController {
     if (this.state.shimmer >= 1) (this.state.shimmer = 0, (this.shimmerStart = 0));
     if (this.state.particles?.length) this.state.particles = liveParticles(this.state.particles as Particle[], now);
     if (this.session.isComplete) this.state.reveal = Math.min(1, this.revealStart ? (now - this.revealStart) / REVEAL_MS : 1);
-    drawPage(this.ctx, { page: this.session.page, session: this.session, viewport: this.viewport, size: this.size, dpr: this.dpr, now, ...this.state });
+    drawPage(this.ctx, { page: this.session.page, session: this.session, viewport: this.viewport, size: this.size, dpr: this.dpr, now, mono: this.mono, ...this.state });
     prune(this.state, now);
     if (this.tween || isAnimating(this.state, now) || (this.session.isComplete && this.state.reveal < 1) || this.state.replay || this.state.particles?.length || this.shimmerStart) this.requestRender();
   }

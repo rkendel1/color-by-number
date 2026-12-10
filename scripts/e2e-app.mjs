@@ -62,7 +62,7 @@ try {
   await page.waitForSelector(".primary:not(:disabled)");
   const homeMs = Date.now() - t0;
   check("Home: a calm launchpad with one big action", (await text("h1"))[0] === "Color Anything" && (await text(".primary"))[0] === "Start coloring", `ready in ${homeMs} ms`);
-  check("Home: New picture, My artwork, and a small selection of ready pictures", (await text(".door strong")).join("|") === "Color your own photo|New picture|My artwork" && (await page.$$(".grid .card")).length === 4);
+  check("Home: New picture, My artwork, and a small selection of ready pictures", (await text(".door strong")).join("|") === "Color your own photo|Play with a friend|New picture|My artwork" && (await page.$$(".grid .card")).length === 4);
   const bodyText = await page.evaluate(() => document.body.innerText);
   check("Home: no sign-in, streaks, points, feed or onboarding", !/sign in|log in|streak|points|coins|welcome|tutorial|trending|daily/i.test(bodyText));
   await page.waitForFunction(() => document.querySelectorAll(".grid .card img").length === 4, { timeout: 10000 });

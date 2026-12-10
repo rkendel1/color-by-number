@@ -42,10 +42,35 @@
   {
     "name": "The animation is a real video file",
     "ok": true,
-    "detail": "cottage-garden-animation.mp4 1679558 bytes"
+    "detail": "cottage-garden-animation.mp4 1678899 bytes"
   },
   {
     "name": "Print and copy are not offered for a video",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "A starter picture has a link that carries the finished picture",
+    "ok": true,
+    "detail": "http://localhost:4177/#/p/cottage-garden/all"
+  },
+  {
+    "name": "Copy link puts the link on the clipboard",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Text, email and WhatsApp drafts carry the link",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Line art is black lines on white with no color",
+    "ok": true,
+    "detail": "{\"white\":0.9597017609126984,\"tinted\":0}"
+  },
+  {
+    "name": "Someone opening the link can color their own copy, in black and white",
     "ok": true,
     "detail": ""
   },

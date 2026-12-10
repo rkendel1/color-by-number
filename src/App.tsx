@@ -6,6 +6,7 @@ import { Backup } from "./app/Backup";
 import { Create } from "./app/Create";
 import { DeviceCheck } from "./app/DeviceCheck";
 import { Pictures } from "./app/Pictures";
+import { Shared } from "./app/Shared";
 import { openPicture } from "./app/pictureActions";
 import { navigate, useRoute } from "./app/router";
 import type { Countdown, CountdownState } from "./engine/countdown";
@@ -48,6 +49,7 @@ export function App() {
       {route.name === "pictures" && <Pictures />}
       {route.name === "artwork" && <Artwork />}
       {route.name === "backup" && <Backup />}
+      {route.name === "shared" && <Shared pictureId={route.pictureId} code={route.code} mono={route.mono} />}
       {route.name === "device-check" && <DeviceCheck />}
       {route.name === "create" && <Create key={route.from ?? "new"} from={route.from} />}
       {route.name === "color" && <ProjectScreen key={route.projectId} projectId={route.projectId} />}

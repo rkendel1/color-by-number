@@ -33,6 +33,12 @@ Signing in (only needed to start a game with a friend) also needs https in produ
 over plain http the browser drops it (Chrome makes an exception for `localhost`). To try it on your own network over
 http, start with `ALLOW_HTTP_SIGN_IN=1 npx feltkit start`. The session is then sent unencrypted: local testing only.
 
+## Black and white, and sending a picture
+
+**Black & white** (home screen, picture menu or share sheet) shows every picture in numbered shades of black and grey. It only changes how pictures look: progress is the same in both. The share sheet also makes **Line art**: black outlines on white with no numbers, for a stencil or to draw over.
+
+**Share** sends a link or an image. A link to a starter picture carries the picture in the address (`#/p/<picture>/<colored regions>[/bw]`), so it needs no account or server, but the app has to be hosted at an address the other person can reach. Pictures made from photos exist only on the device, so they can be sent as images only. The web app has these two features; the native app does not yet.
+
 ## Architecture (Slice 1A)
 
 Web-first UI, local-first data. See [docs/native-target-audit.md](docs/native-target-audit.md) for why: FeltKit's

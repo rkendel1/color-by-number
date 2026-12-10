@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { downloadBytes } from "../backup/files";
 import type { ColoringPage } from "../engine/types";
-import { renderArtworkPng, renderColoringSheetPng } from "./exportImage";
+import { getPicture } from "../pictures";
+import { renderArtworkPng, renderColoringSheetPng, renderLineArtPng } from "./exportImage";
 import { renderReplayVideo } from "./exportVideo";
+import { LinkActions } from "./LinkActions";
+import { isMono } from "./monoPreference";
+import { encodeFilled } from "./pictureLink";
+import { routeHref } from "./router";
+import { Toggle } from "./Toggle";
 import { browserEnv, capabilities, copyImage, fileName, pickVideoType, printImage, shareBlob, type ExportFormat } from "./share";
 
 interface Props {
@@ -28,6 +34,12 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
+  // Starts as the picture is being viewed; changing it here only changes what is sent.
+  const [mono, setMonoHere] = useState(isMono);
+  // A link can carry a starter picture. One made from a photo exists only on this device, so it is sent as a file.
+  const link = getPicture(page.id)
+    ? `${location.origin}${location.pathname}${routeHref({ name: "shared", pictureId: page.id, code: encodeFilled(filled, page.regions.length), mono })}`
+    : null;
 
   useEffect(() => {
     const ac = new AbortController();
@@ -42,10 +54,12 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
       try {
         const blob =
           format === "picture"
-            ? await renderArtworkPng(page, filled)
+            ? await renderArtworkPng(page, filled, undefined, mono)
             : format === "page"
-              ? await renderColoringSheetPng(page, title)
-              : await renderReplayVideo(page, { type: videoType!, signal: ac.signal, onProgress: (p) => !ac.signal.aborted && setProgress(p) });
+              ? await renderColoringSheetPng(page, title, undefined, mono)
+              : format === "lineart"
+                ? await renderLineArtPng(page)
+                : await renderReplayVideo(page, { mono, type: videoType!, signal: ac.signal, onProgress: (p) => !ac.signal.aborted && setProgress(p) });
         if (ac.signal.aborted) return;
         const file = new File([blob], fileName(title, format, blob.type), { type: blob.type });
         url = URL.createObjectURL(blob);
@@ -61,7 +75,7 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
       ac.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [format, page, filled, title, videoType]);
+  }, [format, page, filled, title, videoType, mono]);
 
   useEffect(() => {
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -87,12 +101,30 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
       <div className="dialog share" role="dialog" aria-modal="true" aria-labelledby="share-title" data-testid="share-sheet" onClick={(e) => e.stopPropagation()}>
         <h2 id="share-title">Share {title}</h2>
 
+        <Toggle label="Black & white" on={mono} set={setMonoHere} />
+
+        <h3 className="share-heading">Send a link</h3>
+        {link ? (
+          <>
+            <p className="muted-line">{complete ? "Opens your finished picture." : "Opens the picture as it is now."} They can color their own copy.</p>
+            <LinkActions url={link} title={title} text={`${title} on Color Anything:`} />
+          </>
+        ) : (
+          <p className="muted-line" data-testid="link-unavailable">
+            Pictures made from your photos stay on this device, so there's no link for them yet. Send the image below.
+          </p>
+        )}
+
+        <h3 className="share-heading">Or send an image</h3>
         <div className="seg" role="radiogroup" aria-label="What to share">
           <button role="radio" aria-checked={format === "picture"} data-format="picture" onClick={() => setFormat("picture")}>
             {complete ? "Picture" : "So far"}
           </button>
           <button role="radio" aria-checked={format === "page"} data-format="page" onClick={() => setFormat("page")}>
             Coloring page
+          </button>
+          <button role="radio" aria-checked={format === "lineart"} data-format="lineart" onClick={() => setFormat("lineart")}>
+            Line art
           </button>
           {videoType && (
             <button role="radio" aria-checked={format === "animation"} data-format="animation" disabled={!complete} title={complete ? undefined : "Finish the picture to make an animation"} onClick={() => setFormat("animation")}>
@@ -124,7 +156,7 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
           )}
         </div>
         <p className="muted-line">
-          {format === "picture" ? (complete ? "Your finished artwork as a picture." : "Your picture as it is now.") : format === "page" ? "The blank numbered page with a color key: to print, or send to a friend to color." : "Your picture painting itself, color by color. A short video."}
+          {format === "picture" ? (complete ? "Your finished artwork as a picture." : "Your picture as it is now.") : format === "page" ? "The blank numbered page with a color key: to print, or send to a friend to color." : format === "lineart" ? "Black outlines only, no numbers: for a stencil or to draw over." : "Your picture painting itself, color by color. A short video."}
         </p>
 
         {error && (
@@ -157,7 +189,10 @@ export function ShareSheet({ page, filled, title, complete, onClose }: Props) {
               Print
             </button>
           )}
-          <button className="quiet" onClick={onClose}>
+        </div>
+
+        <div className="share-actions">
+          <button className="quiet" data-testid="share-done" onClick={onClose}>
             Done
           </button>
         </div>

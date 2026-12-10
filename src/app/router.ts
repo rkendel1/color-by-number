@@ -5,7 +5,9 @@ export type Route = { name: "home" } | { name: "pictures" } | { name: "artwork" 
   // Play with a friend (src/friends): the lobby (optionally starting a game on a picture), one game, and a friend's landing page.
   | { name: "friends"; start?: string }
   | { name: "play"; gameId: string }
-  | { name: "join" };
+  | { name: "join" }
+  // A picture sent as a link (see pictureLink).
+  | { name: "shared"; pictureId: string; code: string; mono: boolean };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#/, "").split("/").filter(Boolean);
@@ -17,6 +19,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "friends") return parts[1] === "new" && parts[2] ? { name: "friends", start: decodeURIComponent(parts[2]) } : { name: "friends" };
   if (parts[0] === "play" && parts[1]) return { name: "play", gameId: decodeURIComponent(parts[1]) };
   if (parts[0] === "join") return { name: "join" };
+  if (parts[0] === "p" && parts[1]) return { name: "shared", pictureId: decodeURIComponent(parts[1]), code: parts[2] ?? "none", mono: parts[3] === "bw" };
   if (parts[0] === "color" && parts[1]) return { name: "color", projectId: decodeURIComponent(parts[1]) };
   return { name: "home" };
 }
@@ -41,6 +44,8 @@ export function routeHref(route: Route): string {
       return `#/play/${encodeURIComponent(route.gameId)}`;
     case "join":
       return "#/join";
+    case "shared":
+      return `#/p/${encodeURIComponent(route.pictureId)}/${route.code}${route.mono ? "/bw" : ""}`;
     default:
       return "#/";
   }

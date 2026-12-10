@@ -2,6 +2,7 @@ import { ColoringSession, type SavedProgress } from "../engine/session";
 import type { ColoringPage } from "../engine/types";
 import { fitViewport, imageToScreen } from "../engine/viewport";
 import { burst, buildReplay, liveParticles, mulberry32, replayDone, takeAppeared, twinkle, type Particle } from "../ui/celebrate";
+import { monoPalette } from "../ui/mono";
 import { drawPage } from "../ui/render";
 
 const LOGICAL_WIDTH = 360;
@@ -13,7 +14,7 @@ const SHIMMER_MS = 1500;
  * "Watch it come to life", drawn offscreen at its own size). Real time: a few seconds. `type` is a container the browser
  * can record (see `pickVideoType`). Aborting stops and discards.
  */
-export function renderReplayVideo(page: ColoringPage, options: { type: string; width?: number; fps?: number; onProgress?(fraction: number): void; signal?: AbortSignal }): Promise<Blob> {
+export function renderReplayVideo(page: ColoringPage, options: { type: string; width?: number; fps?: number; mono?: boolean; onProgress?(fraction: number): void; signal?: AbortSignal }): Promise<Blob> {
   const width = options.width ?? 720;
   const size = { width: LOGICAL_WIDTH, height: Math.round((LOGICAL_WIDTH * page.height) / page.width) };
   const dpr = width / LOGICAL_WIDTH;
@@ -24,7 +25,8 @@ export function renderReplayVideo(page: ColoringPage, options: { type: string; w
   const saved: SavedProgress = { v: 1, pageId: page.id, filled: page.regions.map((r) => r.id), selectedColorId: null, undo: [], redo: [], completedAt: null, updatedAt: "" };
   const session = new ColoringSession(page, saved, { highlight: false });
   const viewport = fitViewport(size, { width: page.width, height: page.height }, 0);
-  const colors = page.palette.map((c) => c.hex);
+  const palette = options.mono ? monoPalette(page.palette) : page.palette;
+  const colors = palette.map((c) => c.hex);
   const rng = mulberry32(7);
   const replay = buildReplay(page, 0, 450);
 
@@ -58,7 +60,7 @@ export function renderReplayVideo(page: ColoringPage, options: { type: string; w
           const region = session.region(appeared[i]!);
           if (!region) continue;
           const at = imageToScreen(viewport, region.labelPosition.x, region.labelPosition.y);
-          const color = page.palette.find((c) => c.id === region.paletteId)?.hex ?? "#ffffff";
+          const color = palette.find((c) => c.id === region.paletteId)?.hex ?? "#ffffff";
           particles.push(twinkle(rng, at.x, at.y, color, now));
         }
       } else if (!finaleAt) {
@@ -77,6 +79,7 @@ export function renderReplayVideo(page: ColoringPage, options: { type: string; w
         pulses: new Map(),
         ripples: [],
         reveal: 1,
+        mono: options.mono,
         replay: replaying ? replay : null,
         particles,
         shimmer: finaleAt ? Math.min(1, (now - finaleAt) / SHIMMER_MS) : 0,

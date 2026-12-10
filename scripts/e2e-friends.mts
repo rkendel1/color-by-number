@@ -92,10 +92,10 @@ try {
   const link = await host.$eval('[data-testid="invite-link"]', (e) => (e as HTMLInputElement).value);
   check("starting a game gives a link with a guest token and the game", /\/\?guest=fkg_[^&]+&game=/.test(link), link.replace(/fkg_[^&]+/, "fkg_…"));
   await host.screenshot({ path: `${OUT}friends-2-link.png` });
-  await host.click('[data-testid="invite-share"]');
+  await host.click('[data-testid="link-share"]');
   await sleep(200);
   const shared = await host.evaluate(() => (window as any).__shared as Array<{ url: string }>);
-  check("Send the link hands the link to the share sheet", shared[0]?.url === link);
+  check("Share link hands the link to the share sheet", shared[0]?.url === link);
   await host.evaluate(() => [...document.querySelectorAll(".dialog button")].find((b) => b.textContent?.includes("Take my turn"))!.dispatchEvent(new MouseEvent("click", { bubbles: true })));
   await host.waitForSelector('[data-testid="game"][data-your-turn="true"]');
   const hostColored = await colorRegions(host, 3);

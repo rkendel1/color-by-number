@@ -68,7 +68,7 @@ try {
   await page.waitForSelector("[data-testid=share-sheet] img");
   check("The menu opens the share sheet with a preview of the picture so far", /So far/.test(await page.$eval("[data-testid=share-sheet]", (e) => e.textContent ?? "")));
   check("The animation is not offered until the picture is finished", await page.$eval("[data-format=animation]", (b) => (b as HTMLButtonElement).disabled));
-  await page.click("[data-testid=share-sheet] .quiet:last-child");
+  await page.click("[data-testid=share-done]");
   await page.waitForFunction(() => !document.querySelector("[data-testid=share-sheet]"));
 
   // Finish, wait for the celebration to end, then Share from the finished panel.
@@ -124,6 +124,52 @@ try {
   }
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("[data-testid=share-sheet]"));
+
+  // A link to the picture: copy it, hand it to the share sheet, open it as someone else, in black and white
+  await page.click("[data-testid=share-open]");
+  await page.waitForSelector("[data-testid=link-actions]");
+  const linkValue = () => page.$eval("[data-testid=invite-link]", (e) => (e as HTMLInputElement).value);
+  check("A starter picture has a link that carries the finished picture", /#\/p\/cottage-garden\/all$/.test(await linkValue()), await linkValue());
+  await page.evaluate(() => { (window as any).__text = []; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => void (window as any).__text.push(t) }, configurable: true }); });
+  await page.click("[data-testid=link-copy]");
+  await page.waitForSelector("[data-testid=link-note]");
+  check("Copy link puts the link on the clipboard", (await page.evaluate(() => (window as any).__text[0])) === (await linkValue()));
+  check("Text, email and WhatsApp drafts carry the link", await page.evaluate(() => ["link-sms", "link-email", "link-whatsapp"].every((id) => decodeURIComponent((document.querySelector(`[data-testid=${id}]`) as HTMLAnchorElement).href).includes("#/p/cottage-garden/all"))));
+  await page.click("[data-testid=share-sheet] [role=switch]");
+  await page.waitForFunction(() => (document.querySelector("[data-testid=invite-link]") as HTMLInputElement).value.endsWith("/bw"));
+  await page.click("[data-format=lineart]");
+  await page.waitForFunction(() => document.querySelector("[data-testid=share-sheet] img") && !document.querySelector("[data-testid=share-save]:disabled"));
+  await sleep(300);
+  const lineArt = await page.$eval("[data-testid=share-sheet] img", async (el) => {
+    const img = el as HTMLImageElement;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let white = 0, tinted = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255) white++;
+      if (Math.max(d[i]!, d[i + 1]!, d[i + 2]!) - Math.min(d[i]!, d[i + 1]!, d[i + 2]!) > 4) tinted++;
+    }
+    return { white: white / (d.length / 4), tinted };
+  });
+  check("Line art is black lines on white with no color", lineArt.white > 0.8 && lineArt.tinted === 0, JSON.stringify(lineArt));
+  await page.screenshot({ path: join(OUT, "share-5-link-line-art.png") });
+  const shareUrl = await linkValue();
+  await page.keyboard.press("Escape");
+
+  const friend = await open(true);
+  await friend.page.goto(shareUrl, { waitUntil: "load" });
+  await friend.page.waitForSelector("[data-testid=shared-picture] img.shared-art");
+  await friend.page.screenshot({ path: join(OUT, "share-6-opened-link.png") });
+  await friend.page.click("[data-testid=shared-color]");
+  await friend.page.waitForSelector("canvas[role=img]");
+  await sleep(800);
+  check("Someone opening the link can color their own copy, in black and white", (await friend.page.evaluate(() => localStorage.getItem("color-anything:black-and-white"))) === "1" && /0 of /.test(await friend.page.$eval(".topbar .count", (e) => e.textContent ?? "")));
+  await friend.page.screenshot({ path: join(OUT, "share-7-black-and-white.png") });
 
   // My artwork and Backup both open the same sheet
   await page.goto(`${BASE}?debug#/artwork`, { waitUntil: "load" });

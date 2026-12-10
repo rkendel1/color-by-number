@@ -8,10 +8,13 @@ import { openPicture } from "./pictureActions";
 import { navigate } from "./router";
 import { Thumb } from "./Thumb";
 import { thumbnailUrl } from "./thumbnail";
+import { setMono, useMono } from "./monoPreference";
+import { Toggle } from "./Toggle";
 
 /** A launchpad, not a dashboard: the one thing to do next, two other doors, and a few pictures. */
 export function Home() {
   const { repo, catalog, ready } = useApp();
+  const mono = useMono();
   const [projects, setProjects] = useState<ProjectMeta[] | null>(null);
   useEffect(() => {
     let live = true;
@@ -98,6 +101,10 @@ export function Home() {
           Back up your artwork
         </button>
       </p>
+
+      <div className="mono-switch" data-testid="home-mono">
+        <Toggle label="Black & white" hint="Black and grey shades, for sketching and tattoo ideas" on={mono} set={setMono} />
+      </div>
 
       <section aria-labelledby="ready">
         <h2 id="ready" className="section">
