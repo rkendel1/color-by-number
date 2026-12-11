@@ -1,7 +1,7 @@
 {
   "name": "Color Anything",
-  "bundleIdentifier": "com.kendelconsulting.coloranything",
-  "package": "com.kendelconsulting.coloranything",
+  "bundleIdentifier": "com.coloranything.app",
+  "package": "com.coloranything.app",
   "scheme": "coloranything",
   "instance": "https://color-by-number.fly.dev",
   "offline": true,
