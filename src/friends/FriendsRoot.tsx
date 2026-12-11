@@ -20,7 +20,7 @@ import { Thumb } from "../app/Thumb";
 import { thumbnailUrl } from "../app/thumbnail";
 import { navigate, type Route } from "../app/router";
 import { DeleteAccount } from "./DeleteAccount";
-import { PolicyLink } from "../app/PolicyLink";
+import { LegalLinks } from "../app/LegalLinks";
 import { friendsClient, redeemGuest } from "./connection";
 import { clearInvite, pendingInvite, rememberName, rememberedName } from "./invite";
 import { askToNotify, notifyPermission, tellYourTurn } from "./notify";
@@ -117,7 +117,7 @@ function Lobby({ start }: { start?: string }) {
           ) : null}
           {session.accounts ? <SignIn className="feltkit-signin" title="Your account" onSignedIn={signedIn} /> : null}
           <p className="muted">
-            <PolicyLink />
+            <LegalLinks />
           </p>
         </section>
       )}
@@ -196,7 +196,7 @@ function HostLobby({ start, name, account, onSignOut }: { start?: string; name: 
             <DeleteAccount onError={(e) => setError(describe(e))} />
           </>
         )}
-        <PolicyLink before=" · " />
+        <LegalLinks before=" · " />
       </p>
 
       {choosing && (

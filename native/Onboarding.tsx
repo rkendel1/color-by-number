@@ -6,7 +6,7 @@ import Svg, { Circle, G, Path, Rect, Text as SvgText } from "react-native-svg";
 // @ts-ignore same as above
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Logo } from "./Logo";
-import { openPolicy } from "./links";
+import { openPrivacy } from "./links";
 import { C } from "./theme";
 
 const PAGES: Array<{ title: string; text: string; art(size: number, active: boolean): ReactNode }> = [
@@ -67,8 +67,8 @@ export function Onboarding({ onDone }: { onDone(): void }) {
         <Pressable onPress={next} style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }]} accessibilityRole="button">
           <Text style={styles.buttonText}>{last ? "Start coloring" : "Next"}</Text>
         </Pressable>
-        <Text style={styles.policy} onPress={openPolicy} accessibilityRole="link">
-          Privacy &amp; user policy
+        <Text style={styles.policy} onPress={openPrivacy} accessibilityRole="link">
+          Privacy policy
         </Text>
       </View>
     </View>

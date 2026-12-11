@@ -1,4 +1,4 @@
-import { PolicyLink } from "./PolicyLink";
+import { LegalLinks } from "./LegalLinks";
 import { useEffect, useMemo, useState } from "react";
 import { PICTURES, getPicture } from "../pictures";
 import type { ResolvedPicture } from "../pictures/catalog";
@@ -101,7 +101,7 @@ export function Home() {
         <button className="text-link" onClick={() => navigate({ name: "backup" })}>
           Back up your artwork
         </button>
-        <PolicyLink before=" · " />
+        <LegalLinks before=" · " />
       </p>
 
       <div className="mono-switch" data-testid="home-mono">

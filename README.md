@@ -26,6 +26,11 @@ iOS Simulator (needs Xcode and CocoaPods; Ruby 4 needs `gem install nkf benchmar
 and `xcrun simctl launch booted com.kendelconsulting.coloranything`. The Debug app loads its JavaScript from Metro. It is
 unsigned: it runs on the Simulator only; a device or App Store build needs signing (`eas.json` is generated for EAS).
 
+The iOS app talks to the deployed server, https://color-by-number.fly.dev (`"instance"` in `native/native.json`). To use a local one
+instead, build with `--instance http://localhost:3200` as above, or start Metro with `EXPO_PUBLIC_FELTKIT_URL=http://<this Mac's address>:3000`
+and run `npx feltkit dev --host 0.0.0.0` (on a phone `localhost` is the phone itself). If the server cannot be reached,
+"With a friend" says so; coloring on your own works either way.
+
 Open it on a phone: run `npm run build && npx feltkit start`, then visit the machine's address. Coloring works there.
 Offline use (the service worker) needs https, or `localhost`.
 

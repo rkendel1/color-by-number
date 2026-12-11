@@ -3,6 +3,7 @@
   "bundleIdentifier": "com.kendelconsulting.coloranything",
   "package": "com.kendelconsulting.coloranything",
   "scheme": "coloranything",
+  "instance": "https://color-by-number.fly.dev",
   "offline": true,
   "dependencies": {
     "react-native-svg": "15.16.0",

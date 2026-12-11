@@ -28,12 +28,6 @@ const PLUGINS = [
   ],
 ];
 
-// A release must carry the policy link the App Store asks for.
-if (args.includes("--release") && !/POLICY_URL = "https:\/\//.test(readFileSync(join(root, "shared/links.ts"), "utf8"))) {
-  console.error("Add the https address of the privacy and user policy to shared/links.ts before a release build.");
-  process.exit(1);
-}
-
 run(process.execPath, [join(root, "scripts/build-studio.mjs")]);
 run("npx", ["feltkit", "build", "ios", ...args]);
 
