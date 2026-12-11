@@ -54,10 +54,10 @@ The iOS app has black and white, the shade views and Procreate export. It does n
 
 **Add your own (iOS app)** makes a coloring page from a photo, a picture taken with the camera, or artwork exported from Procreate as PNG or JPEG. It is the web app's create screen running in a WebView (`src/studio/`), because the shape finder is WebAssembly. `npm run build:studio` turns it into a single page bundled with the app, which is not allowed to use the network; `npm run build:ios` runs that first and sets the permission texts the app shows (`scripts/build-ios.mjs`), so use it rather than `feltkit build ios` directly. Pictures and originals are stored in the app's documents folder. They are not part of friend games, and the iOS app has no backup or "another version" yet. `node --import tsx scripts/e2e-studio.mts` checks the page in Chrome.
 
-## Accounts, the policy link and the icon
+## Accounts, the legal links and the icon
 
 - **Delete account** is under "With a friend" (web and iOS) and under About (iOS). It erases the person's games, e-mail address, password and sessions from the server. It needs the app's own build of FeltKit in `vendor/` (docs/feltkit-gaps.md, G14). `npm run e2e:account` checks it.
-- **Privacy and user policy:** put its https address in `shared/links.ts`. A release iOS build refuses to run without it.
+- **Legal links:** the privacy policy, terms and user privacy pages (stacklive.dev) are in `shared/links.ts`. They show under "Legal" at the bottom of the About screen (iOS), in the welcome and sign-up text, and at the foot of the web app.
 - **Welcome screens** (iOS) show on first launch, and again from About.
 - **Icon and launch screen** come from `assets/brand/mark.svg`; `npm run brand` redraws every PNG. The app draws the same mark in `native/Logo.tsx`.
 

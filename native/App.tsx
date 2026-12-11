@@ -414,7 +414,7 @@ function FriendsTab() {
         With a friend
       </Text>
       <Text style={styles.muted}>Take turns on one picture, up to 10 regions each. Your friend just opens a link: no app, no account.</Text>
-      {!live ? <Text style={styles.warn}>Offline. Games update when you're connected again.</Text> : null}
+      {host && !live ? <Text style={styles.warn}>Offline. Games update when you're connected again.</Text> : null}
       {error ? <Text style={styles.warn} onPress={() => setError(null)}>{error}</Text> : null}
       {host ? (
         <HostGames name={session.principal!.displayName ?? session.principal!.id} onSignOut={() => void signOut()} onError={(e) => setError(describe(e))} />
@@ -767,6 +767,11 @@ function SignInForm(props: { devUsers: Array<{ id: string; name: string }>; acco
       setBusy(false);
     }
   };
+  // The buttons stay tappable: an empty form says what is missing instead of looking switched off.
+  const withCredentials = async (work: () => Promise<void>) => {
+    if (!email.trim() || !password) throw new Error("Enter your e-mail and a password first.");
+    await work();
+  };
   return (
     <View style={styles.gap}>
       <Text style={styles.section}>Sign in to start a game</Text>
@@ -776,10 +781,10 @@ function SignInForm(props: { devUsers: Array<{ id: string; name: string }>; acco
       ))}
       {props.accounts ? (
         <>
-          <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="E-mail" autoCapitalize="none" autoComplete="email" keyboardType="email-address" accessibilityLabel="E-mail" />
-          <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry autoComplete="password" accessibilityLabel="Password" />
-          <PrimaryButton label="Sign in" disabled={busy || !email || !password} onPress={attempt(() => props.onSignIn({ email, password }))} />
-          {props.canSignUp ? <PrimaryButton label="Create account" disabled={busy || !email || !password} onPress={attempt(() => props.onSignUp({ email, password }))} /> : null}
+          <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="E-mail" placeholderTextColor={C.muted} autoCapitalize="none" autoCorrect={false} autoComplete="email" keyboardType="email-address" accessibilityLabel="E-mail" />
+          <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder="Password" placeholderTextColor={C.muted} secureTextEntry autoComplete="password" accessibilityLabel="Password" />
+          <PrimaryButton label="Sign in" disabled={busy} onPress={attempt(() => withCredentials(() => props.onSignIn({ email: email.trim(), password })))} />
+          {props.canSignUp ? <PrimaryButton label="Create account" disabled={busy} onPress={attempt(() => withCredentials(() => props.onSignUp({ email: email.trim(), password })))} /> : null}
           <Text style={[styles.muted, styles.centered]}>
             By creating an account you agree to the{" "}
             <Text style={styles.inline} onPress={openTerms} accessibilityRole="link">
@@ -864,7 +869,7 @@ const styles = StyleSheet.create({
   primaryText: { color: C.accentInk, fontWeight: "700", fontSize: 16 },
   quiet: { backgroundColor: "#e5eee7", borderRadius: 999, paddingVertical: 10, paddingHorizontal: 18 },
   quietText: { fontWeight: "600", color: C.ink },
-  input: { borderWidth: StyleSheet.hairlineWidth, borderColor: C.muted, borderRadius: 12, padding: 12, fontSize: 16, backgroundColor: C.card },
+  input: { borderWidth: StyleSheet.hairlineWidth, borderColor: C.muted, borderRadius: 12, padding: 12, fontSize: 16, color: C.ink, backgroundColor: C.card },
   toast: { position: "absolute", alignSelf: "center", bottom: 24, backgroundColor: "rgba(50,38,30,0.86)", paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999 },
   toastText: { color: "#fff", fontWeight: "600" },
   banner: { position: "absolute", left: 12, right: 12, backgroundColor: C.ink, borderRadius: 14, padding: 14 },
