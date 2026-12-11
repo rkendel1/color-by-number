@@ -4,6 +4,7 @@ import { HISTORY_LIMIT, ColoringSession } from "../src/engine/session.js";
 import { buildPage } from "../src/engine/page.js";
 import { buildCottagePage } from "../src/engine/fixtures/cottage.js";
 import { rect } from "../src/engine/fixtures/shapes.js";
+import { shades } from "../src/ui/mono.js";
 
 // 3 colors; color 1 has two regions, 2 and 3 have one each.
 const tiny = () =>
@@ -195,4 +196,29 @@ test("a gate blocks fills (and redo) without changing anything; undo still works
   assert.equal(s.redo(), a!.id);
   s.setGate(null);
   assert.equal(s.tapRegion(b!.id).kind, "filled");
+});
+
+test("finishing a color moves to the next number shown, which in black and grey is not the palette's order", () => {
+  const page = buildCottagePage();
+  const key = shades(page.palette, true);
+  assert.notDeepEqual(key.map((c) => c.id), page.palette.map((c) => c.id), "the two orders differ");
+  const session = new ColoringSession(page);
+  session.setNumberOrder(key.map((c) => c.id));
+  assert.equal(session.selectedColorId, key[0]!.id, "an untouched picture starts on number 1");
+  for (const next of key.slice(1)) {
+    for (const r of session.remainingRegions(session.selectedColorId!)) session.tapRegion(r.id);
+    assert.equal(session.selectedColorId, next.id, `on to number ${next.number}`);
+  }
+});
+
+test("a color someone chose or saved stays selected when the numbering changes", () => {
+  const page = buildCottagePage();
+  const order = shades(page.palette, true).map((c) => c.id);
+  const picked = new ColoringSession(page);
+  picked.selectColor(order[3]!);
+  picked.setNumberOrder(order);
+  assert.equal(picked.selectedColorId, order[3]);
+  const reopened = new ColoringSession(page, picked.snapshot());
+  reopened.setNumberOrder(order);
+  assert.equal(reopened.selectedColorId, order[3]);
 });

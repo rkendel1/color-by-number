@@ -14,6 +14,9 @@ export function Palette({ session, nudge }: { session: ColoringSession; nudge: n
   const colors = shades(session.page.palette, useMono());
   const refs = useRef(new Map<number, HTMLButtonElement>());
 
+  // "The next color" after one is finished means the next number as shown here.
+  useEffect(() => session.setNumberOrder(colors.map((c) => c.id)), [session, colors]);
+
   // Keep the chosen color in view when it changes by itself (auto-advance, undo, a wrong tap pointing at the right one).
   useEffect(() => {
     if (selected !== null) refs.current.get(selected)?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });

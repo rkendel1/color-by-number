@@ -41,6 +41,10 @@ export class ColoringSession {
   private undoStack: number[] = [];
   private redoStack: number[] = [];
   private selected: number | null = null;
+  /** The selection is someone's doing (picked, restored or colored with), not just where the picture started. */
+  private chosen = false;
+  /** Palette ids in the order their numbers are shown: "the next color" means the next number. */
+  private order: number[] = [];
   private completed: string | null = null;
   private readonly byId = new Map<number, ColoringRegion>();
   private readonly left = new Map<number, number>();
@@ -57,6 +61,7 @@ export class ColoringSession {
     this.settings = { ...DEFAULT_SETTINGS, ...settings };
     for (const r of page.regions) this.byId.set(r.id, r);
     for (const c of page.palette) this.left.set(c.id, c.totalRegions);
+    this.order = page.palette.map((c) => c.id);
     if (saved && saved.v === 1 && saved.pageId === page.id) this.restore(saved);
     if (this.selected === null || !this.left.has(this.selected)) this.selected = this.firstColorWithRegions();
   }
@@ -106,8 +111,22 @@ export class ColoringSession {
     return () => this.listeners.delete(listener);
   };
 
+  /**
+   * The order the color key is numbered in. Black and grey numbers the shades from dark to light, which is not the
+   * palette's own order. Until a color has been chosen, the selection moves to number 1 of the new order.
+   */
+  setNumberOrder(ids: readonly number[]): void {
+    this.order = ids.filter((id) => this.left.has(id));
+    const first = this.firstColorWithRegions();
+    if (this.chosen || first === this.selected) return;
+    this.selected = first;
+    this.emit();
+  }
+
   selectColor(colorId: number): void {
-    if (!this.left.has(colorId) || colorId === this.selected) return;
+    if (!this.left.has(colorId)) return;
+    this.chosen = true;
+    if (colorId === this.selected) return;
     this.selected = colorId;
     this.emit();
   }
@@ -138,6 +157,7 @@ export class ColoringSession {
     }
     if (this.selected !== region.paletteId) return { kind: "wrong", regionId: region.id, correctColorId: region.paletteId };
 
+    this.chosen = true;
     this.fill(region);
     this.undoStack.push(region.id);
     if (this.undoStack.length > HISTORY_LIMIT) this.undoStack.shift();
@@ -183,6 +203,7 @@ export class ColoringSession {
     this.undoStack = [];
     this.redoStack = [];
     this.completed = null;
+    this.chosen = false;
     for (const c of this.page.palette) this.left.set(c.id, c.totalRegions);
     this.selected = this.firstColorWithRegions();
     this.emit();
@@ -214,15 +235,14 @@ export class ColoringSession {
   }
 
   private firstColorWithRegions(): number | null {
-    return this.page.palette.find((c) => this.remaining(c.id) > 0)?.id ?? this.page.palette[0]?.id ?? null;
+    return this.order.find((id) => this.remaining(id) > 0) ?? this.order[0] ?? null;
   }
 
   private nextColorWithRegions(after: number): number | null {
-    const colors = this.page.palette;
-    const start = colors.findIndex((c) => c.id === after);
-    for (let i = 1; i <= colors.length; i++) {
-      const c = colors[(start + i) % colors.length]!;
-      if (this.remaining(c.id) > 0) return c.id;
+    const start = this.order.indexOf(after);
+    for (let i = 1; i <= this.order.length; i++) {
+      const id = this.order[(start + i) % this.order.length]!;
+      if (this.remaining(id) > 0) return id;
     }
     return null;
   }
@@ -237,7 +257,10 @@ export class ColoringSession {
     const arr = (v: unknown): number[] => (Array.isArray(v) ? v.filter((n): n is number => Number.isInteger(n)) : []);
     this.undoStack = arr(saved.undo).filter((id) => this.filled.has(id)).slice(-HISTORY_LIMIT);
     this.redoStack = arr(saved.redo).filter((id) => this.byId.has(id) && !this.filled.has(id));
-    if (typeof saved.selectedColorId === "number" && this.left.has(saved.selectedColorId)) this.selected = saved.selectedColorId;
+    if (typeof saved.selectedColorId === "number" && this.left.has(saved.selectedColorId)) {
+      this.selected = saved.selectedColorId;
+      this.chosen = true;
+    }
     this.completed = this.isComplete ? (typeof saved.completedAt === "string" ? saved.completedAt : this.now()) : null;
   }
 }

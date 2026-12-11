@@ -144,3 +144,57 @@ export class GestureRecognizer {
     return { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, dist: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1) };
   }
 }
+
+export interface TouchPoint {
+  id: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Feeds a recognizer from touch events (React Native, DOM TouchEvent), which report lists of fingers rather than one
+ * pointer at a time. `touches` is every finger on the screen, `changed` the ones this event is about. A finger that
+ * lifts is reported once, often while others stay down, so every kind of event has to be passed on: a missed lift
+ * leaves a finger "down" for good and no later press can be a tap.
+ */
+export class TouchFeed {
+  private readonly down = new Map<number, TouchPoint>();
+  private readonly recognizer: GestureRecognizer;
+
+  constructor(recognizer: GestureRecognizer) {
+    this.recognizer = recognizer;
+  }
+
+  /** New fingers. Only these are followed, not ones already resting elsewhere on the screen. */
+  start(changed: readonly TouchPoint[], t: number): void {
+    for (const p of changed) {
+      if (this.down.has(p.id)) continue;
+      this.down.set(p.id, p);
+      this.recognizer.pointerDown(p.id, p.x, p.y, t);
+    }
+  }
+
+  move(touches: readonly TouchPoint[], t: number): void {
+    for (const p of touches) {
+      if (!this.down.has(p.id)) continue;
+      this.down.set(p.id, p);
+      this.recognizer.pointerMove(p.id, p.x, p.y, t);
+    }
+    // Safety net: a finger no longer reported has gone without saying so. Forget it, and never count it as a tap.
+    const present = new Set(touches.map((p) => p.id));
+    for (const id of [...this.down.keys()]) if (!present.has(id)) this.cancelOne(id);
+  }
+
+  end(changed: readonly TouchPoint[], t: number): void {
+    for (const p of changed) if (this.down.delete(p.id)) this.recognizer.pointerUp(p.id, p.x, p.y, t);
+  }
+
+  cancel(): void {
+    for (const id of [...this.down.keys()]) this.cancelOne(id);
+  }
+
+  private cancelOne(id: number): void {
+    this.down.delete(id);
+    this.recognizer.pointerCancel(id);
+  }
+}

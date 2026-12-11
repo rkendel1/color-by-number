@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GestureRecognizer } from "../src/engine/gestures.js";
+import { GestureRecognizer, TouchFeed } from "../src/engine/gestures.js";
 import { RegionIndex } from "../src/engine/geometry.js";
 import { ColoringSession } from "../src/engine/session.js";
 import { buildCottagePage } from "../src/engine/fixtures/cottage.js";
@@ -176,3 +176,31 @@ test("through the real chain: panning and pinching over the page never fills, a 
 function screenToImagePoint(vp: Viewport, x: number, y: number) {
   return screenToImage(vp, x, y);
 }
+
+const finger = (id: number, x: number, y: number) => ({ id, x, y });
+
+test("touch lists: after a pinch whose fingers lift one at a time, the next press is still a tap", () => {
+  const { g, log } = rig();
+  const t = new TouchFeed(g);
+  t.start([finger(1, 100, 100)], 0);
+  t.start([finger(2, 200, 100)], 10);
+  t.move([finger(1, 50, 100), finger(2, 250, 100)], 20);
+  t.end([finger(1, 50, 100)], 30);
+  t.move([finger(2, 250, 100)], 40);
+  t.end([finger(2, 250, 100)], 50);
+  log.length = 0;
+  t.start([finger(3, 10, 10)], 1000);
+  t.end([finger(3, 10, 10)], 1050);
+  assert.deepEqual(log, ["tap 10,10"]);
+});
+
+test("touch lists: a finger that vanishes without lifting is forgotten, and fingers elsewhere are ignored", () => {
+  const { g, log } = rig();
+  const t = new TouchFeed(g);
+  t.start([finger(1, 100, 100)], 0);
+  t.move([finger(9, 5, 5)], 10); // 1 is gone; 9 never landed here
+  assert.deepEqual(log, []);
+  t.start([finger(2, 10, 10)], 1000);
+  t.end([finger(2, 10, 10)], 1050);
+  assert.deepEqual(log, ["tap 10,10"]);
+});

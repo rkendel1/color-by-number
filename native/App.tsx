@@ -9,7 +9,7 @@
  * renders this inside <FeltKitProvider>.
  */
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef, type ReactNode } from "react";
-import { ActivityIndicator, Alert, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Alert, Animated, AppState, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View, useWindowDimensions } from "react-native";
 // @ts-ignore FeltKit's build typecheck cannot see native.json modules (docs/feltkit-gaps.md, G8); `npm run typecheck:native` checks them.
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 // @ts-ignore same as above
@@ -201,10 +201,7 @@ function PicturesTab() {
             <IconButton label="About, privacy and account" path="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8.5v.1" onPress={() => nav.push({ name: "about" })} />
           </View>
           <Text style={styles.muted}>When you're bored, make something.</Text>
-          <View style={styles.monoRow}>
-            <Text style={styles.cardTitle}>Black &amp; white</Text>
-            <Switch value={mono} onValueChange={setMono} accessibilityLabel="Black and white" />
-          </View>
+          <ColorChoice mono={mono} />
         </View>
       }
       renderItem={({ item }) => {
@@ -222,7 +219,7 @@ function PicturesTab() {
         const { percent } = progressSummary(item.id, item.page.regions.length);
         return (
           <Card width={column} onPress={() => nav.push({ name: "color", pictureId: item.id })} label={`${item.title}, ${percent === 100 ? "finished" : percent ? `${percent}% done` : "new"}`}>
-            <Thumbnail page={item.page} filled={loadProgress(item.id)?.filled ?? null} width={column - 16} mono={mono} />
+            <Thumbnail page={item.page} filled={null} width={column - 16} mono={mono} />
             <Text style={styles.cardTitle}>{item.title}</Text>
             <Text style={styles.cardSub}>{percent === 100 ? "Finished" : percent ? `${percent}% done` : item.subject}</Text>
             {item.mine ? (
@@ -234,6 +231,19 @@ function PicturesTab() {
         );
       }}
     />
+  );
+}
+
+/** Color or black and white, both always readable, the chosen one filled in. */
+function ColorChoice({ mono }: { mono: boolean }) {
+  return (
+    <View style={styles.choice} accessibilityRole="radiogroup">
+      {[false, true].map((value) => (
+        <Pressable key={String(value)} onPress={() => (void Haptics.selectionAsync(), setMono(value))} style={[styles.choiceOption, mono === value && styles.choiceOn]} accessibilityRole="radio" accessibilityState={{ checked: mono === value }}>
+          <Text style={[styles.choiceText, mono === value && styles.choiceTextOn]}>{value ? "Black & white" : "Color"}</Text>
+        </Pressable>
+      ))}
+    </View>
   );
 }
 
@@ -623,6 +633,7 @@ function Palette({ session, nudge }: { session: ColoringSession; nudge: number |
   const selected = session.selectedColorId;
   const key = shades(session.page.palette, useMono());
   const index = key.findIndex((c) => c.id === selected);
+  useEffect(() => session.setNumberOrder(key.map((c) => c.id)), [session, key]);
   useEffect(() => {
     if (index >= 0) scroll.current?.scrollTo({ x: Math.max(0, index * 64 - 120), animated: true });
   }, [index]);
@@ -769,7 +780,11 @@ const styles = StyleSheet.create({
   remove: { color: C.warn, fontWeight: "600", paddingTop: 4 },
   pad: { padding: 16, gap: 8 },
   gap: { gap: 12, marginTop: 12 },
-  monoRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", maxWidth: 360 },
+  choice: { flexDirection: "row", maxWidth: 360, padding: 3, gap: 3, borderRadius: 999, borderWidth: 1, borderColor: "#cdbfae", backgroundColor: C.card },
+  choiceOption: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 999 },
+  choiceOn: { backgroundColor: C.ink },
+  choiceText: { fontWeight: "600", color: C.ink },
+  choiceTextOn: { color: "#fff" },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
   h1: { fontSize: 28, fontWeight: "700", color: C.ink },
   muted: { color: C.muted, fontSize: 15 },

@@ -4,14 +4,14 @@
  * testing (engine/geometry), viewport math (engine/viewport) and the tap-vs-pan-vs-pinch recognizer (engine/gestures).
  * This file only turns touches into those calls and draws the result.
  */
-import { forwardRef, memo, useCallback, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
-import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { forwardRef, memo, useCallback, useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent, type NativeTouchEvent } from "react-native";
 // @ts-ignore FeltKit's build typecheck cannot see native.json modules (docs/feltkit-gaps.md, G8); `npm run typecheck:native` checks them.
 import Svg, { G, Path, Text as SvgText } from "react-native-svg";
 import { RegionIndex } from "../src/engine/geometry";
 import { shownColors, type LayerView } from "../src/ui/layers";
 import { monoPalette, shades } from "../src/ui/mono";
-import { GestureRecognizer } from "../src/engine/gestures";
+import { GestureRecognizer, TouchFeed } from "../src/engine/gestures";
 import type { ColoringSession, TapResult } from "../src/engine/session";
 import type { ColoringPage } from "../src/engine/types";
 import { applyPinch, clampViewport, fitViewport, focusOn, pan, screenToImage, zoomPreset, type Size, type Viewport } from "../src/engine/viewport";
@@ -40,7 +40,6 @@ export const Board = forwardRef<BoardHandle, BoardProps>(function Board({ sessio
   const index = useMemo(() => new RegionIndex(page.regions), [page]);
   const size = useRef<Size | null>(null);
   const origin = useRef({ x: 0, y: 0 });
-  const view = useRef<ComponentRef<typeof View>>(null);
   const [vp, setVp] = useState<Viewport | null>(null);
 
   const setView = useCallback((next: (v: Viewport, s: Size) => Viewport) => {
@@ -72,37 +71,27 @@ export const Board = forwardRef<BoardHandle, BoardProps>(function Board({ sessio
     [tap, setView, content],
   );
 
-  // React Native's responder gives every finger on the view; tell the recognizer which went down, moved or lifted.
-  const down = useRef(new Set<string>());
-  const feed = useCallback(
-    (e: GestureResponderEvent, ending: boolean) => {
-      const t = e.nativeEvent.timestamp;
-      const now = new Set<string>();
-      for (const touch of e.nativeEvent.touches) {
-        const id = String(touch.identifier);
-        const x = touch.pageX - origin.current.x;
-        const y = touch.pageY - origin.current.y;
-        now.add(id);
-        if (!down.current.has(id)) recognizer.pointerDown(Number(id), x, y, t);
-        else recognizer.pointerMove(Number(id), x, y, t);
-      }
-      for (const touch of e.nativeEvent.changedTouches) {
-        const id = String(touch.identifier);
-        if (!now.has(id) || ending) {
-          if (down.current.has(id)) recognizer.pointerUp(Number(id), touch.pageX - origin.current.x, touch.pageY - origin.current.y, t);
-          now.delete(id);
-        }
-      }
-      down.current = now;
+  // React Native reports lists of fingers; TouchFeed turns them into the recognizer's pointers.
+  const touches = useMemo(() => new TouchFeed(recognizer), [recognizer]);
+  const point = useCallback((t: NativeTouchEvent) => ({ id: Number(t.identifier), x: t.pageX - origin.current.x, y: t.pageY - origin.current.y }), []);
+  const onStart = useCallback((e: GestureResponderEvent) => touches.start(e.nativeEvent.changedTouches.map(point), e.nativeEvent.timestamp), [touches, point]);
+  const onGrant = useCallback(
+    (e: GestureResponderEvent) => {
+      // Where the board is, taken from the touch that landed on it. Measuring at layout time is wrong: the screen is
+      // still sliding in then, and every tap landed a screen's width away.
+      const first = e.nativeEvent.changedTouches[0];
+      if (first) origin.current = { x: first.pageX - first.locationX, y: first.pageY - first.locationY };
+      onStart(e);
     },
-    [recognizer],
+    [onStart],
   );
+  const onMove = useCallback((e: GestureResponderEvent) => touches.move(e.nativeEvent.touches.map(point), e.nativeEvent.timestamp), [touches, point]);
+  const onEnd = useCallback((e: GestureResponderEvent) => touches.end(e.nativeEvent.changedTouches.map(point), e.nativeEvent.timestamp), [touches, point]);
 
   const onLayout = useCallback(
     (e: LayoutChangeEvent) => {
       const { width, height } = e.nativeEvent.layout;
       size.current = { width, height };
-      view.current?.measureInWindow((x: number, y: number) => (origin.current = { x, y }));
       setVp((v) => (v ? clampViewport(v, size.current!, content) : fitViewport(size.current!, content)));
     },
     [content],
@@ -127,27 +116,31 @@ export const Board = forwardRef<BoardHandle, BoardProps>(function Board({ sessio
   const scaleBucket = vp ? Math.round(Math.log2(vp.scale) * 4) / 4 : 0;
   return (
     <View
-      ref={view}
       style={styles.board}
       onLayout={onLayout}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => feed(e, false)}
-      onResponderMove={(e) => feed(e, false)}
-      onResponderRelease={(e) => feed(e, true)}
-      onResponderTerminate={(e) => feed(e, true)}
+      onResponderGrant={onGrant}
+      onResponderStart={onStart}
+      onResponderMove={onMove}
+      onResponderEnd={onEnd}
+      onResponderRelease={onEnd}
+      onResponderTerminate={() => touches.cancel()}
       accessible
       accessibilityLabel={`${page.title}: ${session.progress().done} of ${page.regions.length} colored`}
     >
-      {vp && (
-        <Svg width="100%" height="100%" pointerEvents="none">
-          <G transform={`translate(${vp.tx}, ${vp.ty}) scale(${vp.scale})`}>
-            {layers ? <Study page={page} mono={mono} view={layers} /> : <Regions page={page} session={session} version={session.version} mono={mono} />}
-            {layers ? null : <Labels page={page} session={session} version={session.version} scale={2 ** scaleBucket} mono={mono} />}
-          </G>
-        </Svg>
-      )}
+      {/* The drawing never takes touches itself, so their location is always relative to the board. */}
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        {vp && (
+          <Svg width="100%" height="100%">
+            <G transform={`translate(${vp.tx}, ${vp.ty}) scale(${vp.scale})`}>
+              {layers ? <Study page={page} mono={mono} view={layers} /> : <Regions page={page} session={session} version={session.version} mono={mono} />}
+              {layers ? null : <Labels page={page} session={session} version={session.version} scale={2 ** scaleBucket} mono={mono} />}
+            </G>
+          </Svg>
+        )}
+      </View>
     </View>
   );
 });
