@@ -5,6 +5,7 @@ import type * as account_module from "../account.js";
 import type * as app_module from "../app.js";
 import type * as games_module from "../games.js";
 import type * as inbox_module from "../inbox.js";
+import type * as prints_module from "../prints.js";
 
 /** Typed references to every query and mutation. Type-only imports: no backend code reaches the browser. */
-export const api = createApi<{ "account": typeof account_module; "app": typeof app_module; "games": typeof games_module; "inbox": typeof inbox_module }>();
+export const api = createApi<{ "account": typeof account_module; "app": typeof app_module; "games": typeof games_module; "inbox": typeof inbox_module; "prints": typeof prints_module }>();

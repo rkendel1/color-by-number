@@ -6,6 +6,10 @@ No account, no onboarding, no streaks, no network needed to color.
 **Play with a friend:** take turns coloring one picture. Start a game, send the link; your friend opens it in any
 browser, picks a name and plays. No app or account for them. See [docs/play-with-a-friend.md](docs/play-with-a-friend.md).
 
+**Order a print** (iOS): turn a finished picture, or the photo it came from, into a print, poster, canvas, framed or
+metal print, made and shipped by Prodigi; paid once through Stripe; orders and tracking in the app's Orders tab. Closed
+until configured. Status, evidence and setup: [docs/print-fulfillment/](docs/print-fulfillment/README.md).
+
 Built on [FeltKit](https://www.npmjs.com/package/@feltdb/feltkit) (scaffolded with `npm create feltkit@latest`).
 Needs **Node 26+** (`nvm use 26`).
 

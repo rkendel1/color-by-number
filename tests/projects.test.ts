@@ -38,7 +38,9 @@ test("routes: parse and build, with unknown or empty hashes landing on Home", ()
   assert.deepEqual(parseRoute("#/color/p_abc"), { name: "color", projectId: "p_abc" });
   assert.deepEqual(parseRoute("#/color/"), { name: "home" });
   assert.deepEqual(parseRoute("#/nonsense/1"), { name: "home" });
-  for (const r of [{ name: "home" }, { name: "pictures" }, { name: "artwork" }, { name: "color", projectId: "a b/c" }] as const) assert.deepEqual(parseRoute(routeHref(r)), r);
+  assert.deepEqual(parseRoute("#/print/po_1/paid"), { name: "print", orderId: "po_1", outcome: "paid" });
+  assert.deepEqual(parseRoute("#/print/po_1/whatever"), { name: "print", orderId: "po_1", outcome: "cancelled" }, "anything but paid reads as not paid");
+  for (const r of [{ name: "home" }, { name: "pictures" }, { name: "artwork" }, { name: "color", projectId: "a b/c" }, { name: "print", orderId: "po_1", outcome: "paid" }] as const) assert.deepEqual(parseRoute(routeHref(r)), r);
 });
 
 test("opening a picture creates one project; opening it again resumes it, never duplicates", async () => {

@@ -1,0 +1,4004 @@
+{
+  "at": "2026-12-14T22:56:55.319Z",
+  "baseUrl": "https://api.sandbox.prodigi.com",
+  "policy": {
+    "shippingRoundTo": 50,
+    "feePercent": 2.9,
+    "feeFixed": 30,
+    "minMargin": 300
+  },
+  "products": [
+    {
+      "variant": "fineart-11x14",
+      "sku": "GLOBAL-FAP-11X14",
+      "ok": true,
+      "description": "EMA, Enhanced Matte Art Paper, 200gsm, 28x35.5cm / 11x14\"",
+      "sizeIn": [
+        11,
+        14
+      ],
+      "nominalIn": [
+        11,
+        14
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3307,
+        "height": 4192
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 299,
+      "missingCountries": []
+    },
+    {
+      "variant": "fineart-12x16",
+      "sku": "GLOBAL-FAP-12X16",
+      "ok": true,
+      "description": "EMA, Enhanced Matte Art Paper, 200gsm, 30x40cm / 12x16\"",
+      "sizeIn": [
+        12,
+        16
+      ],
+      "nominalIn": [
+        12,
+        16
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3600,
+        "height": 4800
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 300,
+      "missingCountries": []
+    },
+    {
+      "variant": "fineart-16x24",
+      "sku": "GLOBAL-FAP-16X24",
+      "ok": true,
+      "description": "EMA, Enhanced Matte Art Paper, 200gsm, 40x60cm / 16x24\"",
+      "sizeIn": [
+        16,
+        24
+      ],
+      "nominalIn": [
+        16,
+        24
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 4800,
+        "height": 7200
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 300,
+      "missingCountries": []
+    },
+    {
+      "variant": "fineart-24x36",
+      "sku": "GLOBAL-FAP-24X36",
+      "ok": true,
+      "description": "EMA, Enhanced Matte Art Paper, 200gsm, 60x90cm / 24x36\"",
+      "sizeIn": [
+        24,
+        36
+      ],
+      "nominalIn": [
+        24,
+        36
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 7200,
+        "height": 10800
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 300,
+      "missingCountries": []
+    },
+    {
+      "variant": "poster-11x14",
+      "sku": "GLOBAL-BLP-11X14",
+      "ok": true,
+      "description": "Budget poster, 11x14\" / 28x36cm",
+      "sizeIn": [
+        11,
+        14
+      ],
+      "nominalIn": [
+        11,
+        14
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "Silk"
+        ],
+        "substrateWeight": [
+          "170gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3307,
+        "height": 4192
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 299,
+      "missingCountries": []
+    },
+    {
+      "variant": "poster-18x24",
+      "sku": "GLOBAL-BLP-18X24",
+      "ok": true,
+      "description": "Budget poster, 18x24\" / 45x60cm",
+      "sizeIn": [
+        18,
+        24
+      ],
+      "nominalIn": [
+        18,
+        24
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "paperType": [
+          "Silk"
+        ],
+        "substrateWeight": [
+          "170gsm"
+        ]
+      },
+      "sentAttributes": {},
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 5400,
+        "height": 7200
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 300,
+      "missingCountries": []
+    },
+    {
+      "variant": "canvas-12x16",
+      "sku": "GLOBAL-CAN-12X16",
+      "ok": true,
+      "description": "Stretched Canvas on a 38mm Standard Stretcher Bar, 12x16\" / 31x41cm",
+      "sizeIn": [
+        12,
+        16
+      ],
+      "nominalIn": [
+        12,
+        16
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "edge": [
+          "38mm"
+        ],
+        "frame": [
+          "38mm standard stretcher bar"
+        ],
+        "paperType": [
+          "Standard canvas (SC)"
+        ],
+        "substrateWeight": [
+          "400gsm"
+        ],
+        "wrap": [
+          "Black",
+          "ImageWrap",
+          "MirrorWrap",
+          "White"
+        ]
+      },
+      "sentAttributes": {
+        "wrap": "MirrorWrap"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3654,
+        "height": 4854
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 303,
+      "missingCountries": []
+    },
+    {
+      "variant": "canvas-16x20",
+      "sku": "GLOBAL-CAN-16X20",
+      "ok": true,
+      "description": "Stretched Canvas on a 38mm Standard Stretcher Bar, 16x20\" / 41x51cm",
+      "sizeIn": [
+        16,
+        20
+      ],
+      "nominalIn": [
+        16,
+        20
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "edge": [
+          "38mm"
+        ],
+        "frame": [
+          "38mm standard stretcher bar"
+        ],
+        "paperType": [
+          "Standard canvas (SC)"
+        ],
+        "substrateWeight": [
+          "400gsm"
+        ],
+        "wrap": [
+          "Black",
+          "ImageWrap",
+          "MirrorWrap",
+          "White"
+        ]
+      },
+      "sentAttributes": {
+        "wrap": "MirrorWrap"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 4854,
+        "height": 6054
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 303,
+      "missingCountries": []
+    },
+    {
+      "variant": "canvas-24x32",
+      "sku": "GLOBAL-CAN-24X32",
+      "ok": true,
+      "description": "Stretched Canvas on a 38mm Standard Stretcher Bar, 24x32\" / 61x81cm",
+      "sizeIn": [
+        24,
+        32
+      ],
+      "nominalIn": [
+        24,
+        32
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "edge": [
+          "38mm"
+        ],
+        "frame": [
+          "38mm standard stretcher bar"
+        ],
+        "paperType": [
+          "Standard canvas (SC)"
+        ],
+        "substrateWeight": [
+          "400gsm"
+        ],
+        "wrap": [
+          "Black",
+          "ImageWrap",
+          "MirrorWrap",
+          "White"
+        ]
+      },
+      "sentAttributes": {
+        "wrap": "MirrorWrap"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 7254,
+        "height": 9654
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 302,
+      "missingCountries": []
+    },
+    {
+      "variant": "framed-11x14-black",
+      "sku": "GLOBAL-CFP-11X14",
+      "ok": true,
+      "description": "Classic Frame, EMA 200gsm Fine Art Print, No Mount / No Mat, Perspex Glaze, 28x35cm/11x14\"",
+      "sizeIn": [
+        11.024,
+        13.976
+      ],
+      "nominalIn": [
+        11,
+        14
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "frame": [
+          "Classic"
+        ],
+        "color": [
+          "black",
+          "brown",
+          "dark grey",
+          "gold",
+          "light grey",
+          "natural",
+          "silver",
+          "white"
+        ],
+        "glaze": [
+          "Acrylic / Perspex"
+        ],
+        "mount": [
+          "No mount / mat"
+        ],
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {
+        "color": "black"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3307,
+        "height": 4192
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 300,
+      "missingCountries": []
+    },
+    {
+      "variant": "framed-12x16-black",
+      "sku": "GLOBAL-CFP-12X16",
+      "ok": true,
+      "description": "Classic Frame, EMA 200gsm Fine Art Print, No Mount / No Mat, Perspex Glaze, 30x40cm/12x16\"",
+      "sizeIn": [
+        11.811,
+        15.748
+      ],
+      "nominalIn": [
+        11.8,
+        15.7
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "frame": [
+          "Classic"
+        ],
+        "color": [
+          "black",
+          "brown",
+          "dark grey",
+          "gold",
+          "light grey",
+          "natural",
+          "silver",
+          "white"
+        ],
+        "glaze": [
+          "Acrylic / Perspex"
+        ],
+        "mount": [
+          "No mount / mat"
+        ],
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {
+        "color": "black"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3614,
+        "height": 4795
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 304,
+      "missingCountries": []
+    },
+    {
+      "variant": "framed-18x24-black",
+      "sku": "GLOBAL-CFP-18X24",
+      "ok": true,
+      "description": "Classic Frame, EMA 200gsm Fine Art Print, No Mount / No Mat, Perspex Glaze, 45x60cm/18x24\"",
+      "sizeIn": [
+        17.717,
+        23.622
+      ],
+      "nominalIn": [
+        17.7,
+        23.6
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "frame": [
+          "Classic"
+        ],
+        "color": [
+          "black",
+          "brown",
+          "dark grey",
+          "gold",
+          "light grey",
+          "natural",
+          "silver",
+          "white"
+        ],
+        "glaze": [
+          "Acrylic / Perspex"
+        ],
+        "mount": [
+          "No mount / mat"
+        ],
+        "paperType": [
+          "EMA"
+        ],
+        "substrateWeight": [
+          "200gsm"
+        ]
+      },
+      "sentAttributes": {
+        "color": "black"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 5400,
+        "height": 7200
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 305,
+      "missingCountries": []
+    },
+    {
+      "variant": "metal-12x12",
+      "sku": "GLOBAL-MET-12X12",
+      "ok": true,
+      "description": "Professional Metal Print with Float Mount Hanger, 12x12\" / 30x30cm",
+      "sizeIn": [
+        12,
+        12
+      ],
+      "nominalIn": [
+        12,
+        12
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "edge": [
+          "Rounded edges"
+        ],
+        "finish": [
+          "high gloss",
+          "mid-gloss",
+          "satin",
+          "sheer glossy",
+          "sheer matte"
+        ],
+        "frame": [
+          "Metal float hanger"
+        ],
+        "paperType": [
+          "ChromaLuxe aluminium"
+        ]
+      },
+      "sentAttributes": {
+        "finish": "high gloss"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 3636,
+        "height": 3636
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 303,
+      "missingCountries": [
+        "CA",
+        "GB",
+        "AU",
+        "IE",
+        "DE",
+        "FR",
+        "NL"
+      ]
+    },
+    {
+      "variant": "metal-16x20",
+      "sku": "GLOBAL-MET-16X20",
+      "ok": true,
+      "description": "Professional Metal Print with Float Mount Hanger, 16x20\" / 40x50cm",
+      "sizeIn": [
+        16,
+        20
+      ],
+      "nominalIn": [
+        16,
+        20
+      ],
+      "sizeMatches": true,
+      "attributes": {
+        "edge": [
+          "Rounded edges"
+        ],
+        "finish": [
+          "high gloss",
+          "mid-gloss",
+          "satin",
+          "sheer glossy",
+          "sheer matte"
+        ],
+        "frame": [
+          "Metal float hanger"
+        ],
+        "paperType": [
+          "ChromaLuxe aluminium"
+        ]
+      },
+      "sentAttributes": {
+        "finish": "high gloss"
+      },
+      "attributesRejected": [],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 4875,
+        "height": 6075
+      },
+      "plainFace": true,
+      "ppiAtRecommended": 304,
+      "missingCountries": [
+        "CA",
+        "GB",
+        "AU",
+        "IE",
+        "DE",
+        "FR",
+        "NL"
+      ]
+    }
+  ],
+  "investigated": [
+    {
+      "sku": "GLOBAL-GRE-GLOS-7X5-BLA",
+      "description": "(Mail2Me: SELF SEND) A single - 7x5\" gloss coated greetings card - dropshipped in a biodegradable OPP bag with a blank kraft envelope for posting yourself",
+      "sizeIn": [
+        7.008,
+        5
+      ],
+      "printArea": {
+        "name": "default",
+        "required": true,
+        "width": 6118,
+        "height": 2161
+      },
+      "plainFace": false
+    }
+  ],
+  "quotes": [
+    {
+      "variant": "fineart-11x14",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$21.60",
+        "Standard@NL:$18.22",
+        "StandardPlus@US:$32.25",
+        "Express@US:$38.25",
+        "Overnight@US:$52.30"
+      ],
+      "method": "Budget",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$14.00",
+      "vendorShipping": "$7.60",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$21.60",
+      "retail": "$39.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$47.00",
+      "feeEstimate": "$1.67",
+      "grossMargin": "$23.73",
+      "marginRatio": 0.505,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$13.82",
+        "Standard@NL:$20.37",
+        "Express@CA:$31.25",
+        "Overnight@GB:$46.69"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$6.45",
+      "vendorShipping": "$13.92",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$20.37",
+      "retail": "$39.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$53.00",
+      "feeEstimate": "$1.84",
+      "grossMargin": "$30.79",
+      "marginRatio": 0.581,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$15.28",
+        "Standard@GB:$16.98",
+        "Express@GB:$18.29",
+        "Overnight@GB:$25.15"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$6.75",
+      "vendorShipping": "$7.40",
+      "vendorTax": "$2.83",
+      "vendorTotal": "$16.98",
+      "retail": "$39.00",
+      "shippingCharged": "$7.50",
+      "customerSubtotal": "$46.50",
+      "feeEstimate": "$1.65",
+      "grossMargin": "$27.87",
+      "marginRatio": 0.599,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$18.11",
+        "Standard@AU:$18.11",
+        "Express@AU:$18.82"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$9.04",
+      "vendorShipping": "$9.07",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$18.11",
+      "retail": "$39.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$48.50",
+      "feeEstimate": "$1.71",
+      "grossMargin": "$28.68",
+      "marginRatio": 0.591,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$18.92",
+        "Standard@NL:$20.35",
+        "Express@GB:$27.87",
+        "Overnight@GB:$45.86"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$6.45",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.53",
+      "vendorTotal": "$20.35",
+      "retail": "$39.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$49.50",
+      "feeEstimate": "$1.74",
+      "grossMargin": "$27.41",
+      "marginRatio": 0.554,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$14.38",
+        "Standard@NL:$16.94",
+        "Express@NL:$21.41",
+        "Overnight@GB:$41.11"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$6.45",
+      "vendorShipping": "$7.79",
+      "vendorTax": "$2.70",
+      "vendorTotal": "$16.94",
+      "retail": "$39.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$47.00",
+      "feeEstimate": "$1.67",
+      "grossMargin": "$28.39",
+      "marginRatio": 0.604,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$14.64",
+        "Standard@NL:$20.18",
+        "Express@NL:$29.92",
+        "Overnight@GB:$51.19"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$6.45",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.36",
+      "vendorTotal": "$20.18",
+      "retail": "$39.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$49.50",
+      "feeEstimate": "$1.74",
+      "grossMargin": "$27.58",
+      "marginRatio": 0.557,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-11x14",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$17.56",
+        "Standard@NL:$18.92",
+        "Express@NL:$23.14",
+        "Overnight@GB:$38.79"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$6.45",
+      "vendorShipping": "$9.19",
+      "vendorTax": "$3.28",
+      "vendorTotal": "$18.92",
+      "retail": "$39.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$48.50",
+      "feeEstimate": "$1.71",
+      "grossMargin": "$27.87",
+      "marginRatio": 0.575,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$21.60",
+        "Standard@NL:$19.28",
+        "StandardPlus@US:$32.25",
+        "Express@US:$38.25",
+        "Overnight@US:$52.30"
+      ],
+      "method": "Budget",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$14.00",
+      "vendorShipping": "$7.60",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$21.60",
+      "retail": "$45.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$53.00",
+      "feeEstimate": "$1.84",
+      "grossMargin": "$29.56",
+      "marginRatio": 0.558,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$14.78",
+        "Standard@NL:$21.43",
+        "Express@CA:$31.25",
+        "Overnight@GB:$47.60"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$13.91",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$21.43",
+      "retail": "$45.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$59.00",
+      "feeEstimate": "$2.02",
+      "grossMargin": "$35.55",
+      "marginRatio": 0.603,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$16.41",
+        "Standard@GB:$18.12",
+        "Express@GB:$19.43",
+        "Overnight@GB:$26.29"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$7.71",
+      "vendorShipping": "$7.39",
+      "vendorTax": "$3.02",
+      "vendorTotal": "$18.12",
+      "retail": "$45.00",
+      "shippingCharged": "$7.50",
+      "customerSubtotal": "$52.50",
+      "feeEstimate": "$1.83",
+      "grossMargin": "$32.55",
+      "marginRatio": 0.62,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$19.42",
+        "Standard@AU:$19.42",
+        "Express@AU:$20.13"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$10.34",
+      "vendorShipping": "$9.08",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$19.42",
+      "retail": "$45.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$54.50",
+      "feeEstimate": "$1.89",
+      "grossMargin": "$33.19",
+      "marginRatio": 0.609,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$20.22",
+        "Standard@NL:$21.65",
+        "Express@GB:$28.88",
+        "Overnight@GB:$46.89"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.76",
+      "vendorTotal": "$21.65",
+      "retail": "$45.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$55.50",
+      "feeEstimate": "$1.91",
+      "grossMargin": "$31.94",
+      "marginRatio": 0.575,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$15.37",
+        "Standard@NL:$18.22",
+        "Express@NL:$22.69",
+        "Overnight@GB:$42.13"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$7.79",
+      "vendorTax": "$2.91",
+      "vendorTotal": "$18.22",
+      "retail": "$45.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$53.00",
+      "feeEstimate": "$1.84",
+      "grossMargin": "$32.94",
+      "marginRatio": 0.622,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$15.92",
+        "Standard@NL:$21.46",
+        "Express@NL:$31.20",
+        "Overnight@GB:$52.16"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.57",
+      "vendorTotal": "$21.46",
+      "retail": "$45.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$55.50",
+      "feeEstimate": "$1.91",
+      "grossMargin": "$32.13",
+      "marginRatio": 0.579,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-12x16",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$18.86",
+        "Standard@NL:$20.22",
+        "Express@NL:$24.44",
+        "Overnight@GB:$39.76"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$9.19",
+      "vendorTax": "$3.51",
+      "vendorTotal": "$20.22",
+      "retail": "$45.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$54.50",
+      "feeEstimate": "$1.89",
+      "grossMargin": "$32.39",
+      "marginRatio": 0.594,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$22.60",
+        "Standard@NL:$23.59",
+        "StandardPlus@US:$33.25",
+        "Express@US:$39.75",
+        "Overnight@US:$53.75"
+      ],
+      "method": "Budget",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$15.00",
+      "vendorShipping": "$7.60",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$22.60",
+      "retail": "$65.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$73.00",
+      "feeEstimate": "$2.42",
+      "grossMargin": "$47.98",
+      "marginRatio": 0.657,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$21.22",
+        "Standard@NL:$24.67",
+        "Express@CA:$33.25",
+        "Overnight@GB:$52.80"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$10.75",
+      "vendorShipping": "$13.92",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$24.67",
+      "retail": "$65.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$79.00",
+      "feeEstimate": "$2.60",
+      "grossMargin": "$51.73",
+      "marginRatio": 0.655,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$22.61",
+        "Standard@GB:$24.77",
+        "Express@GB:$26.47",
+        "Overnight@GB:$32.48"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$12.86",
+      "vendorShipping": "$7.78",
+      "vendorTax": "$4.13",
+      "vendorTotal": "$24.77",
+      "retail": "$65.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$73.00",
+      "feeEstimate": "$2.42",
+      "grossMargin": "$45.81",
+      "marginRatio": 0.628,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$24.59",
+        "Standard@AU:$24.59",
+        "Express@AU:$25.30"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$15.51",
+      "vendorShipping": "$9.08",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$24.59",
+      "retail": "$65.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$74.50",
+      "feeEstimate": "$2.47",
+      "grossMargin": "$47.44",
+      "marginRatio": 0.637,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$25.56",
+        "Standard@NL:$25.56",
+        "Express@GB:$34.02",
+        "Overnight@GB:$52.03"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$10.75",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$4.44",
+      "vendorTotal": "$25.56",
+      "retail": "$65.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$75.50",
+      "feeEstimate": "$2.49",
+      "grossMargin": "$47.45",
+      "marginRatio": 0.628,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$22.06",
+        "Standard@NL:$22.06",
+        "Express@NL:$26.53",
+        "Overnight@GB:$47.27"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$10.75",
+      "vendorShipping": "$7.79",
+      "vendorTax": "$3.52",
+      "vendorTotal": "$22.06",
+      "retail": "$65.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$73.00",
+      "feeEstimate": "$2.42",
+      "grossMargin": "$48.52",
+      "marginRatio": 0.665,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$20.51",
+        "Standard@NL:$25.34",
+        "Express@NL:$35.08",
+        "Overnight@GB:$57.37"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$10.75",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$4.22",
+      "vendorTotal": "$25.34",
+      "retail": "$65.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$75.50",
+      "feeEstimate": "$2.49",
+      "grossMargin": "$47.67",
+      "marginRatio": 0.631,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-16x24",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$22.77",
+        "Standard@NL:$25.56",
+        "Express@NL:$28.35",
+        "Overnight@GB:$44.95"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$10.75",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$4.44",
+      "vendorTotal": "$25.56",
+      "retail": "$65.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$75.50",
+      "feeEstimate": "$2.49",
+      "grossMargin": "$47.45",
+      "marginRatio": 0.628,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$37.65",
+        "Standard@US:$38.90",
+        "StandardPlus@US:$42.95",
+        "Express@US:$48.35",
+        "Overnight@US:$65.65"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$22.00",
+      "vendorShipping": "$16.90",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$38.90",
+      "retail": "$99.00",
+      "shippingCharged": "$17.00",
+      "customerSubtotal": "$116.00",
+      "feeEstimate": "$3.67",
+      "grossMargin": "$73.43",
+      "marginRatio": 0.633,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$35.90",
+        "Standard@CA:$39.15",
+        "Express@CA:$42.40",
+        "Overnight@GB:$71.36"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "CA",
+      "issues": [],
+      "vendorItems": "$23.00",
+      "vendorShipping": "$16.15",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$39.15",
+      "retail": "$99.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$115.50",
+      "feeEstimate": "$3.65",
+      "grossMargin": "$72.70",
+      "marginRatio": 0.629,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$35.44",
+        "Standard@GB:$37.06",
+        "Express@GB:$37.06",
+        "Overnight@GB:$45.16"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$23.12",
+      "vendorShipping": "$7.77",
+      "vendorTax": "$6.17",
+      "vendorTotal": "$37.06",
+      "retail": "$99.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$107.00",
+      "feeEstimate": "$3.41",
+      "grossMargin": "$66.53",
+      "marginRatio": 0.622,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$31.67",
+        "Standard@AU:$31.67",
+        "Express@AU:$32.38"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$22.60",
+      "vendorShipping": "$9.07",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$31.67",
+      "retail": "$99.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$108.50",
+      "feeEstimate": "$3.45",
+      "grossMargin": "$73.38",
+      "marginRatio": 0.676,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$38.47",
+        "Standard@GB:$44.25",
+        "Express@GB:$44.25",
+        "Overnight@GB:$62.24"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$23.12",
+      "vendorShipping": "$21.13",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$44.25",
+      "retail": "$99.00",
+      "shippingCharged": "$21.50",
+      "customerSubtotal": "$120.50",
+      "feeEstimate": "$3.80",
+      "grossMargin": "$72.45",
+      "marginRatio": 0.601,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$35.58",
+        "Standard@NL:$36.75",
+        "Express@NL:$36.75",
+        "Overnight@GB:$60.25"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$19.34",
+      "vendorShipping": "$11.55",
+      "vendorTax": "$5.86",
+      "vendorTotal": "$36.75",
+      "retail": "$99.00",
+      "shippingCharged": "$12.00",
+      "customerSubtotal": "$111.00",
+      "feeEstimate": "$3.52",
+      "grossMargin": "$70.73",
+      "marginRatio": 0.637,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$45.39",
+        "Standard@NL:$45.39",
+        "Express@NL:$45.39",
+        "Overnight@GB:$67.57"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$19.34",
+      "vendorShipping": "$18.48",
+      "vendorTax": "$7.57",
+      "vendorTotal": "$45.39",
+      "retail": "$99.00",
+      "shippingCharged": "$18.50",
+      "customerSubtotal": "$117.50",
+      "feeEstimate": "$3.71",
+      "grossMargin": "$68.40",
+      "marginRatio": 0.582,
+      "sellable": true
+    },
+    {
+      "variant": "fineart-24x36",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$34.62",
+        "Standard@NL:$38.74",
+        "Express@NL:$38.74",
+        "Overnight@GB:$55.17"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$19.34",
+      "vendorShipping": "$12.68",
+      "vendorTax": "$6.72",
+      "vendorTotal": "$38.74",
+      "retail": "$99.00",
+      "shippingCharged": "$13.00",
+      "customerSubtotal": "$112.00",
+      "feeEstimate": "$3.55",
+      "grossMargin": "$69.71",
+      "marginRatio": 0.622,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$12.60",
+        "Standard@NL:$17.13",
+        "StandardPlus@US:$23.25",
+        "Express@US:$29.25",
+        "Overnight@US:$43.30"
+      ],
+      "method": "Budget",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$5.00",
+      "vendorShipping": "$7.60",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$12.60",
+      "retail": "$24.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$32.00",
+      "feeEstimate": "$1.23",
+      "grossMargin": "$18.17",
+      "marginRatio": 0.568,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$12.21",
+        "Standard@NL:$19.28",
+        "Express@CA:$25.25",
+        "Overnight@GB:$45.03"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$5.37",
+      "vendorShipping": "$13.91",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$19.28",
+      "retail": "$24.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$38.00",
+      "feeEstimate": "$1.41",
+      "grossMargin": "$17.31",
+      "marginRatio": 0.456,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$13.33",
+        "Standard@GB:$15.04",
+        "Express@GB:$16.35",
+        "Overnight@GB:$23.21"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$5.14",
+      "vendorShipping": "$7.39",
+      "vendorTax": "$2.51",
+      "vendorTotal": "$15.04",
+      "retail": "$24.00",
+      "shippingCharged": "$7.50",
+      "customerSubtotal": "$31.50",
+      "feeEstimate": "$1.22",
+      "grossMargin": "$15.24",
+      "marginRatio": 0.484,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$17.44",
+        "Standard@AU:$17.44",
+        "Express@AU:$18.15"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$8.40",
+      "vendorShipping": "$9.04",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$17.44",
+      "retail": "$24.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$33.50",
+      "feeEstimate": "$1.28",
+      "grossMargin": "$14.78",
+      "marginRatio": 0.441,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$17.62",
+        "Standard@NL:$19.05",
+        "Express@GB:$26.27",
+        "Overnight@GB:$44.26"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$5.37",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.31",
+      "vendorTotal": "$19.05",
+      "retail": "$24.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$34.50",
+      "feeEstimate": "$1.31",
+      "grossMargin": "$14.14",
+      "marginRatio": 0.41,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$12.78",
+        "Standard@NL:$15.66",
+        "Express@NL:$20.13",
+        "Overnight@GB:$39.51"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$5.37",
+      "vendorShipping": "$7.79",
+      "vendorTax": "$2.50",
+      "vendorTotal": "$15.66",
+      "retail": "$24.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$32.00",
+      "feeEstimate": "$1.23",
+      "grossMargin": "$15.11",
+      "marginRatio": 0.472,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$13.34",
+        "Standard@NL:$18.88",
+        "Express@NL:$28.62",
+        "Overnight@GB:$49.59"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$5.37",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.14",
+      "vendorTotal": "$18.88",
+      "retail": "$24.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$34.50",
+      "feeEstimate": "$1.31",
+      "grossMargin": "$14.31",
+      "marginRatio": 0.415,
+      "sellable": true
+    },
+    {
+      "variant": "poster-11x14",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$16.26",
+        "Standard@NL:$17.61",
+        "Express@NL:$21.84",
+        "Overnight@GB:$37.19"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$5.37",
+      "vendorShipping": "$9.18",
+      "vendorTax": "$3.06",
+      "vendorTotal": "$17.61",
+      "retail": "$24.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$33.50",
+      "feeEstimate": "$1.28",
+      "grossMargin": "$14.61",
+      "marginRatio": 0.436,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$14.60",
+        "Standard@NL:$20.36",
+        "StandardPlus@US:$25.25",
+        "Express@US:$31.75",
+        "Overnight@US:$45.75"
+      ],
+      "method": "Budget",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$7.00",
+      "vendorShipping": "$7.60",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$14.60",
+      "retail": "$34.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$42.00",
+      "feeEstimate": "$1.52",
+      "grossMargin": "$25.88",
+      "marginRatio": 0.616,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$16.06",
+        "Standard@NL:$21.43",
+        "Express@CA:$30.25",
+        "Overnight@GB:$47.60"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$13.91",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$21.43",
+      "retail": "$34.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$48.00",
+      "feeEstimate": "$1.70",
+      "grossMargin": "$24.87",
+      "marginRatio": 0.518,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$16.41",
+        "Standard@GB:$18.57",
+        "Express@GB:$20.28",
+        "Overnight@GB:$26.29"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$7.71",
+      "vendorShipping": "$7.77",
+      "vendorTax": "$3.09",
+      "vendorTotal": "$18.57",
+      "retail": "$34.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$42.00",
+      "feeEstimate": "$1.52",
+      "grossMargin": "$21.91",
+      "marginRatio": 0.522,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$21.96",
+        "Standard@AU:$21.96",
+        "Express@AU:$22.67"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$12.92",
+      "vendorShipping": "$9.04",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$21.96",
+      "retail": "$34.00",
+      "shippingCharged": "$9.50",
+      "customerSubtotal": "$43.50",
+      "feeEstimate": "$1.57",
+      "grossMargin": "$19.97",
+      "marginRatio": 0.459,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$21.65",
+        "Standard@NL:$21.65",
+        "Express@GB:$28.84",
+        "Overnight@GB:$46.83"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.76",
+      "vendorTotal": "$21.65",
+      "retail": "$34.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$44.50",
+      "feeEstimate": "$1.60",
+      "grossMargin": "$21.25",
+      "marginRatio": 0.478,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$18.22",
+        "Standard@NL:$18.22",
+        "Express@NL:$22.69",
+        "Overnight@GB:$42.13"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$7.79",
+      "vendorTax": "$2.91",
+      "vendorTotal": "$18.22",
+      "retail": "$34.00",
+      "shippingCharged": "$8.00",
+      "customerSubtotal": "$42.00",
+      "feeEstimate": "$1.52",
+      "grossMargin": "$22.26",
+      "marginRatio": 0.53,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$16.63",
+        "Standard@NL:$21.46",
+        "Express@NL:$31.20",
+        "Overnight@GB:$52.16"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.57",
+      "vendorTotal": "$21.46",
+      "retail": "$34.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$44.50",
+      "feeEstimate": "$1.60",
+      "grossMargin": "$21.44",
+      "marginRatio": 0.482,
+      "sellable": true
+    },
+    {
+      "variant": "poster-18x24",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$18.86",
+        "Standard@NL:$21.65",
+        "Express@NL:$24.44",
+        "Overnight@GB:$39.76"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$7.52",
+      "vendorShipping": "$10.37",
+      "vendorTax": "$3.76",
+      "vendorTotal": "$21.65",
+      "retail": "$34.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$44.50",
+      "feeEstimate": "$1.60",
+      "grossMargin": "$21.25",
+      "marginRatio": 0.478,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$54.30",
+        "Standard@US:$54.30",
+        "Express@US:$70.50",
+        "Overnight@US:$83.45"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$27.00",
+      "vendorShipping": "$27.30",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$54.30",
+      "retail": "$69.00",
+      "shippingCharged": "$27.50",
+      "customerSubtotal": "$96.50",
+      "feeEstimate": "$3.10",
+      "grossMargin": "$39.10",
+      "marginRatio": 0.405,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@CA:$45.35",
+        "Standard@CA:$45.35",
+        "Express@CA:$58.30"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "CA",
+      "issues": [],
+      "vendorItems": "$27.00",
+      "vendorShipping": "$18.35",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$45.35",
+      "retail": "$69.00",
+      "shippingCharged": "$18.50",
+      "customerSubtotal": "$87.50",
+      "feeEstimate": "$2.84",
+      "grossMargin": "$39.31",
+      "marginRatio": 0.449,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$41.46",
+        "Standard@GB:$43.17",
+        "Express@GB:$47.87"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$25.69",
+      "vendorShipping": "$10.28",
+      "vendorTax": "$7.20",
+      "vendorTotal": "$43.17",
+      "retail": "$69.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$79.50",
+      "feeEstimate": "$2.61",
+      "grossMargin": "$33.72",
+      "marginRatio": 0.424,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$39.46",
+        "Standard@AU:$39.46",
+        "Express@AU:$43.63"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$29.71",
+      "vendorShipping": "$9.75",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$39.46",
+      "retail": "$69.00",
+      "shippingCharged": "$10.00",
+      "customerSubtotal": "$79.00",
+      "feeEstimate": "$2.60",
+      "grossMargin": "$36.94",
+      "marginRatio": 0.468,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$46.60",
+        "Standard@NL:$46.60",
+        "Express@NL:$56.41"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$24.71",
+      "vendorShipping": "$13.80",
+      "vendorTax": "$8.09",
+      "vendorTotal": "$46.60",
+      "retail": "$69.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$83.00",
+      "feeEstimate": "$2.71",
+      "grossMargin": "$33.69",
+      "marginRatio": 0.406,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$43.07",
+        "Standard@NL:$43.07",
+        "Express@NL:$47.23"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$24.71",
+      "vendorShipping": "$11.49",
+      "vendorTax": "$6.87",
+      "vendorTotal": "$43.07",
+      "retail": "$69.00",
+      "shippingCharged": "$11.50",
+      "customerSubtotal": "$80.50",
+      "feeEstimate": "$2.64",
+      "grossMargin": "$34.79",
+      "marginRatio": 0.432,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$44.79",
+        "Standard@NL:$46.21",
+        "Express@NL:$51.75"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$24.71",
+      "vendorShipping": "$13.80",
+      "vendorTax": "$7.70",
+      "vendorTotal": "$46.21",
+      "retail": "$69.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$83.00",
+      "feeEstimate": "$2.71",
+      "grossMargin": "$34.08",
+      "marginRatio": 0.411,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-12x16",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$43.81",
+        "Standard@NL:$46.60",
+        "Express@NL:$46.60"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$24.71",
+      "vendorShipping": "$13.80",
+      "vendorTax": "$8.09",
+      "vendorTotal": "$46.60",
+      "retail": "$69.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$83.00",
+      "feeEstimate": "$2.71",
+      "grossMargin": "$33.69",
+      "marginRatio": 0.406,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$63.40",
+        "Standard@US:$63.40",
+        "Express@US:$80.65",
+        "Overnight@US:$130.35"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$35.00",
+      "vendorShipping": "$28.40",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$63.40",
+      "retail": "$85.00",
+      "shippingCharged": "$28.50",
+      "customerSubtotal": "$113.50",
+      "feeEstimate": "$3.60",
+      "grossMargin": "$46.50",
+      "marginRatio": 0.41,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@CA:$60.90",
+        "Standard@CA:$60.90",
+        "Express@CA:$83.55"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "CA",
+      "issues": [],
+      "vendorItems": "$35.00",
+      "vendorShipping": "$25.90",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$60.90",
+      "retail": "$85.00",
+      "shippingCharged": "$26.00",
+      "customerSubtotal": "$111.00",
+      "feeEstimate": "$3.52",
+      "grossMargin": "$46.58",
+      "marginRatio": 0.42,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$58.67",
+        "Standard@GB:$58.67",
+        "Express@GB:$58.67"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$34.69",
+      "vendorShipping": "$14.20",
+      "vendorTax": "$9.78",
+      "vendorTotal": "$58.67",
+      "retail": "$85.00",
+      "shippingCharged": "$14.50",
+      "customerSubtotal": "$99.50",
+      "feeEstimate": "$3.19",
+      "grossMargin": "$37.64",
+      "marginRatio": 0.378,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$45.91",
+        "Standard@AU:$45.91",
+        "Express@AU:$58.47"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$36.16",
+      "vendorShipping": "$9.75",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$45.91",
+      "retail": "$85.00",
+      "shippingCharged": "$10.00",
+      "customerSubtotal": "$95.00",
+      "feeEstimate": "$3.06",
+      "grossMargin": "$46.03",
+      "marginRatio": 0.485,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$58.43",
+        "Standard@NL:$58.43",
+        "Express@NL:$65.51"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$32.23",
+      "vendorShipping": "$16.06",
+      "vendorTax": "$10.14",
+      "vendorTotal": "$58.43",
+      "retail": "$85.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$101.50",
+      "feeEstimate": "$3.25",
+      "grossMargin": "$39.82",
+      "marginRatio": 0.392,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$51.96",
+        "Standard@NL:$51.96",
+        "Express@NL:$56.18"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$32.23",
+      "vendorShipping": "$11.44",
+      "vendorTax": "$8.29",
+      "vendorTotal": "$51.96",
+      "retail": "$85.00",
+      "shippingCharged": "$11.50",
+      "customerSubtotal": "$96.50",
+      "feeEstimate": "$3.10",
+      "grossMargin": "$41.44",
+      "marginRatio": 0.429,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$57.95",
+        "Standard@NL:$57.95",
+        "Express@NL:$60.78"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$32.23",
+      "vendorShipping": "$16.06",
+      "vendorTax": "$9.66",
+      "vendorTotal": "$57.95",
+      "retail": "$85.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$101.50",
+      "feeEstimate": "$3.25",
+      "grossMargin": "$40.30",
+      "marginRatio": 0.397,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-16x20",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$55.71",
+        "Standard@NL:$55.71",
+        "Express@NL:$55.71"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$32.23",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$9.67",
+      "vendorTotal": "$55.71",
+      "retail": "$85.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$99.00",
+      "feeEstimate": "$3.18",
+      "grossMargin": "$40.11",
+      "marginRatio": 0.405,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$86.85",
+        "Standard@US:$86.85",
+        "Express@US:$119.25",
+        "Overnight@US:$158.15"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$52.00",
+      "vendorShipping": "$34.85",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$86.85",
+      "retail": "$139.00",
+      "shippingCharged": "$35.00",
+      "customerSubtotal": "$174.00",
+      "feeEstimate": "$5.35",
+      "grossMargin": "$81.80",
+      "marginRatio": 0.47,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@CA:$86.55",
+        "Standard@CA:$86.55",
+        "Express@CA:$122.15"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "CA",
+      "issues": [],
+      "vendorItems": "$52.00",
+      "vendorShipping": "$34.55",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$86.55",
+      "retail": "$139.00",
+      "shippingCharged": "$35.00",
+      "customerSubtotal": "$174.00",
+      "feeEstimate": "$5.35",
+      "grossMargin": "$82.10",
+      "marginRatio": 0.472,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$71.19",
+        "Standard@GB:$90.68",
+        "Express@GB:$90.68"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$59.17",
+      "vendorShipping": "$16.40",
+      "vendorTax": "$15.11",
+      "vendorTotal": "$90.68",
+      "retail": "$139.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$155.50",
+      "feeEstimate": "$4.81",
+      "grossMargin": "$60.01",
+      "marginRatio": 0.386,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$72.10",
+        "Standard@AU:$72.10",
+        "Express@AU:$92.36"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$58.17",
+      "vendorShipping": "$13.93",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$72.10",
+      "retail": "$139.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$153.00",
+      "feeEstimate": "$4.74",
+      "grossMargin": "$76.16",
+      "marginRatio": 0.498,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$86.14",
+        "Standard@NL:$88.93",
+        "Express@NL:$88.93"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$51.58",
+      "vendorShipping": "$21.92",
+      "vendorTax": "$15.43",
+      "vendorTotal": "$88.93",
+      "retail": "$139.00",
+      "shippingCharged": "$22.00",
+      "customerSubtotal": "$161.00",
+      "feeEstimate": "$4.97",
+      "grossMargin": "$67.10",
+      "marginRatio": 0.417,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$79.22",
+        "Standard@NL:$79.22",
+        "Express@NL:$79.22"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$51.58",
+      "vendorShipping": "$14.99",
+      "vendorTax": "$12.65",
+      "vendorTotal": "$79.22",
+      "retail": "$139.00",
+      "shippingCharged": "$15.00",
+      "customerSubtotal": "$154.00",
+      "feeEstimate": "$4.77",
+      "grossMargin": "$70.01",
+      "marginRatio": 0.455,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$84.02",
+        "Standard@NL:$84.02",
+        "Express@NL:$84.02"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$51.58",
+      "vendorShipping": "$18.43",
+      "vendorTax": "$14.01",
+      "vendorTotal": "$84.02",
+      "retail": "$139.00",
+      "shippingCharged": "$18.50",
+      "customerSubtotal": "$157.50",
+      "feeEstimate": "$4.87",
+      "grossMargin": "$68.61",
+      "marginRatio": 0.436,
+      "sellable": true
+    },
+    {
+      "variant": "canvas-24x32",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$79.12",
+        "Standard@NL:$79.12",
+        "Express@NL:$79.12"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$51.58",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$13.73",
+      "vendorTotal": "$79.12",
+      "retail": "$139.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$153.00",
+      "feeEstimate": "$4.74",
+      "grossMargin": "$69.14",
+      "marginRatio": 0.452,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$65.30",
+        "Standard@US:$65.30",
+        "Express@US:$81.50",
+        "Overnight@US:$94.45"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$38.00",
+      "vendorShipping": "$27.30",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$65.30",
+      "retail": "$79.00",
+      "shippingCharged": "$27.50",
+      "customerSubtotal": "$106.50",
+      "feeEstimate": "$3.39",
+      "grossMargin": "$37.81",
+      "marginRatio": 0.355,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$83.03",
+        "Standard@US:$77.00",
+        "Express@US:$77.00"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [],
+      "vendorItems": "$38.00",
+      "vendorShipping": "$39.00",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$77.00",
+      "retail": "$79.00",
+      "shippingCharged": "$39.00",
+      "customerSubtotal": "$118.00",
+      "feeEstimate": "$3.73",
+      "grossMargin": "$37.27",
+      "marginRatio": 0.316,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$56.97",
+        "Standard@GB:$58.66",
+        "Express@GB:$63.36"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$38.59",
+      "vendorShipping": "$10.29",
+      "vendorTax": "$9.78",
+      "vendorTotal": "$58.66",
+      "retail": "$79.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$89.50",
+      "feeEstimate": "$2.90",
+      "grossMargin": "$27.94",
+      "marginRatio": 0.312,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$42.08",
+        "Standard@AU:$42.08",
+        "Express@AU:$46.25"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$32.32",
+      "vendorShipping": "$9.76",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$42.08",
+      "retail": "$79.00",
+      "shippingCharged": "$10.00",
+      "customerSubtotal": "$89.00",
+      "feeEstimate": "$2.89",
+      "grossMargin": "$44.03",
+      "marginRatio": 0.495,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$58.29",
+        "Standard@NL:$58.29",
+        "Express@NL:$68.10"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$34.37",
+      "vendorShipping": "$13.80",
+      "vendorTax": "$10.12",
+      "vendorTotal": "$58.29",
+      "retail": "$79.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$93.00",
+      "feeEstimate": "$3.00",
+      "grossMargin": "$31.71",
+      "marginRatio": 0.341,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$54.57",
+        "Standard@NL:$54.57",
+        "Express@NL:$58.73"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$34.37",
+      "vendorShipping": "$11.49",
+      "vendorTax": "$8.71",
+      "vendorTotal": "$54.57",
+      "retail": "$79.00",
+      "shippingCharged": "$11.50",
+      "customerSubtotal": "$90.50",
+      "feeEstimate": "$2.93",
+      "grossMargin": "$33.00",
+      "marginRatio": 0.365,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$56.40",
+        "Standard@NL:$57.83",
+        "Express@NL:$63.36"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$34.38",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$9.64",
+      "vendorTotal": "$57.83",
+      "retail": "$79.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$93.00",
+      "feeEstimate": "$3.00",
+      "grossMargin": "$32.17",
+      "marginRatio": 0.346,
+      "sellable": true
+    },
+    {
+      "variant": "framed-11x14-black",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$55.52",
+        "Standard@NL:$58.31",
+        "Express@NL:$58.31"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$34.38",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$10.12",
+      "vendorTotal": "$58.31",
+      "retail": "$79.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$93.00",
+      "feeEstimate": "$3.00",
+      "grossMargin": "$31.69",
+      "marginRatio": 0.341,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$67.30",
+        "Standard@US:$67.30",
+        "Express@US:$83.50",
+        "Overnight@US:$96.45"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$40.00",
+      "vendorShipping": "$27.30",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$67.30",
+      "retail": "$89.00",
+      "shippingCharged": "$27.50",
+      "customerSubtotal": "$116.50",
+      "feeEstimate": "$3.68",
+      "grossMargin": "$45.52",
+      "marginRatio": 0.391,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$85.50",
+        "Standard@US:$79.00",
+        "Express@US:$79.00"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [],
+      "vendorItems": "$40.00",
+      "vendorShipping": "$39.00",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$79.00",
+      "retail": "$89.00",
+      "shippingCharged": "$39.00",
+      "customerSubtotal": "$128.00",
+      "feeEstimate": "$4.02",
+      "grossMargin": "$44.98",
+      "marginRatio": 0.351,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$59.96",
+        "Standard@GB:$61.67",
+        "Express@GB:$66.37"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$41.11",
+      "vendorShipping": "$10.28",
+      "vendorTax": "$10.28",
+      "vendorTotal": "$61.67",
+      "retail": "$89.00",
+      "shippingCharged": "$10.50",
+      "customerSubtotal": "$99.50",
+      "feeEstimate": "$3.19",
+      "grossMargin": "$34.64",
+      "marginRatio": 0.348,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$48.49",
+        "Standard@AU:$48.49",
+        "Express@AU:$52.66"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$38.74",
+      "vendorShipping": "$9.75",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$48.49",
+      "retail": "$89.00",
+      "shippingCharged": "$10.00",
+      "customerSubtotal": "$99.00",
+      "feeEstimate": "$3.18",
+      "grossMargin": "$47.33",
+      "marginRatio": 0.478,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$60.91",
+        "Standard@NL:$60.91",
+        "Express@NL:$70.72"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$36.53",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$10.57",
+      "vendorTotal": "$60.91",
+      "retail": "$89.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$103.00",
+      "feeEstimate": "$3.29",
+      "grossMargin": "$38.80",
+      "marginRatio": 0.377,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$57.15",
+        "Standard@NL:$57.15",
+        "Express@NL:$61.31"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$36.53",
+      "vendorShipping": "$11.50",
+      "vendorTax": "$9.12",
+      "vendorTotal": "$57.15",
+      "retail": "$89.00",
+      "shippingCharged": "$11.50",
+      "customerSubtotal": "$100.50",
+      "feeEstimate": "$3.22",
+      "grossMargin": "$40.13",
+      "marginRatio": 0.399,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$58.98",
+        "Standard@NL:$60.41",
+        "Express@NL:$65.94"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$36.53",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$10.07",
+      "vendorTotal": "$60.41",
+      "retail": "$89.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$103.00",
+      "feeEstimate": "$3.29",
+      "grossMargin": "$39.30",
+      "marginRatio": 0.382,
+      "sellable": true
+    },
+    {
+      "variant": "framed-12x16-black",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$58.12",
+        "Standard@NL:$60.91",
+        "Express@NL:$60.91"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$36.53",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$10.57",
+      "vendorTotal": "$60.91",
+      "retail": "$89.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$103.00",
+      "feeEstimate": "$3.29",
+      "grossMargin": "$38.80",
+      "marginRatio": 0.377,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$83.40",
+        "Standard@US:$83.40",
+        "Express@US:$100.65",
+        "Overnight@US:$150.35"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$55.00",
+      "vendorShipping": "$28.40",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$83.40",
+      "retail": "$129.00",
+      "shippingCharged": "$28.50",
+      "customerSubtotal": "$157.50",
+      "feeEstimate": "$4.87",
+      "grossMargin": "$69.23",
+      "marginRatio": 0.44,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "CA",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$110.62",
+        "Standard@US:$110.00",
+        "Express@US:$110.00"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [],
+      "vendorItems": "$55.00",
+      "vendorShipping": "$55.00",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$110.00",
+      "retail": "$129.00",
+      "shippingCharged": "$55.00",
+      "customerSubtotal": "$184.00",
+      "feeEstimate": "$5.64",
+      "grossMargin": "$68.36",
+      "marginRatio": 0.372,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "GB",
+      "ok": true,
+      "offered": [
+        "Budget@GB:$84.88",
+        "Standard@GB:$84.88",
+        "Express@GB:$84.88"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "GB",
+      "issues": [],
+      "vendorItems": "$56.53",
+      "vendorShipping": "$14.20",
+      "vendorTax": "$14.15",
+      "vendorTotal": "$84.88",
+      "retail": "$129.00",
+      "shippingCharged": "$14.50",
+      "customerSubtotal": "$143.50",
+      "feeEstimate": "$4.47",
+      "grossMargin": "$54.15",
+      "marginRatio": 0.377,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "AU",
+      "ok": true,
+      "offered": [
+        "Budget@AU:$64.64",
+        "Standard@AU:$64.64",
+        "Express@AU:$77.20"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "AU",
+      "issues": [],
+      "vendorItems": "$54.89",
+      "vendorShipping": "$9.75",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$64.64",
+      "retail": "$129.00",
+      "shippingCharged": "$10.00",
+      "customerSubtotal": "$139.00",
+      "feeEstimate": "$4.34",
+      "grossMargin": "$70.02",
+      "marginRatio": 0.504,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "IE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$77.93",
+        "Standard@NL:$77.93",
+        "Express@NL:$85.02"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$48.35",
+      "vendorShipping": "$16.06",
+      "vendorTax": "$13.52",
+      "vendorTotal": "$77.93",
+      "retail": "$129.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$145.50",
+      "feeEstimate": "$4.52",
+      "grossMargin": "$63.05",
+      "marginRatio": 0.433,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "DE",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$71.15",
+        "Standard@NL:$71.15",
+        "Express@NL:$75.38"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$48.35",
+      "vendorShipping": "$11.44",
+      "vendorTax": "$11.36",
+      "vendorTotal": "$71.15",
+      "retail": "$129.00",
+      "shippingCharged": "$11.50",
+      "customerSubtotal": "$140.50",
+      "feeEstimate": "$4.38",
+      "grossMargin": "$64.97",
+      "marginRatio": 0.462,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "FR",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$77.28",
+        "Standard@NL:$77.28",
+        "Express@NL:$80.11"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$48.34",
+      "vendorShipping": "$16.06",
+      "vendorTax": "$12.88",
+      "vendorTotal": "$77.28",
+      "retail": "$129.00",
+      "shippingCharged": "$16.50",
+      "customerSubtotal": "$145.50",
+      "feeEstimate": "$4.52",
+      "grossMargin": "$63.70",
+      "marginRatio": 0.438,
+      "sellable": true
+    },
+    {
+      "variant": "framed-18x24-black",
+      "country": "NL",
+      "ok": true,
+      "offered": [
+        "Budget@NL:$75.21",
+        "Standard@NL:$75.21",
+        "Express@NL:$75.21"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "NL",
+      "issues": [],
+      "vendorItems": "$48.35",
+      "vendorShipping": "$13.81",
+      "vendorTax": "$13.05",
+      "vendorTotal": "$75.21",
+      "retail": "$129.00",
+      "shippingCharged": "$14.00",
+      "customerSubtotal": "$143.00",
+      "feeEstimate": "$4.45",
+      "grossMargin": "$63.34",
+      "marginRatio": 0.443,
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$74.80",
+        "Standard@US:$74.80",
+        "Express@US:$85.60",
+        "Overnight@US:$100.80"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$50.00",
+      "vendorShipping": "$24.80",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$74.80",
+      "retail": "$59.00",
+      "shippingCharged": "$25.00",
+      "customerSubtotal": "$84.00",
+      "feeEstimate": "$2.74",
+      "grossMargin": "$6.46",
+      "marginRatio": 0.077,
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "CA",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "GB",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "AU",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "IE",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "DE",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "FR",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-12x12",
+      "country": "NL",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "US",
+      "ok": true,
+      "offered": [
+        "Budget@US:$104.85",
+        "Standard@US:$104.85",
+        "Express@US:$123.20",
+        "Overnight@US:$157.80"
+      ],
+      "method": "Standard",
+      "fulfilledIn": "US",
+      "issues": [
+        "destinationCountryCode.UsSalesTaxWarning"
+      ],
+      "vendorItems": "$80.00",
+      "vendorShipping": "$24.85",
+      "vendorTax": "$0.00",
+      "vendorTotal": "$104.85",
+      "retail": "$95.00",
+      "shippingCharged": "$25.00",
+      "customerSubtotal": "$120.00",
+      "feeEstimate": "$3.78",
+      "grossMargin": "$11.37",
+      "marginRatio": 0.095,
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "CA",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "GB",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "AU",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "IE",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "DE",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "FR",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    },
+    {
+      "variant": "metal-16x20",
+      "country": "NL",
+      "ok": true,
+      "skipped": "does not ship there",
+      "sellable": true
+    }
+  ],
+  "order": {
+    "orderId": "sandbox-check-1797289130033",
+    "vendorOrderId": "ord_1221529",
+    "steps": {
+      "create": {
+        "ok": true,
+        "result": {
+          "kind": "created",
+          "order": {
+            "vendorOrderId": "ord_1221529",
+            "stage": "received",
+            "assetsDownloaded": false,
+            "shipments": [],
+            "issues": [],
+            "charged": null
+          },
+          "withIssues": false
+        }
+      },
+      "createAgainSameKey": {
+        "ok": true,
+        "result": {
+          "kind": "already-exists",
+          "order": {
+            "vendorOrderId": "ord_1221529",
+            "stage": "received",
+            "assetsDownloaded": false,
+            "shipments": [],
+            "issues": [],
+            "charged": null
+          }
+        }
+      },
+      "findByOurReference": {
+        "ok": true,
+        "result": {
+          "vendorOrderId": "ord_1221529",
+          "stage": "received",
+          "assetsDownloaded": false,
+          "shipments": [],
+          "issues": [],
+          "charged": null
+        }
+      },
+      "findUnknownReference": {
+        "ok": true,
+        "result": null
+      },
+      "get": {
+        "ok": true,
+        "result": {
+          "vendorOrderId": "ord_1221529",
+          "stage": "received",
+          "assetsDownloaded": false,
+          "shipments": [],
+          "issues": [],
+          "charged": null
+        }
+      },
+      "cancel": {
+        "ok": true,
+        "result": "cancelled"
+      },
+      "getAfterCancel": {
+        "ok": true,
+        "result": {
+          "vendorOrderId": "ord_1221529",
+          "stage": "cancelled",
+          "assetsDownloaded": false,
+          "shipments": [],
+          "issues": [],
+          "charged": null
+        }
+      },
+      "cancelAgain": {
+        "ok": true,
+        "result": "not-cancellable"
+      },
+      "getUnknownOrder": {
+        "ok": false,
+        "error": "NOT_FOUND: Prodigi has no order ord_000000 (or it is paused)"
+      }
+    }
+  },
+  "calls": [
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-FAP-11X14",
+      "status": 200,
+      "ms": 943
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 782
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 723
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 881
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1346
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1026
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1548
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1197
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1132
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-FAP-12X16",
+      "status": 200,
+      "ms": 985
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 760
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1357
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1074
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1086
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 2391
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1110
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1235
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 808
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-FAP-16X24",
+      "status": 200,
+      "ms": 1920
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 746
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 736
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1452
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 752
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1450
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 733
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 838
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1618
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-FAP-24X36",
+      "status": 200,
+      "ms": 375
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 651
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1001
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1106
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 783
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1490
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 761
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 748
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1369
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-BLP-11X14",
+      "status": 200,
+      "ms": 303
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 696
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 965
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1051
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 745
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 940
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 730
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 745
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1518
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-BLP-18X24",
+      "status": 200,
+      "ms": 257
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 791
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1175
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 914
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1130
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 724
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 814
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 856
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1115
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CAN-12X16",
+      "status": 200,
+      "ms": 1345
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1041
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 932
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1063
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 805
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 849
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1411
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 998
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1522
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CAN-16X20",
+      "status": 200,
+      "ms": 579
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1026
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 983
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 774
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1350
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 835
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1079
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1083
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 879
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CAN-24X32",
+      "status": 200,
+      "ms": 486
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 709
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 795
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1435
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 866
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 877
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1321
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1030
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 828
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CFP-11X14",
+      "status": 200,
+      "ms": 1956
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1016
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 862
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1489
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1149
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1331
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 808
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 903
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1417
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CFP-12X16",
+      "status": 200,
+      "ms": 1449
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1067
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1192
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 934
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 851
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1446
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1094
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1497
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1033
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-CFP-18X24",
+      "status": 200,
+      "ms": 1023
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 791
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 876
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1283
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 811
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1723
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 925
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 1203
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 852
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-MET-12X12",
+      "status": 200,
+      "ms": 213
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 899
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-MET-16X20",
+      "status": 200,
+      "ms": 203
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/quotes",
+      "status": 200,
+      "ms": 783
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/products/GLOBAL-GRE-GLOS-7X5-BLA",
+      "status": 200,
+      "ms": 332
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/orders",
+      "status": 200,
+      "ms": 632
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/orders",
+      "status": 200,
+      "ms": 223
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/orders?merchantReferences=sandbox-check-1797289130033&top=10",
+      "status": 200,
+      "ms": 501
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/orders?merchantReferences=sandbox-check-1797289130033-never-made&top=10",
+      "status": 200,
+      "ms": 190
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/orders/ord_1221529",
+      "status": 200,
+      "ms": 233
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/orders/ord_1221529/actions/cancel",
+      "status": 200,
+      "ms": 209
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/orders/ord_1221529",
+      "status": 200,
+      "ms": 320
+    },
+    {
+      "method": "POST",
+      "path": "/v4.0/orders/ord_1221529/actions/cancel",
+      "status": 200,
+      "ms": 212
+    },
+    {
+      "method": "GET",
+      "path": "/v4.0/orders/ord_000000",
+      "status": 404,
+      "ms": 181
+    }
+  ]
+}

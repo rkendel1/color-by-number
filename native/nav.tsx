@@ -6,7 +6,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Animated, BackHandler, Easing, PanResponder, StyleSheet, View, useWindowDimensions, type GestureResponderHandlers } from "react-native";
 
-export type Screen = { name: "tabs" } | { name: "color"; pictureId: string } | { name: "game"; gameId: string } | { name: "import" } | { name: "about" };
+export type Screen =
+  | { name: "tabs" }
+  | { name: "color"; pictureId: string }
+  | { name: "game"; gameId: string }
+  | { name: "import" }
+  | { name: "about" }
+  // Ordering a print of one of the person's pictures, the list of their orders, and one order.
+  | { name: "order"; pictureId: string }
+  | { name: "orders" }
+  | { name: "orderStatus"; orderId: string };
 
 interface Nav {
   push(screen: Screen): void;
