@@ -364,7 +364,7 @@ function ColorScreen({ pictureId }: { pictureId: string }) {
           text="Nice. You made this."
           actions={[
             // Prints are offered for the person's own pictures (made from their photos), not the built-in pages.
-            ...(importedPage(pictureId) ? [{ label: "Order a print", onPress: () => void saveProgress(pictureId, session.snapshot()).then(() => nav.push({ name: "order", pictureId })) }] : []),
+            ...(importedPage(pictureId) ? [{ label: "Prints & gifts", onPress: () => void saveProgress(pictureId, session.snapshot()).then(() => nav.push({ name: "order", pictureId })) }] : []),
             { label: "Color it again", onPress: () => session.reset() },
             { label: "Another picture", onPress: nav.back },
           ]}

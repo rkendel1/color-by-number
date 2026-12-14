@@ -7,10 +7,10 @@
 // Writes docs/print-fulfillment/api-test-log.json. The test recipient is fictional; the asset is Prodigi's own sample.
 import { writeFileSync } from "node:fs";
 import { prodigiProvider, PRODIGI_SANDBOX } from "../shared/print/prodigi.ts";
-import { VARIANTS, SELL_TO, STORE_CURRENCY } from "../shared/print/catalog.ts";
+import { VARIANTS, SELL_TO, STORE_CURRENCY, layoutOf } from "../shared/print/catalog.ts";
 import { price, DEFAULT_POLICY } from "../shared/print/pricing.ts";
 import { chooseShipping } from "../shared/print/orders.ts";
-import { isPlainFace } from "../shared/print/quality.ts";
+import { areaInches, isPlainFace } from "../shared/print/quality.ts";
 import { money, formatMoney } from "../shared/print/money.ts";
 import { PrintError, type Fetch, type VendorQuote } from "../shared/print/provider.ts";
 
@@ -42,14 +42,15 @@ for (const v of VARIANTS) {
       const d = await prodigi.productDetails(src.sku, src.attributes);
       const area = d.printAreas?.find((a) => a.name === "default") ?? d.printAreas?.[0] ?? null;
       const badAttrs = Object.entries(src.attributes).filter(([k, val]) => !(d.attributes[k] ?? []).includes(val));
-      const missingCountries = SELL_TO.filter((c) => !d.shipsTo.includes(c.code)).map((c) => c.code);
+      const missingCountries = SELL_TO.filter((c) => (!src.countries || src.countries.includes(c.code)) && !d.shipsTo.includes(c.code)).map((c) => c.code);
       const nominal = [v.shortIn, v.longIn].sort((a, b) => a - b);
       const actual = [d.widthIn, d.heightIn].sort((a, b) => a - b);
       products.push({
-        variant: v.id, sku: src.sku, ok: !!area && badAttrs.length === 0, description: d.description,
+        variant: v.id, sku: src.sku, ok: !!area && badAttrs.length === 0 && !!areaInches(area, { width: d.widthIn, height: d.heightIn }, layoutOf(v)), description: d.description,
         sizeIn: actual, nominalIn: nominal, sizeMatches: Math.abs(nominal[0] - actual[0]) < 0.25 && Math.abs(nominal[1] - actual[1]) < 0.25,
         attributes: d.attributes, sentAttributes: src.attributes, attributesRejected: badAttrs,
-        printArea: area, plainFace: area ? isPlainFace(area, { width: d.widthIn, height: d.heightIn }) : null, ppiAtRecommended: area ? Math.round(Math.max(area.width, area.height) / actual[1]) : null,
+        printArea: area, layout: layoutOf(v), areaInches: area ? areaInches(area, { width: d.widthIn, height: d.heightIn }, layoutOf(v)) : null,
+        ppiAtRecommended: area ? (() => { const a = areaInches(area, { width: d.widthIn, height: d.heightIn }, layoutOf(v)); return a ? Math.round(area.width / a.width) : null; })() : null,
         missingCountries,
       });
     } catch (e) {
@@ -57,7 +58,7 @@ for (const v of VARIANTS) {
       continue;
     }
     const shipsTo = (products.at(-1) as { missingCountries: string[] }).missingCountries;
-    for (const c of SELL_TO) {
+    for (const c of SELL_TO.filter((c) => !src.countries || src.countries.includes(c.code))) {
       // The order service never quotes where the product doesn't ship (feltkit/prints.ts); neither does this check.
       if (shipsTo.includes(c.code)) {
         quotes.push({ variant: v.id, country: c.code, ok: true, skipped: "does not ship there", sellable: true });
@@ -86,11 +87,16 @@ for (const v of VARIANTS) {
 log.products = products;
 // Looked at but not sold (catalog.ts says why): recorded so the reason stays checkable.
 const investigated: unknown[] = [];
-for (const sku of ["GLOBAL-GRE-GLOS-7X5-BLA"]) {
+const NOT_SOLD = ["GLOBAL-GRE-GLOS-7X5-BLA", "GLOBAL-POST-6X4", "JIGSAW-PUZZLE-500", "NB-A5-PB-C-P", "H-BAG-CTB", "H-BAG-LTOTE", "LAPTOP-SLEEVE-13IN", "H-BLA-PBLWHITE", "H-MUG-CERAMIC-120Z", "H-MUG-METAL-16OZ-B", "M-STI-3X4"];
+for (const sku of NOT_SOLD) {
   try {
     const d = await prodigi.productDetails(sku, {});
     const area = d.printAreas?.find((a) => a.name === "default") ?? null;
-    investigated.push({ sku, description: d.description, sizeIn: [d.widthIn, d.heightIn], printArea: area, plainFace: area ? isPlainFace(area, { width: d.widthIn, height: d.heightIn }) : null });
+    investigated.push({
+      sku, description: d.description, sizeIn: [d.widthIn, d.heightIn], printAreas: d.printAreas, shipsToUS: d.shipsTo.includes("US"),
+      plainFace: area ? isPlainFace(area, { width: d.widthIn, height: d.heightIn }) : null,
+      bothSidesFits: area ? !!areaInches(area, { width: d.widthIn, height: d.heightIn }, "both-sides") : null,
+    });
   } catch (e) {
     investigated.push({ sku, error: err(e) });
   }
@@ -99,9 +105,12 @@ log.investigated = investigated;
 log.quotes = quotes;
 
 if (process.argv.includes("--order")) {
+ log.orders = [];
+ // One print, and one of each other kind of product: an order accepted with its SKU and attributes, then cancelled.
+ for (const variantId of ["fineart-11x14", "mug-11oz", "cushion-14-linen", "case-ip16"]) {
   const steps: Record<string, unknown> = {};
-  const orderId = `sandbox-check-${Date.now()}`;
-  const variant = VARIANTS.find((v) => v.id === "fineart-11x14")!;
+  const orderId = `sandbox-check-${variantId}-${Date.now()}`;
+  const variant = VARIANTS.find((v) => v.id === variantId)!;
   const src = variant.sources.find((s) => s.provider === "prodigi")!;
   const order = {
     orderId,
@@ -136,7 +145,8 @@ if (process.argv.includes("--order")) {
     await step("cancelAgain", () => prodigi.cancelOrder(vendorOrderId));
   }
   await step("getUnknownOrder", () => prodigi.getOrder("ord_000000"));
-  log.order = { orderId, vendorOrderId, steps };
+  (log.orders as unknown[]).push({ variantId, sku: src.sku, attributes: src.attributes, orderId, vendorOrderId, steps });
+ }
 }
 log.calls = calls;
 writeFileSync(new URL("../docs/print-fulfillment/api-test-log.json", import.meta.url), JSON.stringify(log, null, 2) + "\n");
@@ -147,4 +157,5 @@ for (const p of products as { ok: boolean; variant: string; sku: string; error?:
   if (!p.ok || p.missingCountries?.length || p.sizeMatches === false) console.log("  product", p.variant, p.sku, p.error ?? "", JSON.stringify({ rejected: p.attributesRejected, missing: p.missingCountries, sizeMatches: p.sizeMatches }));
 for (const q of quotes as { ok: boolean; sellable?: boolean; variant: string; country: string; error?: string; grossMargin?: string; vendorTotal?: string; customerSubtotal?: string }[])
   if (!q.ok || !q.sellable) console.log("  quote", q.variant, q.country, q.error ?? `vendor ${q.vendorTotal} customer ${q.customerSubtotal} margin ${q.grossMargin}`);
-if (log.order) console.log(JSON.stringify(log.order, null, 1).slice(0, 6000));
+for (const o of (log.orders ?? []) as { variantId: string; vendorOrderId: string; steps: Record<string, { ok: boolean; result?: unknown; error?: string }> }[])
+  console.log("  order", o.variantId, o.vendorOrderId, Object.entries(o.steps).map(([k, s]) => `${k}:${s.ok ? (typeof s.result === "object" && s.result && "kind" in s.result ? (s.result as { kind: string }).kind : typeof s.result === "string" ? s.result : (s.result as { stage?: string } | null)?.stage ?? (s.result === null ? "null" : "ok")) : `ERR ${s.error}`}`).join(" "));

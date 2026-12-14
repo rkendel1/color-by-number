@@ -25,12 +25,12 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { fail, s, type Doc } from "@feltdb/feltkit";
 import { app } from "./app.js";
 import { api } from "./_generated/api.js";
-import { CATEGORIES, SELL_TO, STORE_CURRENCY, VARIANTS, variantById, type Variant } from "../shared/print/catalog.js";
+import { CATEGORIES, GROUPS, SELL_TO, STORE_CURRENCY, VARIANTS, layoutOf, sourcesFor, turnableOf, variantById, type Variant } from "../shared/print/catalog.js";
 import { formatMoney, money } from "../shared/print/money.js";
 import { canTransition, chooseOffer, chooseShipping, customerStatus, whatsNext, isTerminal, type Offer, type OrderState } from "../shared/print/orders.js";
 import { price, type PriceBreakdown } from "../shared/print/pricing.js";
 import { PrintError, isPrintError, type PrintArea, type PrintProvider, type ProductDetails, type ShippingMethod, type VendorOrder, type VendorQuote } from "../shared/print/provider.js";
-import { assess, isPlainFace, type Assessment, type SourceKind } from "../shared/print/quality.js";
+import { areaInches, assess, copiesFor, pictureTarget, type Assessment, type PrintTarget, type SourceKind } from "../shared/print/quality.js";
 import { adaptFetch, readConfig, type PrintConfig } from "./print/config.js";
 import { inspectPhoto, preparePhoto, PHOTO_MAX_BYTES } from "./print/photo.js";
 import { BUNDLE_MAX_BYTES, openBundle, pageCrop, pageSize, renderPng } from "./print/render.js";
@@ -236,8 +236,8 @@ async function productDetails(provider: PrintProvider, sku: string, attributes: 
   return details;
 }
 
-/** The print area we fill, or why this product can't take our single image. */
-function printArea(details: ProductDetails, attributes: Record<string, string>): PrintArea | string {
+/** The print area we fill and the target one copy of the picture fills there; or why this product can't take it. */
+function printArea(details: ProductDetails, attributes: Record<string, string>, variant: Variant): { area: PrintArea; target: PrintTarget; copies: number } | string {
   for (const [name, value] of Object.entries(attributes)) {
     const allowed = details.attributes[name];
     if (allowed && !allowed.some((a) => a.toLowerCase() === value.toLowerCase())) return `attribute ${name}=${value} is not one of ${allowed.join(", ")}`;
@@ -247,9 +247,11 @@ function printArea(details: ProductDetails, attributes: Record<string, string>):
   if (others.length) return `${details.sku} also needs print areas ${others.map((a) => a.name).join(", ")}`;
   const area = details.printAreas.find((a) => a.name === "default");
   if (!area) return `${details.sku} has no default print area`;
-  if (details.widthIn > 0 && details.heightIn > 0 && !isPlainFace(area, { width: details.widthIn, height: details.heightIn }))
-    return `${details.sku}'s print area (${area.width}×${area.height}) is not one face of a ${details.widthIn}×${details.heightIn} in product`;
-  return area;
+  const layout = layoutOf(variant);
+  const product = details.widthIn > 0 && details.heightIn > 0 ? { width: details.widthIn, height: details.heightIn } : { width: variant.shortIn, height: variant.longIn };
+  const inches = areaInches(area, product, layout);
+  if (!inches) return `${details.sku}'s print area (${area.width}×${area.height}) does not fit the ${layout} layout on a ${product.width}×${product.height} in product`;
+  return { area, target: pictureTarget(area, inches, layout, turnableOf(variant)), copies: copiesFor(layout) };
 }
 
 function pickQuote(quotes: VendorQuote[], method?: string, destination?: string): VendorQuote | null {
@@ -269,7 +271,7 @@ interface ProviderOffer extends Offer {
 async function offersFor(config: PrintConfig, variant: Variant, kind: SourceKind, source: { width: number; height: number }, countryCode: string) {
   const offers: ProviderOffer[] = [];
   const unavailable: Array<{ provider: string; reason: string }> = [];
-  for (const product of variant.sources) {
+  for (const product of sourcesFor(variant, countryCode)) {
     const provider = config.providers[product.provider];
     if (!provider) {
       unavailable.push({ provider: product.provider, reason: "not configured" });
@@ -277,10 +279,11 @@ async function offersFor(config: PrintConfig, variant: Variant, kind: SourceKind
     }
     try {
       const details = await productDetails(provider, product.sku, product.attributes);
-      const area = printArea(details, product.attributes);
-      if (typeof area === "string") throw new PrintError("REJECTED", provider.id, area);
+      const fit = printArea(details, product.attributes, variant);
+      if (typeof fit === "string") throw new PrintError("REJECTED", provider.id, fit);
+      const area = fit.area;
       if (details.shipsTo.length && !details.shipsTo.includes(countryCode)) throw new PrintError("REJECTED", provider.id, `${product.sku} does not ship to ${countryCode}`);
-      const assessment = assess(kind, source, { area, inches: { width: details.widthIn || variant.shortIn, height: details.heightIn || variant.longIn } });
+      const assessment = assess(kind, source, fit.target);
       const quote = pickQuote(await provider.quote({ sku: product.sku, copies: 1, attributes: product.attributes }, countryCode, STORE_CURRENCY), undefined, countryCode);
       if (!quote) throw new PrintError("REJECTED", provider.id, `no shipping method to ${countryCode}`);
       const breakdown = price(money(variant.retailUsd, STORE_CURRENCY), quote, config.policy);
@@ -579,8 +582,20 @@ export const catalog = app.query({
     return {
       open: configured.ok,
       test: configured.ok ? configured.config.mode === "test" : false,
-      categories: CATEGORIES.map((c) => ({ id: c.id as string, title: c.title, blurb: c.blurb })),
-      variants: VARIANTS.map((v) => ({ id: v.id, category: v.category as string, label: v.label, detail: v.detail ?? null, from: formatMoney(money(v.retailUsd, STORE_CURRENCY)), shortIn: v.shortIn, longIn: v.longIn })),
+      groups: GROUPS.map((g) => ({ id: g.id as string, title: g.title })),
+      categories: CATEGORIES.map((c) => ({ id: c.id as string, group: c.group as string, title: c.title, blurb: c.blurb, choose: c.choose })),
+      variants: VARIANTS.map((v) => ({
+        id: v.id,
+        category: v.category as string,
+        label: v.label,
+        detail: v.detail ?? null,
+        from: formatMoney(money(v.retailUsd, STORE_CURRENCY)),
+        shortIn: v.shortIn,
+        longIn: v.longIn,
+        // The picture's fixed shape on products that don't turn (width, height in inches); null for wall art.
+        shape: turnableOf(v) ? null : (v.shape ?? { width: v.shortIn, height: v.longIn }),
+        bothSides: layoutOf(v) === "both-sides",
+      })),
       countries: SELL_TO.map((c) => ({ code: c.code, name: c.name })),
     };
   },
@@ -642,7 +657,8 @@ export const start = app.action({
     if (!variant) return fail("NOT_FOUND", "There is no such product.");
     if (!SELL_TO.some((c) => c.code === a.countryCode)) return fail("INVALID_ARGUMENT", "We can't ship to that country yet.");
     if ((a.source === "artwork") !== (a.contentType === "application/json")) return fail("INVALID_ARGUMENT", "A finished picture is uploaded as its shapes; a photo as JPEG or PNG.");
-    const product = variant.sources.find((p) => config.providers[p.provider]) ?? variant.sources[0]!;
+    const product = sourcesFor(variant, a.countryCode).find((p) => config.providers[p.provider]);
+    if (!product) return fail("FAILED_PRECONDITION", "This product isn't available to your country right now.");
     const now = Date.now();
     const created = (await ctx.runMutation(api.prints.create, {
       record: JSON.stringify({
@@ -701,10 +717,10 @@ export const checkout = app.action({
 
       // 2. The product as the vendor states it today.
       const details = await productDetails(provider, order.sku, order.attributes);
-      const area = printArea(details, order.attributes);
-      if (typeof area === "string") return fail("FAILED_PRECONDITION", "This product isn't available right now.", { reason: area });
+      const fit = printArea(details, order.attributes, variant);
+      if (typeof fit === "string") return fail("FAILED_PRECONDITION", "This product isn't available right now.", { reason: fit });
       if (details.shipsTo.length && !details.shipsTo.includes(order.countryCode)) return fail("FAILED_PRECONDITION", "This product doesn't ship to your country.");
-      const target = { area, inches: { width: details.widthIn || variant.shortIn, height: details.heightIn || variant.longIn } };
+      const { target, copies } = fit;
 
       // 3. The print file, from the real pixels, checked against the real print size.
       let file: { bytes: Uint8Array; type: string; ext: "png" | "jpg"; width: number; height: number };
@@ -715,13 +731,13 @@ export const checkout = app.action({
           assessment = assess("photo", info.upright, target);
           if (!assessment.orderable) return fail("FAILED_PRECONDITION", assessment.message);
           if (assessment.needsAcknowledgement && !order.acknowledgedLowQuality) return fail("FAILED_PRECONDITION", assessment.message, { needsAcknowledgement: true });
-          const prepared = preparePhoto(bytes, assessment.output);
+          const prepared = preparePhoto(bytes, assessment.output, copies);
           file = { bytes: prepared.bytes, type: prepared.type, ext: prepared.ext, width: prepared.size.width, height: prepared.size.height };
         } else {
           const { page, bundle } = openBundle(bytes);
           assessment = assess("artwork", pageSize(page), target);
-          const png = await renderPng(page, bundle.mono, assessment.output, pageCrop(page, assessment.output), assessment.ppi);
-          file = { bytes: png, type: "image/png", ext: "png", width: assessment.output.width, height: assessment.output.height };
+          const png = await renderPng(page, bundle.mono, assessment.output, pageCrop(page, assessment.output), assessment.ppi, undefined, copies);
+          file = { bytes: png, type: "image/png", ext: "png", width: assessment.output.width * copies, height: assessment.output.height };
         }
       } catch (e) {
         if (e && typeof e === "object" && "code" in e) throw e;

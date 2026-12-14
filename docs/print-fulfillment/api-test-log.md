@@ -11,19 +11,23 @@ is fictional ("Sandbox Test", 1 Test Street, Austin TX) and the asset is Prodigi
 
 | Check | Result |
 | --- | --- |
-| Product details, every catalog SKU (14) | **14/14** parsed; our attributes accepted; every print area is one face of its product; print areas ≈ 300 ppi at the stated size |
-| Quotes, each SKU × each of our 8 countries it ships to | **98/98** parsed and priced; all clear the margin floor (gross margin 8%–68%); 14 skipped because Prodigi does not ship metal outside the US (the server refuses those too) |
-| Create order (`fineart-11x14` to the US, Standard) | `Created` → `ord_1221529` |
-| Create again with the same idempotency key | `AlreadyExists`, same `ord_1221529`: **no duplicate** |
-| Find by our reference (`merchantReferences=`) | Found `ord_1221529`; an unknown reference returns none |
+| Product details, every catalog SKU (34: prints, canvas, framed, metal, acrylic, mug, cushions, coasters, tea towel, 10 iPhone cases, 2 mouse mats) | **34/34** parsed; our attributes accepted; every print area has the shape its layout needs (one face; or, for the mug and double-sided cushions, two faces side by side); ≈ 300 ppi at the stated size for prints, cases, mug, coasters; ≈ 150–165 ppi for cushions and the tea towel |
+| Quotes, each SKU × each of our 8 countries it is routed to and ships to | **250/250** parsed and priced; all clear the margin floor (gross margin 8%–68%; lowest: metal 12×12 to the US); 14 skipped because Prodigi does not ship metal outside the US (the server refuses those too) |
+| Orders: `fineart-11x14`, `mug-11oz`, `cushion-14-linen`, `case-ip16`, each to the US, Standard | `Created` → `ord_1221608`, `ord_1221609`, `ord_1221610`, `ord_1221611`: the vendor accepts every new kind of product with our SKU and attributes |
+| Create again with the same idempotency key (each order) | `AlreadyExists`, same order id: **no duplicate** |
+| Find by our reference (`merchantReferences=`) | Found each; an unknown reference returns none |
 | Get order | Stage `received` (Prodigi `InProgress`), assets not yet downloaded |
 | Cancel | `Cancelled`; get afterwards: `cancelled` |
 | Cancel again | `ActionNotAvailable` → not cancellable |
 | Get an order that doesn't exist | 404 → `NOT_FOUND` |
-| HTTP | 122 calls: 121 × 200, 1 × 404 (the deliberate unknown order). Median 0.9 s, slowest 2.4 s |
+| HTTP | 331 calls: 327 × 200, 4 × 404 (the deliberate unknown order, once per lifecycle). Median 0.7 s, slowest 4.0 s |
 
-Two earlier runs the same day created and cancelled `ord_1221491` and `ord_1221502` with the same results. All three
-sandbox orders are cancelled.
+Earlier runs the same day created and cancelled `ord_1221491`, `ord_1221502` and `ord_1221529` (fine art print) with the
+same results. Every sandbox order is cancelled.
+
+**Not verified by the sandbox:** how the printed mug and cushion look. The sandbox accepts the order and the file; that
+both halves of the wrap or spread end up on the two sides as intended is the reason for the layout (the same picture on
+each half, so nothing depends on which half is the front), but only a physical sample confirms it (readiness.md).
 
 ### What the real sandbox found that the documentation and our stand-in did not
 
@@ -41,6 +45,17 @@ Each was a defect that would have reached customers; each is fixed and has a reg
    print area that is not one face of its product (`isPlainFace`, tested with these real numbers).
 5. **Metric frames**: `GLOBAL-CFP-12X16` is 30×40 cm, `-18X24` is 45×60 cm. Labels corrected.
 6. **Metal ships to the US only** (every variant). Labelled "US only"; other countries are refused before quoting.
+7. **Wraps and spreads are the norm beyond prints.** The 11oz mug's print area is its whole wrap (2670×1110 px for
+   22.9×9.5 cm); a double-sided cushion's is front and back side by side (4650×2325 px for a 14×14 in cushion: the stated
+   size is one face). The layout check (`areaInches`) accepts exactly these two shapes for "both sides" and refuses
+   anything else, tested with these numbers.
+8. **One SKU, one lab.** `GLOBAL-MOUSEMAT` is made in the UK only ($29.87 to a US address), `H-MOUSEMAT` in the US only.
+   The catalog routes each to the countries it serves (`sourcesFor`), so the SKU priced is the SKU ordered. The faux suede
+   cushion is UK-only too ($50 to the US) and was dropped.
+9. **Not offered, with the reason recorded in `catalog.ts` and checked by the script (`investigated` in the JSON):**
+   puzzles and notebooks need several print areas (puzzle + tin lid; covers, spine, pages); tote bags and laptop sleeves
+   have a print zone that is not the product's shape and whose size is not stated; fleece blankets don't ship to the US;
+   latte and travel mugs have a wrap geometry the product size doesn't explain; postcards and greeting cards are spreads.
 
 Also observed: US quotes carry `destinationCountryCode.UsSalesTaxWarning` ("Quote does not include sales tax, which may
 apply"); see [readiness.md](readiness.md#decisions-for-you).

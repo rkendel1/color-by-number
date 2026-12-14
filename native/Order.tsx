@@ -37,6 +37,7 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
   const checkout = useAction(api.prints.checkout);
 
   const [source, setSource] = useState<Source>(finished ? "artwork" : "photo");
+  const [group, setGroup] = useState("wall");
   const [category, setCategory] = useState("fine-art");
   const [variantId, setVariantId] = useState<string | null>(null);
   const [country, setCountry] = useState("US");
@@ -47,6 +48,8 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
   const [busy, setBusy] = useState<string | null>(null);
 
   const cat = catalog.data;
+  const categories = (cat?.categories ?? []).filter((c) => c.group === group);
+  const current = cat?.categories.find((c) => c.id === category) ?? null;
   const variants = (cat?.variants ?? []).filter((v) => v.category === category);
   const variant = variants.find((v) => v.id === variantId) ?? variants[0] ?? null;
 
@@ -78,17 +81,17 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
     };
   }, [cat?.open, variant?.id, country, source, info?.width, info?.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!page) return <Plain title="Order a print" text="This picture isn't on this device any more." />;
-  if (catalog.isLoading && !cat) return <Plain title="Order a print" busy />;
-  if (!cat) return <Plain title="Order a print" text="Can't reach Color Anything right now. Check your connection and try again." />;
-  if (!cat.open) return <Plain title="Order a print" text="Prints aren't available yet. Your pictures stay right here on your phone." />;
+  if (!page) return <Plain title="Make it real" text="This picture isn't on this device any more." />;
+  if (catalog.isLoading && !cat) return <Plain title="Make it real" busy />;
+  if (!cat) return <Plain title="Make it real" text="Can't reach Color Anything right now. Check your connection and try again." />;
+  if (!cat.open) return <Plain title="Make it real" text="Ordering isn't available yet. Your pictures stay right here on your phone." />;
 
   const pay = async () => {
     if (!variant || !quote?.available || !info) return;
     try {
       setBusy("Preparing your order…");
       const started = await start.run({ clientKey: newClientKey(), variantId: variant.id, countryCode: country, source, contentType: info.contentType, acknowledgeLowQuality: acknowledged });
-      await rememberOrder({ orderId: started.orderId, token: started.token, label: `${cat.categories.find((c) => c.id === category)?.title ?? "Print"}, ${variant.label}`, pictureId, createdAt: new Date().toISOString() });
+      await rememberOrder({ orderId: started.orderId, token: started.token, label: `${current?.title ?? "Print"}, ${variant.label}`, pictureId, createdAt: new Date().toISOString() });
       setBusy(source === "photo" ? "Sending your photo…" : "Sending your picture…");
       await uploadSource(pictureId, source, started.uploadUrl, started.uploadHeaders);
       setBusy("Getting your print ready…");
@@ -102,14 +105,15 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
     }
   };
 
+  // The picture's shape on the product: wall art turns to suit the picture; a mug, a case or a cushion has a way up.
   const landscape = quote?.landscape ?? (info ? info.width > info.height : false);
-  const ratio = variant ? (landscape ? variant.longIn / variant.shortIn : variant.shortIn / variant.longIn) : 1;
+  const ratio = !variant ? 1 : variant.shape ? variant.shape.width / variant.shape.height : landscape ? variant.longIn / variant.shortIn : variant.shortIn / variant.longIn;
   const photo = source === "photo" ? originalPhoto(pictureId) : null;
   const canPay = !!quote?.available && (!quote.needsAcknowledgement || acknowledged) && !busy;
 
   return (
     <View style={s.fill}>
-      <Header title="Order a print" subtitle={page.title} />
+      <Header title="Make it real" subtitle={page.title} />
       <ScrollView contentContainerStyle={s.body}>
         {cat.test ? <Text style={s.test}>Test mode: nothing will be printed or charged.</Text> : null}
 
@@ -120,14 +124,31 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
         </View>
 
         <Text style={s.section}>Make it a</Text>
+        <View style={s.groups} accessibilityRole="tablist">
+          {cat.groups.map((g) => (
+            <Pressable
+              key={g.id}
+              onPress={() => {
+                const first = cat.categories.find((c) => c.group === g.id);
+                setGroup(g.id);
+                if (first && current?.group !== g.id) (setCategory(first.id), setVariantId(null));
+              }}
+              style={[s.group, g.id === group && s.groupOn]}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: g.id === group }}
+            >
+              <Text style={[s.groupText, g.id === group && s.groupTextOn]}>{g.title}</Text>
+            </Pressable>
+          ))}
+        </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          {cat.categories.map((c) => (
+          {categories.map((c) => (
             <Chip key={c.id} label={c.title} on={c.id === category} onPress={() => (setCategory(c.id), setVariantId(null))} />
           ))}
         </ScrollView>
-        <Text style={s.muted}>{cat.categories.find((c) => c.id === category)?.blurb}</Text>
+        <Text style={s.muted}>{current?.blurb}</Text>
 
-        <Text style={s.section}>Size</Text>
+        <Text style={s.section}>{current?.choose ?? "Size"}</Text>
         <View style={s.gap}>
           {variants.map((v) => (
             <Pressable key={v.id} onPress={() => setVariantId(v.id)} style={[s.option, v.id === variant?.id && s.optionOn]} accessibilityRole="radio" accessibilityState={{ checked: v.id === variant?.id }}>
@@ -147,7 +168,7 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
           ))}
         </ScrollView>
 
-        <Text style={s.section}>Preview</Text>
+        <Text style={s.section}>Preview{variant?.bothSides ? " · on both sides" : ""}</Text>
         <View style={s.previewWrap}>
           {/* The print's shape, filled the way it will be printed: centred, edges trimmed to fit. */}
           <View style={[s.preview, { aspectRatio: ratio }]}>
@@ -170,7 +191,7 @@ export function OrderScreen({ pictureId }: { pictureId: string }) {
             <Text style={quote.quality === "great" || quote.quality === "good" ? s.muted : s.warnText}>{quote.message}</Text>
             {quote.available && quote.total ? (
               <>
-                <Line label="Print" value={quote.item!} />
+                <Line label={current?.group === "wall" ? "Print" : (current?.title ?? "Item")} value={quote.item!} />
                 <Line label="Shipping" value={quote.shipping!} />
                 <Line label="Total" value={quote.total} bold />
                 <Text style={s.small}>{quote.taxIncluded ? "Any sales tax is added at checkout." : ""}</Text>
@@ -245,7 +266,7 @@ function OrdersList() {
   const orders = useLocalOrders();
   return (
     <ScrollView contentContainerStyle={s.body}>
-      {orders.length === 0 ? <Text style={s.muted}>No orders yet. Finish one of your own pictures and choose "Order a print". Your orders and their tracking show up here.</Text> : null}
+      {orders.length === 0 ? <Text style={s.muted}>No orders yet. Finish one of your own pictures and choose "Prints & gifts". Your orders and their tracking show up here.</Text> : null}
       {orders.map((o) => (
         <OrderRow key={o.orderId} order={o} />
       ))}
@@ -432,6 +453,11 @@ const s = StyleSheet.create({
   optionTitle: { fontWeight: "600", color: C.ink, fontSize: 15 },
   disabled: { opacity: 0.4 },
   chips: { gap: 8, paddingVertical: 2 },
+  groups: { flexDirection: "row", backgroundColor: C.card, borderRadius: 12, padding: 3, gap: 3 },
+  group: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: "center" },
+  groupOn: { backgroundColor: "#fff", shadowColor: "#5a4632", shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
+  groupText: { color: C.muted, fontWeight: "600" },
+  groupTextOn: { color: C.ink },
   chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: C.card, borderWidth: 1, borderColor: C.line },
   chipOn: { backgroundColor: C.ink, borderColor: C.ink },
   chipText: { color: C.ink, fontWeight: "600" },

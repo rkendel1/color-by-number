@@ -7,11 +7,11 @@ works in its real sandbox. Below is exactly what stands between this and live or
 
 | What | Result | How to repeat |
 | --- | --- | --- |
-| Whole test suite | All pass, 42 of them for printing | `npm test` |
+| Whole test suite | All pass, 48 of them for printing | `npm test` |
 | Typecheck: server and web | Clean | `npm run typecheck` |
 | Typecheck: iOS screens against the generated Expo project | Clean | `npx feltkit build ios && npm run typecheck:native` |
 | Web build | Builds | `npm run build` |
-| Prodigi **real sandbox** | 14/14 products, 98/98 quotes, create / repeat (no duplicate) / lookup / cancel | [api-test-log.md](api-test-log.md) |
+| Prodigi **real sandbox** | 34/34 products, 250/250 quotes; a print, a mug, a cushion and a phone case each created / repeated (no duplicate) / looked up / cancelled | [api-test-log.md](api-test-log.md) |
 | End-to-end screenshots | 15 steps; one vendor order; file md5 matches; nothing left in storage; no page errors | `node --import tsx scripts/print-flow/run.mts` → [screenshots/](screenshots/) |
 
 The screenshot run uses the **real iOS screens** (`native/App.tsx`, rendered in Chromium with react-native-web) against
@@ -20,9 +20,10 @@ the local stand-ins, and the payment page is a labelled stand-in for Stripe Chec
 not a device.
 
 Defects found by real runs, all fixed and covered by regression tests:
-- Six found by the sandbox ([api-test-log.md](api-test-log.md)): US posters would have been refused; metal quotes
+- Eight found by the sandbox ([api-test-log.md](api-test-log.md)): US posters would have been refused; metal quotes
   rejected; parcels chosen from abroad or through customs; greeting cards cropped across the fold; metric frame sizes
-  mislabelled; metal is US-only.
+  mislabelled; metal is US-only; mug wraps and cushion spreads would have been cropped as one face; a UK-only mouse mat
+  would have been shipped across the Atlantic to US customers.
 - One found by the screenshot run: a payment-provider failure reached the customer as "stripe refused the credentials
   (HTTP 401)". Customers now see a neutral message, and the details go only to the server log.
 
@@ -58,7 +59,8 @@ These must be done before live orders, in this order:
 Not blockers, but known:
 - Prodigi does not send a signed status push, so status is polled.
 - Callbacks cannot be received anyway, because FeltKit has no custom routes.
-- Greeting cards are held back until their fold layout is confirmed.
+- Greeting cards, puzzles, notebooks, tote bags, laptop sleeves and blankets are held back, each for a recorded reason
+  (catalog.ts, api-test-log.md).
 - Fine Art America stays blocked.
 
 ## Decisions for you
@@ -105,7 +107,18 @@ Prodigi's **sandbox** prices (live may differ; excludes sales tax):
 | Metal 12×12 | Standard (US) | $74.80 |
 | **Total** | | **≈ $228.60** |
 
-A minimal set (fine art + framed) costs about $87. Each sample should be one finished picture and one photo, to judge:
+Gifts, sandbox prices to a US address (the layouts that most need a sample are the two-sided ones):
+
+| Sample | Shipping (made in) | Prodigi cost |
+| --- | --- | --- |
+| 11oz mug, picture on both sides | Standard (GB) | $11.82 |
+| 14×14 in cushion, both sides | Standard (US) | $31.95 |
+| iPhone 16 case | Standard (US) | $21.13 |
+| Mouse mat | Standard (US) | $14.45 |
+| Coasters, set of 4 | Standard (GB) | $24.35 |
+| **Gift total** | | **≈ $103.70** |
+
+A minimal set (fine art + framed) costs about $87; add the mug and cushion (≈ $44) to check the both-sides layout. Each sample should be one finished picture and one photo, to judge:
 - color against the screen;
 - the sharpness the quality check promised;
 - the crop;

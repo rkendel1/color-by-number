@@ -31,6 +31,48 @@ export interface PrintTarget {
   area: Size;
   /** Physical size of the print area in inches, same orientation as `area`. */
   inches: Size;
+  /**
+   * Whether the print may be turned to suit the picture (wall art: a landscape picture makes a landscape print).
+   * False for objects with a fixed way up: a phone case, a mug, a cushion. Default true.
+   */
+  turnable?: boolean;
+}
+
+/**
+ * How the one picture goes on the product.
+ * - "face": it fills the print area, which is one flat face (a print, a phone case, a mouse mat).
+ * - "both-sides": the print area is two faces side by side (a mug's wrap, a double-sided cushion's front and back), and
+ *   the picture fills each half. Both halves are the same picture, so it shows whichever way the product is turned,
+ *   and nothing depends on which half the vendor treats as the front.
+ */
+export type Layout = "face" | "both-sides";
+
+export const copiesFor = (layout: Layout): number => (layout === "both-sides" ? 2 : 1);
+
+/** The part of the print area one copy of the picture fills, in pixels and inches. */
+export function pictureTarget(area: Size, inches: Size, layout: Layout, turnable: boolean): PrintTarget {
+  const n = copiesFor(layout);
+  return { area: { width: Math.floor(area.width / n), height: area.height }, inches: { width: inches.width / n, height: inches.height }, turnable };
+}
+
+/**
+ * The physical size of a vendor's print area, oriented like the area, from the product's stated size; or null when the
+ * area does not have the shape this layout expects, so a vendor change is refused, never printed on a guess.
+ *
+ * - "face": the area must be the product's own shape (isPlainFace): a print, a phone case, a coaster.
+ * - "both-sides": the area must be a strip at least 1.5 times as wide as tall, and the product's stated size must be
+ *   either the whole strip (Prodigi's 11oz mug: a 22.9 × 9.5 cm wrap, 2670 × 1110 px) or one of its two halves
+ *   (Prodigi's double-sided cushion: 14 × 14 in, 4650 × 2325 px for front and back side by side).
+ */
+export function areaInches(area: Size, product: Size, layout: Layout): Size | null {
+  const along = (s: Size, like: Size): Size => ((s.width >= s.height) === (like.width >= like.height) ? s : { width: s.height, height: s.width });
+  if (layout === "face") return isPlainFace(area, product) ? along(product, area) : null;
+  if (area.width < area.height * 1.5) return null;
+  if (isPlainFace(area, product)) return along(product, area);
+  const half = { width: area.width / 2, height: area.height };
+  if (!isPlainFace(half, product)) return null;
+  const face = along(product, half);
+  return { width: face.width * 2, height: face.height };
 }
 
 export interface Assessment {
@@ -68,8 +110,9 @@ export function centredCrop(source: Size, shape: Size): Rect {
   return { x: 0, y: Math.floor((source.height - height) / 2), width: source.width, height };
 }
 
-/** Turns the print area to the picture's orientation (a square print area stays as it is). */
+/** Turns the print area to the picture's orientation (a square print area, or one that can't turn, stays as it is). */
 export function orient(target: PrintTarget, source: Size): { area: Size; inches: Size; landscape: boolean } {
+  if (target.turnable === false) return { area: target.area, inches: target.inches, landscape: target.area.width > target.area.height };
   const pictureLandscape = source.width > source.height;
   const areaLandscape = target.area.width > target.area.height;
   const square = target.area.width === target.area.height;
@@ -125,7 +168,7 @@ export function assess(kind: SourceKind, source: Size, target: PrintTarget): Ass
     crop,
     cropLoss,
     output,
-    message: `This photo doesn't have enough detail to print well at this size. Choose a smaller size.`,
+    message: `This photo doesn't have enough detail to print well at this size. Choose a smaller size or another product.`,
   };
 }
 

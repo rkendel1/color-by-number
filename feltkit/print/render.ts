@@ -57,13 +57,15 @@ const hexToRgb = (hex: string): [number, number, number] => {
 export const pageSize = (page: ColoringPage): Size => ({ width: page.width, height: page.height });
 
 /**
- * Renders `crop` (in page units) of `page` to exactly `out` pixels. Returns the PNG bytes.
+ * Renders `crop` (in page units) of `page` to exactly `out` pixels, `copies` times side by side (quality.ts Layout).
+ * Returns the PNG bytes; the file is `out.width * copies` wide.
  */
-export async function renderPng(page: ColoringPage, mono: boolean, out: Size, crop: Rect, ppi: number, bandRows = 256): Promise<Buffer> {
-  const { width, height } = out;
-  if (!(Number.isInteger(width) && Number.isInteger(height) && width > 0 && height > 0)) throw new Error("bad output size");
+export async function renderPng(page: ColoringPage, mono: boolean, out: Size, crop: Rect, ppi: number, bandRows = 256, copies = 1): Promise<Buffer> {
+  const { width: tile, height } = out;
+  if (!(Number.isInteger(tile) && Number.isInteger(height) && tile > 0 && height > 0 && Number.isInteger(copies) && copies >= 1)) throw new Error("bad output size");
+  const width = tile * copies;
   if (width * height > 120_000_000) throw new Error("print file would be larger than 120 megapixels");
-  const sx = width / crop.width;
+  const sx = tile / crop.width;
   const sy = height / crop.height;
   const colors = new Map<number, [number, number, number]>(shades(page.palette, mono).map((c) => [c.id, hexToRgb(c.hex)]));
   const regionColor = new Map<number, [number, number, number]>(page.regions.map((r) => [r.id, colors.get(r.paletteId) ?? [255, 255, 255]]));
@@ -104,8 +106,8 @@ export async function renderPng(page: ColoringPage, mono: boolean, out: Size, cr
         const row = r * width;
         for (let k = 0; k + 1 < xs.length; k += 2) {
           const from = Math.max(0, Math.ceil(xs[k]! - 0.5));
-          const to = Math.min(width, Math.ceil(xs[k + 1]! - 0.5));
-          if (to > from) ids.fill(region.id, row + from, row + to);
+          const to = Math.min(tile, Math.ceil(xs[k + 1]! - 0.5));
+          if (to > from) for (let c = 0; c < copies; c++) ids.fill(region.id, row + c * tile + from, row + c * tile + to);
         }
       }
     }

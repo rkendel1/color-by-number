@@ -4,10 +4,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { add, formatMoney, money, parseMoney, roundUp, toDecimalString } from "../../shared/print/money.js";
-import { assess, isPlainFace, centredCrop, orient } from "../../shared/print/quality.js";
+import { areaInches, assess, copiesFor, isPlainFace, centredCrop, orient, pictureTarget } from "../../shared/print/quality.js";
 import { DEFAULT_POLICY, policyFrom, price } from "../../shared/print/pricing.js";
 import { canTransition, chooseOffer, chooseShipping, customerStatus, whatsNext, isTerminal, moneyHeld, transition, type Offer, type OrderState } from "../../shared/print/orders.js";
-import { CATEGORIES, VARIANTS, variantById } from "../../shared/print/catalog.js";
+import { CATEGORIES, GROUPS, SELL_TO, VARIANTS, layoutOf, sourcesFor, turnableOf, variantById } from "../../shared/print/catalog.js";
 import type { VendorQuote } from "../../shared/print/provider.js";
 
 test("money parses vendor decimal strings exactly and refuses what it can't represent", () => {
@@ -187,4 +187,58 @@ test("before tracking exists the customer is told when it will; once it does, no
   assert.equal(whatsNext("shipped", [1, 3], true), null, "tracking shown instead");
   assert.match(whatsNext("shipped", [1, 3], false)!, /tracking number will appear/);
   for (const s of ["draft", "awaiting_payment", "expired", "refunded", "cancelled"] as const) assert.equal(whatsNext(s, [1, 3], false), null, s);
+});
+
+test("layouts: real Prodigi print areas (sandbox, 2026-12-14) get their physical size, or are refused", () => {
+  const cm = (w: number, h: number) => ({ width: w / 2.54, height: h / 2.54 });
+  // 11oz mug: the stated size is the whole wrap.
+  const mug = areaInches({ width: 2670, height: 1110 }, cm(22.86, 9.483), "both-sides")!;
+  assert.ok(Math.abs(mug.width - 9) < 0.01 && Math.abs(mug.height - 3.733) < 0.01, JSON.stringify(mug));
+  // Double-sided cushion: the stated size is one face; the area is front and back side by side.
+  assert.deepEqual(areaInches({ width: 4650, height: 2325 }, { width: 14, height: 14 }, "both-sides"), { width: 28, height: 14 });
+  // A phone case is one face, portrait; a mouse mat one face, landscape, whichever way the vendor lists the size.
+  assert.deepEqual(areaInches({ width: 1209, height: 2049 }, { width: 4, height: 6.8 }, "face"), { width: 4, height: 6.8 });
+  assert.deepEqual(areaInches({ width: 2515, height: 2917 }, cm(23.7, 20.3), "face"), cm(20.3, 23.7));
+  // Refused: the cushion spread is not one face; a square can't be "both sides"; a tote's print zone isn't the bag.
+  assert.equal(areaInches({ width: 4650, height: 2325 }, { width: 14, height: 14 }, "face"), null);
+  assert.equal(areaInches({ width: 2775, height: 2775 }, { width: 18, height: 18 }, "both-sides"), null);
+  assert.equal(areaInches({ width: 2953, height: 5314 }, { width: 18.5, height: 14 }, "face"), null);
+  assert.equal(areaInches({ width: 2652, height: 1795 }, cm(6.985, 19.685), "both-sides"), null, "travel mug: geometry not understood");
+});
+
+test("layouts: both sides halves the target; products with a way up are never turned", () => {
+  assert.equal(copiesFor("both-sides"), 2);
+  const t = pictureTarget({ width: 2670, height: 1110 }, { width: 9, height: 3.733 }, "both-sides", false);
+  assert.deepEqual(t.area, { width: 1335, height: 1110 });
+  assert.equal(t.inches.width, 4.5);
+  // A portrait photo on a mug stays on a landscape-ish tile, cropped, not turned sideways.
+  const a = assess("photo", { width: 3000, height: 4000 }, t);
+  assert.equal(a.landscape, true);
+  assert.ok(a.crop.width === 3000 && a.crop.height < 4000);
+  // A landscape photo on a phone case: cropped to portrait.
+  const c = assess("photo", { width: 4000, height: 3000 }, { area: { width: 1209, height: 2049 }, inches: { width: 4, height: 6.8 }, turnable: false });
+  assert.equal(c.landscape, false);
+  assert.ok(c.crop.height === 3000 && c.crop.width < 2000);
+  // Wall art still turns to suit the picture.
+  assert.equal(orient({ area: { width: 3300, height: 4200 }, inches: { width: 11, height: 14 } }, { width: 4000, height: 3000 }).landscape, true);
+});
+
+test("catalog: every product is in a group, has a shape the app can preview, and a single-image layout", () => {
+  for (const c of CATEGORIES) assert.ok(GROUPS.some((g) => g.id === c.group), c.id);
+  const ids = new Set<string>();
+  for (const v of VARIANTS) {
+    assert.ok(!ids.has(v.id), `duplicate ${v.id}`);
+    ids.add(v.id);
+    assert.ok(CATEGORIES.some((c) => c.id === v.category), v.id);
+    if (!turnableOf(v)) assert.ok(v.shape && v.shape.width > 0 && v.shape.height > 0, `${v.id} needs a fixed shape for the preview`);
+    for (const s of v.sources) assert.ok(s.sku && !/\s/.test(s.sku), v.id);
+  }
+  assert.equal(layoutOf(variantById("mug-11oz")!), "both-sides");
+  assert.equal(layoutOf(variantById("cushion-14-linen")!), "both-sides");
+  assert.equal(layoutOf(variantById("mousemat")!), "face");
+  // Every variant has exactly one vendor product per country we sell to: what is priced is what is ordered.
+  for (const v of VARIANTS) for (const c of SELL_TO) assert.equal(sourcesFor(v, c.code).filter((s) => s.provider === "prodigi").length, 1, `${v.id} → ${c.code}`);
+  assert.equal(sourcesFor(variantById("mousemat")!, "US")[0]!.sku, "H-MOUSEMAT", "made in the US for the US");
+  assert.equal(sourcesFor(variantById("mousemat")!, "GB")[0]!.sku, "GLOBAL-MOUSEMAT", "made in the UK for the UK");
+  assert.ok(VARIANTS.filter((v) => v.category === "phone-case").every((v) => v.shape!.height > v.shape!.width), "cases are portrait");
 });

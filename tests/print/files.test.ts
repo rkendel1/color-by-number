@@ -186,3 +186,29 @@ test("render: a real finished picture from the conversion engine, at a print siz
   assert.throws(() => openBundle(Buffer.from(JSON.stringify({ ...bundle, geometry: record.geometry.slice(0, -8) + "AAAAAAAA" }))), /does not match|truncated|geometry/);
   assert.throws(() => openBundle(Buffer.from("not json")), /not readable/);
 });
+
+test("both sides: the artwork is drawn twice, side by side, identical halves", async () => {
+  const page: ColoringPage = {
+    id: "t", title: "t", width: 100, height: 100,
+    palette: [{ id: 1, hex: "#ff0000", name: "Red", totalRegions: 1 }],
+    regions: [{ id: 1, paletteId: 1, area: 0, labelPosition: { x: 0, y: 0 }, clearance: 1, polygon: [{ x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 100 }, { x: 0, y: 100 }], bbox: { x: 0, y: 0, width: 30, height: 100 } }],
+  };
+  const out = PNG.sync.read(await renderPng(page, false, { width: 50, height: 50 }, { x: 0, y: 0, width: 100, height: 100 }, 300, 16, 2));
+  assert.deepEqual([out.width, out.height], [100, 50]);
+  const px = (x: number, y: number) => [...out.data.subarray((y * 100 + x) * 4, (y * 100 + x) * 4 + 3)];
+  for (const y of [0, 25, 49]) for (let x = 0; x < 50; x++) assert.deepEqual(px(x, y), px(x + 50, y), `column ${x} row ${y}`);
+  assert.deepEqual(px(5, 5), [255, 0, 0]);
+  assert.deepEqual(px(55, 5), [255, 0, 0], "the second copy starts with the picture's left edge");
+  assert.deepEqual(px(40, 5), [255, 255, 255]);
+});
+
+test("both sides: a photo is cropped once and repeated, never enlarged", () => {
+  const original = photo(80, 40, 6); // upright 40×80
+  const p = preparePhoto(original, { width: 1, height: 1 }, 2);
+  assert.equal(p.original, false);
+  assert.deepEqual(p.size, { width: 80, height: 40 }, "two 40×40 squares");
+  const out = jpeg.decode(p.bytes, { useTArray: true });
+  const red = (x: number, y: number) => out.data[(y * 80 + x) * 4]!;
+  assert.ok(Math.abs(red(20, 2) - red(60, 2)) < 12 && Math.abs(red(20, 37) - red(60, 37)) < 12, "halves match");
+  assert.ok(p.bytes.includes(Buffer.from("FAKE-DISPLAY-P3-PROFILE", "latin1")), "ICC profile carried over");
+});

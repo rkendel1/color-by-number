@@ -50,7 +50,7 @@ const SANDBOX = "Prodigi sandbox, 2026-12-14 (docs/print-fulfillment/api-test-lo
  */
 export const PRODIGI_CAPABILITIES: Capabilities = {
   catalog: { usable: false, evidence: "UNAVAILABLE", note: "v4 has no catalog listing endpoint; products are chosen by SKU (our catalog.ts) and checked with product details.", source: DOCS },
-  productDetails: doc(`GET /v4.0/products/{sku}: all 14 catalog SKUs read (and the greeting card, not sold); variants repeat per lab with their own shipsTo, which are merged. ${SANDBOX}.`, "VERIFIED"),
+  productDetails: doc(`GET /v4.0/products/{sku}: all 34 catalog SKUs read (and 11 products not sold, with the reason); variants repeat per lab with their own shipsTo, which are merged. ${SANDBOX}.`, "VERIFIED"),
   artworkUpload: doc("Assets are a public URL Prodigi downloads (GET, up to 10 attempts). We host a short-lived presigned URL. A sandbox order accepted the URL; the download itself was not observed (assets stayed NotStarted until cancel)."),
   privateArtwork: doc("Prodigi states images are processed only to fulfil orders and not shared for marketing; its privacy policy says deleted 45 days after dispatch, other Prodigi pages say 30 days or ~2 weeks. Not independently confirmable.", "UNVERIFIED"),
   singleOrders: doc(`Single orders, one copy, no minimum: a one-copy sandbox order was accepted. ${SANDBOX}.`, "VERIFIED"),
@@ -58,7 +58,7 @@ export const PRODIGI_CAPABILITIES: Capabilities = {
   quote: doc(`POST /v4.0/quotes: 98 quotes (14 SKUs to each of our countries they ship to) parsed; costs per method with the fulfilment country. Sandbox prices may differ from live. ${SANDBOX}.`, "VERIFIED"),
   shippingEstimate: doc("Shipping cost per method from the quote (VERIFIED in the sandbox). No transit-time estimate in the quote; production times only from Prodigi's FAQ."),
   tax: doc("Quote totalTax is tax Prodigi charges the merchant (e.g. UK VAT); US quotes carry UsSalesTaxWarning (sales tax not included). Customer-facing sales tax is ours to collect (Stripe Tax or a decision)."),
-  submitOrder: doc(`POST /v4.0/orders: created (ord_1221491, ord_1221502, ord_1221529; all cancelled). ${SANDBOX}.`, "VERIFIED"),
+  submitOrder: doc(`POST /v4.0/orders: created a print, a mug, a double-sided cushion and a phone case (ord_1221608 to ord_1221611; earlier ord_1221491, ord_1221502, ord_1221529; all cancelled). ${SANDBOX}.`, "VERIFIED"),
   idempotentSubmit: doc(`A repeat create with the same idempotencyKey answered AlreadyExists with the same order. ${SANDBOX}.`, "VERIFIED"),
   orderStatus: doc(`GET /v4.0/orders/{id} and GET /v4.0/orders?merchantReferences= (found ours; an unknown reference returns none). ${SANDBOX}.`, "VERIFIED"),
   tracking: doc("shipments[].tracking { number, url }, carrier, dispatchDate. The sandbox never ships, so not observed."),

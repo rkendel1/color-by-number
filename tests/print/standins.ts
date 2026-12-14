@@ -118,6 +118,12 @@ export class ProdigiStandIn {
     let m: RegExpExecArray | null;
     if (req.method === "GET" && (m = /^\/v4\.0\/products\/(.+)$/.exec(path))) {
       const sku = decodeURIComponent(m[1]!);
+      // Products whose print area is not simply their size at 300 ppi, with the geometry Prodigi's sandbox gives.
+      const real = REAL_GEOMETRY[sku];
+      if (real) {
+        const variants = [{ attributes: Object.fromEntries(Object.entries(real.attributes).map(([k, v]) => [k, v[0]!])), shipsTo: ["US", "CA", "GB", "AU", "IE", "DE", "FR", "NL"], printAreaSizes: { default: { horizontalResolution: real.area[0], verticalResolution: real.area[1] } } }];
+        return json(res, 200, { outcome: "Ok", product: { sku, description: sku, productDimensions: real.dimensions, attributes: real.attributes, printAreas: { default: { required: false } }, variants } });
+      }
       const [w, h] = this.inches(sku);
       const attributes: Record<string, string[]> = sku.includes("CAN") ? { wrap: ["Black", "ImageWrap", "MirrorWrap", "White"] } : sku.includes("CFP") ? { color: ["black", "white"] } : sku.includes("MET") ? { finish: ["high gloss", "satin"] } : {};
       const variants = (Object.keys(attributes).length ? attributes[Object.keys(attributes)[0]!]!.map((v) => ({ [Object.keys(attributes)[0]!]: v })) : [{}]).map((a) => ({
@@ -296,3 +302,10 @@ export class StripeStandIn {
 export async function stopAll(...servers: Array<{ server: Server }>) {
   for (const s of servers) await new Promise<void>((r) => s.server.close(() => r()));
 }
+
+/** Prodigi sandbox product details, 2026-12-14 (docs/print-fulfillment/api-test-log.json). */
+const REAL_GEOMETRY: Record<string, { dimensions: { width: number; height: number; units: string }; area: [number, number]; attributes: Record<string, string[]> }> = {
+  "GLOBAL-MUG-W": { dimensions: { width: 22.86, height: 9.483, units: "cm" }, area: [2670, 1110], attributes: { color: ["white"], size: ["313ml / 11oz"] } },
+  "GLOBAL-CUSH-14X14-LIN-DUAL": { dimensions: { width: 14, height: 14, units: "in" }, area: [4650, 2325], attributes: { finish: ["fibre"], paperType: ["Linen"], style: ["Double-sided"] } },
+  "GLOBAL-TECH-IP16-CS-G": { dimensions: { width: 4, height: 6.8, units: "in" }, area: [1209, 2049], attributes: { brand: ["Apple"], finish: ["gloss"], size: ["iphone 16"], style: ["Snap"] } },
+};

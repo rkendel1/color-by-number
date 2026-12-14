@@ -1,7 +1,8 @@
-# Print fulfillment: ordering physical prints from Color Anything
+# Print fulfillment: ordering prints and gifts from Color Anything
 
-A person turns **their finished coloring** or **the original photo it was made from** into a print, poster, canvas, framed
-print, metal print or greeting card. They pay Color Anything once; a print-on-demand vendor makes and ships it. Color Anything
+A person turns **their finished coloring** or **the original photo it was made from** into a physical product. That can
+be wall art (fine art print, poster, canvas, framed, metal or acrylic) or a gift: an 11oz mug (picture on both sides), a
+cushion (both sides), a set of coasters, a tea towel, an iPhone case (iPhone 14 to 17 Pro Max) or a mouse mat. They pay Color Anything once; a print-on-demand vendor makes and ships it. Color Anything
 holds no stock and ships nothing. The customer needs no vendor account, never sees a vendor name, and their picture is
 never published.
 
@@ -10,9 +11,9 @@ never published.
 | Layer | State |
 | --- | --- |
 | Design | Done: [architecture.md](architecture.md) |
-| Implementation | Done for Prodigi (server, adapter, iOS screens, web return page); greeting cards held back (fold layout unverified). Fine Art America: **blocked** (no API, terms), adapter refuses every operation |
-| Automated tests | All pass (`npm test`), 42 of them for printing, on a real FeltDB through `ctx.fetch` against local stand-ins of Prodigi, Stripe and S3 storage |
-| Real vendor API | **Prodigi sandbox verified**: 14/14 products, 98/98 quotes, order create / idempotent repeat / lookup / cancel: [api-test-log.md](api-test-log.md) |
+| Implementation | Done for Prodigi (server, adapter, iOS screens, web return page): 34 products in 12 categories and 3 groups (Wall art, Home, Phone & desk). Not offered yet, each with the evidence why: puzzles, notebooks (several print areas), tote bags and laptop sleeves (print zone size not stated), blankets (no US), greeting cards and postcards (spreads). Fine Art America: **blocked** (no API, terms), adapter refuses every operation |
+| Automated tests | All pass (`npm test`), 48 of them for printing, on a real FeltDB through `ctx.fetch` against local stand-ins of Prodigi, Stripe and S3 storage |
+| Real vendor API | **Prodigi sandbox verified**: 34/34 products, 250/250 quotes, orders for a print, a mug, a cushion and a phone case: create / idempotent repeat / lookup / cancel: [api-test-log.md](api-test-log.md) |
 | Real payment API | **Not tested.** A Stripe test key was not provided; Stripe is tested only against a local stand-in built from Stripe's docs |
 | End to end | [Screenshots](screenshots/) of all 15 steps: the real iOS screens (rendered with react-native-web) and the real order service, with stand-ins for Prodigi, Stripe and storage ([overview](screenshots/flow-overview.png)) |
 | Device | Native screens typecheck against the generated Expo project; **not run on an iPhone or the iOS Simulator** |

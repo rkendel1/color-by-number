@@ -37,8 +37,8 @@ export interface PreparedPhoto {
   original: boolean;
 }
 
-/** The photo, upright and cut to `shape`'s proportions (centred). */
-export function preparePhoto(bytes: Uint8Array, shape: Size): PreparedPhoto {
+/** The photo, upright and cut to `shape`'s proportions (centred), `copies` times side by side (quality.ts Layout). */
+export function preparePhoto(bytes: Uint8Array, shape: Size, copies = 1): PreparedPhoto {
   if (bytes.byteLength > PHOTO_MAX_BYTES) throw new Error(`the photo is larger than ${PHOTO_MAX_BYTES / 1024 / 1024} MB`);
   const info = inspectPhoto(bytes);
   if (info.stored.width * info.stored.height > PHOTO_MAX_PIXELS) throw new Error(`the photo is larger than ${PHOTO_MAX_PIXELS / 1e6} megapixels`);
@@ -46,7 +46,7 @@ export function preparePhoto(bytes: Uint8Array, shape: Size): PreparedPhoto {
   const whole = crop.width === info.upright.width && crop.height === info.upright.height;
   const ext = info.type === "image/png" ? "png" : "jpg";
   // A PNG is always redrawn (losslessly): transparency is flattened onto white paper rather than left to the vendor.
-  if (info.type === "image/jpeg" && info.orientation === 1 && whole) return { bytes: Buffer.from(bytes), type: info.type, ext, size: info.upright, original: true };
+  if (info.type === "image/jpeg" && info.orientation === 1 && whole && copies === 1) return { bytes: Buffer.from(bytes), type: info.type, ext, size: info.upright, original: true };
 
   const decoded =
     info.type === "image/png"
@@ -55,14 +55,24 @@ export function preparePhoto(bytes: Uint8Array, shape: Size): PreparedPhoto {
           return { width: p.width, height: p.height, data: p.data as Buffer };
         })()
       : jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true, maxResolutionInMP: PHOTO_MAX_PIXELS / 1e6, maxMemoryUsageInMB: 1024 });
-  const out = orientAndCrop(decoded, info.orientation, crop);
+  const out = repeatAcross(orientAndCrop(decoded, info.orientation, crop), crop.width, crop.height, copies);
+  const size = { width: crop.width * copies, height: crop.height };
   if (info.type === "image/png") {
-    const png = new PNG({ width: crop.width, height: crop.height });
+    const png = new PNG(size);
     png.data = Buffer.from(out.buffer, out.byteOffset, out.byteLength);
-    return { bytes: PNG.sync.write(png), type: info.type, ext, size: { width: crop.width, height: crop.height }, original: false };
+    return { bytes: PNG.sync.write(png), type: info.type, ext, size, original: false };
   }
-  const encoded = jpeg.encode({ width: crop.width, height: crop.height, data: out }, 95).data as Buffer;
-  return { bytes: withSegments(encoded, iccSegments(Buffer.from(bytes))), type: info.type, ext, size: { width: crop.width, height: crop.height }, original: false };
+  const encoded = jpeg.encode({ ...size, data: out }, 95).data as Buffer;
+  return { bytes: withSegments(encoded, iccSegments(Buffer.from(bytes))), type: info.type, ext, size, original: false };
+}
+
+/** RGBA rows of `width` pixels, each repeated `copies` times along the row. */
+export function repeatAcross(rgba: Uint8Array, width: number, height: number, copies: number): Uint8Array {
+  if (copies === 1) return rgba;
+  const row = width * 4;
+  const out = new Uint8Array(row * copies * height);
+  for (let y = 0; y < height; y++) for (let c = 0; c < copies; c++) out.set(rgba.subarray(y * row, (y + 1) * row), (y * copies + c) * row);
+  return out;
 }
 
 /** Inserts segments right after SOI (and after JFIF APP0 if present). */

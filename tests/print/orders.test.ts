@@ -178,6 +178,30 @@ test("a finished picture, ordered, paid, made and shipped: one vendor order, the
   assert.doesNotMatch(JSON.stringify(trail), /Main St|62701|sam@example|Sam Rivera/, "nor in the evidence trail");
 });
 
+test("a mug and a double-sided cushion: the picture twice across the wrap; a phone case: portrait, never turned", async () => {
+  const offer = await t.action(api.prints.offer, { variantId: "mug-11oz", countryCode: "US", source: "artwork", width: 1000, height: 1000 });
+  assert.equal(offer.available, true, offer.message);
+  assert.equal(offer.item, "$19.00");
+
+  const mug = await ordered("mug-11oz", "artwork", await artworkBundle());
+  await t.action(api.prints.checkout, { orderId: mug.orderId, token: mug.token });
+  const png = PNG.sync.read(storage.objects.get(`orders/${mug.orderId}/print.png`)!.bytes);
+  assert.deepEqual([png.width, png.height], [2670, 1110], "the vendor's whole wrap");
+  const half = 1335;
+  let differ = 0;
+  for (let y = 0; y < png.height; y += 37) for (let x = 0; x < half; x += 23) if (png.data.readUInt32BE((y * png.width + x) * 4) !== png.data.readUInt32BE((y * png.width + x + half) * 4)) differ++;
+  assert.equal(differ, 0, "both sides carry the same picture");
+
+  const cushion = await ordered("cushion-14-linen", "photo", photoJpeg(4000, 3000));
+  await t.action(api.prints.checkout, { orderId: cushion.orderId, token: cushion.token });
+  const jpg = jpeg.decode(storage.objects.get(`orders/${cushion.orderId}/print.jpg`)!.bytes, { useTArray: true });
+  assert.deepEqual([jpg.width, jpg.height], [6000, 3000], "two 3000×3000 squares from the photo's own pixels, not enlarged to the vendor's 4650×2325");
+
+  const landscapeOnCase = await t.action(api.prints.offer, { variantId: "case-ip16", countryCode: "US", source: "photo", width: 4000, height: 3000 });
+  assert.equal(landscapeOnCase.landscape, false, "a phone case is portrait whatever the photo");
+  assert.ok((landscapeOnCase.cropLoss ?? 0) > 0.4, "so a landscape photo loses its sides, and the preview shows that");
+});
+
 test("the same order key twice is one order; a wrong token reads nothing; no secret, no access", async () => {
   const keys = newKeys();
   const args = { ...keys, variantId: "fineart-11x14", countryCode: "US", source: "photo" as const, contentType: "image/jpeg" as const, acknowledgeLowQuality: false };
