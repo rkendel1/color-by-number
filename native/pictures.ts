@@ -77,3 +77,23 @@ const subscribe = (l: () => void) => {
 };
 
 export const useImported = (): Imported[] => useSyncExternalStore(subscribe, importedPictures);
+
+/** The stored record of one of the person's pictures (its conversion and geometry), for ordering a print of it. */
+export function pictureRecord(id: string): UserPictureRecord | null {
+  try {
+    const file = new File(folder(), `${id}.json`);
+    if (!file.exists) return null;
+    const r = JSON.parse(file.textSync()) as UserPictureRecord;
+    return r.v === 1 && r.id === id ? r : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The original photo the picture was made from, exactly as chosen, and its type; null if it was not kept. */
+export function originalPhoto(id: string): { file: File; type: string } | null {
+  const record = pictureRecord(id);
+  const file = new File(folder(), `${id}.original`);
+  if (!record?.source || !file.exists) return null;
+  return { file, type: record.source.type || "image/jpeg" };
+}

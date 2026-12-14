@@ -7,7 +7,9 @@ export type Route = { name: "home" } | { name: "pictures" } | { name: "artwork" 
   | { name: "play"; gameId: string }
   | { name: "join" }
   // A picture sent as a link (see pictureLink).
-  | { name: "shared"; pictureId: string; code: string; mono: boolean };
+  | { name: "shared"; pictureId: string; code: string; mono: boolean }
+  // Where the payment page returns after paying for a print in the phone app.
+  | { name: "print"; orderId: string; outcome: "paid" | "cancelled" };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#/, "").split("/").filter(Boolean);
@@ -20,6 +22,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === "play" && parts[1]) return { name: "play", gameId: decodeURIComponent(parts[1]) };
   if (parts[0] === "join") return { name: "join" };
   if (parts[0] === "p" && parts[1]) return { name: "shared", pictureId: decodeURIComponent(parts[1]), code: parts[2] ?? "none", mono: parts[3] === "bw" };
+  if (parts[0] === "print" && parts[1]) return { name: "print", orderId: decodeURIComponent(parts[1]), outcome: parts[2] === "paid" ? "paid" : "cancelled" };
   if (parts[0] === "color" && parts[1]) return { name: "color", projectId: decodeURIComponent(parts[1]) };
   return { name: "home" };
 }
@@ -46,6 +49,8 @@ export function routeHref(route: Route): string {
       return "#/join";
     case "shared":
       return `#/p/${encodeURIComponent(route.pictureId)}/${route.code}${route.mono ? "/bw" : ""}`;
+    case "print":
+      return `#/print/${encodeURIComponent(route.orderId)}/${route.outcome}`;
     default:
       return "#/";
   }

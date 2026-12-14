@@ -130,6 +130,7 @@ button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 60%, 
 .hero-text h2 { margin: 0; font-size: 1.25rem; }
 .primary { margin-top: 14px; width: 100%; padding: 16px 22px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-weight: 650; font-size: 1.1rem; }
 .primary:active { filter: brightness(0.94); }
+a.primary { display: block; box-sizing: border-box; text-align: center; text-decoration: none; }
 .doors { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 6px; }
 .door { text-align: left; background: var(--card); border-radius: 18px; padding: 16px; display: grid; gap: 2px; box-shadow: 0 1px 8px rgba(90, 70, 50, 0.08); }
 .door span { color: var(--muted); font-size: 0.85rem; }

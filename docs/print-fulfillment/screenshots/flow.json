@@ -1,0 +1,73 @@
+{
+  "at": "2026-12-14T23:12:10.488Z",
+  "ok": true,
+  "failure": null,
+  "steps": [
+    {
+      "file": "01-pictures.png",
+      "caption": "The person's own picture, finished, on their phone (nothing has left the phone)"
+    },
+    {
+      "file": "02-finished.png",
+      "caption": "Finished picture: “Order a print” appears for pictures made from the person's own photos"
+    },
+    {
+      "file": "03-choose.png",
+      "caption": "Choose what to print, product and size; the preview is cut to the print's shape"
+    },
+    {
+      "file": "04-price.png",
+      "caption": "Ship-to country, quality check from the real pixels, item + shipping = total, production time"
+    },
+    {
+      "file": "05-photo.png",
+      "caption": "Or the original photo: judged from the photo file's own pixels (read from its header), never enlarged"
+    },
+    {
+      "file": "06-photo-soft.png",
+      "caption": "Too few pixels for the size: an honest warning, and payment stays off until the person accepts it"
+    },
+    {
+      "file": "07-canvas.png",
+      "caption": "Another product: canvas, with its own sizes and price"
+    },
+    {
+      "file": "08-pay.png",
+      "caption": "Payment (here a labelled stand-in for Stripe's hosted page; the app never sees the card)"
+    },
+    {
+      "file": "09-paid.png",
+      "caption": "Stripe returns to Color Anything's web page, which hands back to the app"
+    },
+    {
+      "file": "10-ordered.png",
+      "caption": "Back in the app: paid and sent to the printer (once, with an idempotency key); tracking comes later"
+    },
+    {
+      "file": "11-production.png",
+      "caption": "Being made: no tracking exists yet, and the screen says when it will"
+    },
+    {
+      "file": "12-orders-tab.png",
+      "caption": "The Orders tab: each order's status, and when tracking will appear"
+    },
+    {
+      "file": "13-orders-tab-shipped.png",
+      "caption": "Once the printer ships, the tracking number shows in the list"
+    },
+    {
+      "file": "14-shipped.png",
+      "caption": "The order: shipped, carrier and tracking link"
+    },
+    {
+      "file": "15-about.png",
+      "caption": "About: what printing sends (the orders are also reachable from here)"
+    }
+  ],
+  "errors": [],
+  "vendorOrders": 1,
+  "vendorAssetMd5Matches": [
+    true
+  ],
+  "storageObjectsLeft": []
+}

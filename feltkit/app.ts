@@ -19,7 +19,8 @@ export const app = feltkit({
     // notifications.send: afterCommit effects run as the caller, so the friend's turn can only tell the starter if the
     // friend may send (docs/feltkit-gaps.md, G5). A guest still reaches nothing but its own game's functions.
     friend: ["games.play", "notifications.send"],
-    admin: ["configuration.*", "feltkit.operations.*"],
+    // Operators also run print-order reconciliation and read order evidence (feltkit/prints.ts).
+    admin: ["configuration.*", "feltkit.operations.*", "prints.*"],
   },
   auth: {
     // The person starting a game signs up / in with an e-mail address and a password. A new account is a member.
