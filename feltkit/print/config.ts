@@ -6,6 +6,9 @@
  *   PRODIGI_API_KEY        Prodigi key (sandbox or live, matching PRODIGI_ENV)
  *   PRODIGI_ENV            "sandbox" (default) or "live"
  *   PRODIGI_BASE_URL       override (tests); defaults from PRODIGI_ENV
+ *   PRINT_PRODIGI_PATH     "appport" (default): Prodigi through the shared @appport/prodigi provider package, hosted
+ *                          privately in this server (localInvoker); "direct": the app's original adapter
+ *                          (shared/print/prodigi.ts), kept until the shared path is verified in production
  *   STRIPE_SECRET_KEY      sk_test_… or sk_live_…
  *   STRIPE_BASE_URL        override (tests)
  *   STRIPE_AUTOMATIC_TAX   "1" to have Stripe Tax compute customer sales tax (needs Stripe Tax set up)
@@ -16,8 +19,10 @@
  * Live mode is refused unless both vendor and payment keys are live, and test mode unless both are test: a live
  * payment must never be paired with a sandbox print order, or a test payment with a real one.
  */
+import { appportFulfillment, type CapabilityInvoker } from "@feltdb/commerce";
+import { localInvoker, type HttpFetch } from "@appport/prodigi";
 import { faaProvider } from "../../shared/print/faa.js";
-import { PRODIGI_LIVE, PRODIGI_SANDBOX, prodigiProvider } from "../../shared/print/prodigi.js";
+import { PRODIGI_CAPABILITIES, PRODIGI_LIVE, PRODIGI_SANDBOX, prodigiProvider } from "../../shared/print/prodigi.js";
 import { policyFrom, type PricingPolicy } from "../../shared/print/pricing.js";
 import type { Fetch, PrintProvider, ProviderId } from "../../shared/print/provider.js";
 import { stripeClient, type StripeClient } from "../../shared/print/stripe.js";
@@ -44,6 +49,28 @@ export function adaptFetch(ctxFetch: (url: string, init?: Record<string, unknown
   };
 }
 
+/** The adapters' Fetch as the provider package's HTTP client. */
+function httpFetch(fetch: Fetch): HttpFetch {
+  return async (r) => {
+    const res = await fetch(r.url, { method: r.method ?? "GET", headers: { ...(r.headers ?? {}) }, ...(r.body !== undefined ? { body: r.body as string } : {}), ...(r.signal ? { signal: r.signal } : {}) });
+    const text = await res.text();
+    return { status: res.status, ok: res.status >= 200 && res.status < 300, headers: { get: () => null }, text: async () => text, json: async () => JSON.parse(text) };
+  };
+}
+
+/**
+ * Prodigi through @appport/prodigi, hosted privately in this server, behind the provider-independent contract
+ * (@feltdb/commerce). The invoker is made on first use, per configuration, and calls go through this request's fetch.
+ */
+function sharedProdigi(apiKey: string, environment: "sandbox" | "live", apiBase: string | undefined, fetch: Fetch): PrintProvider {
+  let invoker: Promise<CapabilityInvoker> | null = null;
+  const invoke: CapabilityInvoker = async (capability, input, options) => {
+    invoker ??= localInvoker({ apiKey, fetch: httpFetch(fetch), applicationId: "color-anything", config: { environment, ...(apiBase ? { apiBase } : {}) } }) as Promise<CapabilityInvoker>;
+    return (await invoker)(capability, input, options);
+  };
+  return appportFulfillment({ name: "prodigi", invoke, capabilities: PRODIGI_CAPABILITIES, metadata: { source: "color-anything" } });
+}
+
 export function readConfig(env: Record<string, string | undefined>, fetch: Fetch): ConfigResult {
   const need = ["PRINT_ORDER_SECRET", "PRODIGI_API_KEY", "STRIPE_SECRET_KEY", "PRINT_STORAGE_ENDPOINT", "PRINT_STORAGE_BUCKET", "PRINT_STORAGE_ACCESS_KEY_ID", "PRINT_STORAGE_SECRET_ACCESS_KEY"];
   const missing = need.filter((k) => !env[k]);
@@ -65,7 +92,10 @@ export function readConfig(env: Record<string, string | undefined>, fetch: Fetch
     config: {
       mode: stripeLive ? "live" : "test",
       providers: {
-        prodigi: prodigiProvider({ apiKey: env.PRODIGI_API_KEY!, baseUrl: env.PRODIGI_BASE_URL || (prodigiEnv === "live" ? PRODIGI_LIVE : PRODIGI_SANDBOX), fetch }),
+        prodigi:
+          env.PRINT_PRODIGI_PATH === "direct"
+            ? prodigiProvider({ apiKey: env.PRODIGI_API_KEY!, baseUrl: env.PRODIGI_BASE_URL || (prodigiEnv === "live" ? PRODIGI_LIVE : PRODIGI_SANDBOX), fetch })
+            : sharedProdigi(env.PRODIGI_API_KEY!, prodigiEnv, env.PRODIGI_BASE_URL || undefined, fetch),
         faa: faaProvider(),
       },
       stripe: stripeClient({ secretKey: env.STRIPE_SECRET_KEY!, fetch, baseUrl: env.STRIPE_BASE_URL || undefined }),

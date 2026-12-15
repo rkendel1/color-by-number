@@ -3,6 +3,23 @@
 Raw results: [api-test-log.json](api-test-log.json) (every product, quote, order step and HTTP call with status and latency).
 Reproduce: [onboarding.md](onboarding.md#run-the-sandbox-check).
 
+## Prodigi sandbox through the shared path: 2026-12-15
+
+The same check, through the path the server now uses by default: `@appport/prodigi` (the shared provider package,
+appport-services/providers/prodigi) hosted privately by `localInvoker`, behind `@feltdb/commerce`'s
+`appportFulfillment` (`scripts/prodigi-sandbox.mts --order --shared`). Raw results:
+[api-test-log-shared.json](api-test-log-shared.json).
+
+| Check | Result |
+| --- | --- |
+| Product details, every catalog SKU | **34/34** (metal 12×12 and 16×20: US only, as before) |
+| Quotes, each routed SKU × country | **264/264** parsed and priced |
+| Orders `fineart-11x14`, `mug-11oz`, `cushion-14-linen`, `case-ip16` | `ord_1221715`, `ord_1221717`, `ord_1221718`, `ord_1221719`: created → same key `AlreadyExists` → found by reference → get `received` → `Cancelled` → cancel again not cancellable; unknown order `NOT_FOUND` |
+| HTTP | 331 calls, 327 × 200 (4 × 404 deliberate); median 0.75 s, slowest 6.4 s |
+
+The provider package's own sandbox test (through an AppPort host, `npm run test:sandbox`) created `ord_1221661`, and a
+second host sending the same key got `alreadyexists` from Prodigi itself. All of these orders were cancelled.
+
 ## Prodigi sandbox: 2026-12-14
 
 `https://api.sandbox.prodigi.com/v4.0`, through **our adapter** (`shared/print/prodigi.ts`) by `scripts/prodigi-sandbox.mts`,

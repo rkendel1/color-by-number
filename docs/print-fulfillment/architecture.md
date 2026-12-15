@@ -123,3 +123,28 @@ the uploaded file itself, which is authoritative).
 
 Order access without accounts: the server issues a token, `HMAC-SHA256(PRINT_ORDER_SECRET, "print-order:" + orderId)`,
 compared in constant time. Nothing about it is stored; without the secret the order functions refuse to run.
+
+## 5. Shared physical-commerce capability (2026-12-15)
+
+The provider-independent parts of this feature now live in **`@feltdb/commerce`** (feltkit/packages/commerce), and
+the Prodigi adapter in **`@appport/prodigi`** (appport-services/providers/prodigi), so RoutePrint and any later
+application reuse them instead of copying. The platform decision, audit and the FeltKit gap found are in FeltKit's
+docs/PHYSICAL-COMMERCE.md.
+
+| Here | Now |
+| --- | --- |
+| `shared/print/money.ts`, `quality.ts`, `pricing.ts`, `orders.ts`, `provider.ts` | re-exports of `@feltdb/commerce` (identical code; `ProviderId` stays narrowed here) |
+| `feltkit/print/storage.ts` | re-export of `@feltdb/commerce/storage` |
+| Prodigi calls | default: `appportFulfillment` + `localInvoker` (`feltkit/print/config.ts`, `sharedProdigi`); `PRINT_PRODIGI_PATH=direct` keeps the original adapter `shared/print/prodigi.ts` until the shared path has run in production |
+| Catalog, retail prices, renderer, UX, order records | unchanged: this application's |
+
+Why `localInvoker` and not FeltKit's provider host: FeltKit runs a provider capability as its caller and publishes
+it, so customers would need `prodigi.*` and could then order without paying. `localInvoker` hosts the package
+privately in this server; the key stays a server secret as before. When FeltKit can invoke with the application's
+authority, `sharedProdigi` swaps its invoker for `ctx.integrations.invoke` and nothing else changes.
+
+Found while migrating: a host-side idempotency store would refuse the resend this service makes after it has confirmed
+at Prodigi that a lost submission does not exist (orders test "the vendor is down when payment lands"); the embedded
+host therefore keeps none, and the order record plus Prodigi's idempotencyKey own retries, as before.
+
+Packages are vendored as tarballs in `vendor/` (`file:` dependencies) until they are published to npm.
