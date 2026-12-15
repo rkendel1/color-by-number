@@ -148,3 +148,15 @@ at Prodigi that a lost submission does not exist (orders test "the vendor is dow
 host therefore keeps none, and the order record plus Prodigi's idempotencyKey own retries, as before.
 
 Packages are vendored as tarballs in `vendor/` (`file:` dependencies) until they are published to npm.
+
+### 5.1 The order lifecycle is shared too (2026-12-15)
+
+`feltkit/prints.ts` no longer implements checkout or the order lifecycle. It calls `defineOrderService` from
+`@feltdb/commerce/feltkit`, the service every Boundry application uses (RoutePrint included), and supplies only what
+is Color Anything's: the catalog and retail prices, the photo and finished-picture renderers (`kinds`), and its
+wording. Collections keep their names (`printOrders`, `printEvents`), so existing orders and links still work; new
+orders also record `applicationId`, `tenantId` and `customerId`. The Stripe client is `@feltdb/commerce/stripe`
+(`shared/print/stripe.ts` re-exports it); the payment description stays `Color Anything print <id>`.
+
+Verified: the 14 existing order tests pass unchanged on the shared and the legacy (`PRINT_PRODIGI_PATH=direct`)
+Prodigi paths, plus a new test for the ownership fields; full suite 230/230; typecheck and native typecheck clean.

@@ -25,7 +25,7 @@ import { faaProvider } from "../../shared/print/faa.js";
 import { PRODIGI_CAPABILITIES, PRODIGI_LIVE, PRODIGI_SANDBOX, prodigiProvider } from "../../shared/print/prodigi.js";
 import { policyFrom, type PricingPolicy } from "../../shared/print/pricing.js";
 import type { Fetch, PrintProvider, ProviderId } from "../../shared/print/provider.js";
-import { stripeClient, type StripeClient } from "../../shared/print/stripe.js";
+import { stripeClient, type StripeClient } from "@feltdb/commerce/stripe";
 import type { StorageConfig } from "./storage.js";
 
 export interface PrintConfig {
