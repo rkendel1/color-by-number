@@ -99,6 +99,8 @@ async function ordered(variantId: string, source: "photo" | "artwork", bytes: Bu
 }
 
 const sessionOf = (orderId: string) => [...stripe.sessions.values()].find((s) => s.params.includes(`client_reference_id=${orderId}`))!;
+/** The order's print file in storage (its key names its content: orders/<id>/print-<md5>.<ext>). */
+const printKeyOf = (orderId: string, ext: "png" | "jpg") => [...storage.objects.keys()].find((k) => k.startsWith(`orders/${orderId}/print-`) && k.endsWith(`.${ext}`)) ?? `orders/${orderId}/print-none.${ext}`;
 const vendorOf = (orderId: string) => [...prodigi.orders.values()].filter((o) => o.merchantReference === orderId);
 
 test("not configured: the catalog says ordering is closed and nothing can be priced", async () => {
@@ -135,7 +137,7 @@ test("a finished picture, ordered, paid, made and shipped: one vendor order, the
   assert.equal(first.total, "$49.00");
   assert.equal([...stripe.sessions.values()].filter((s) => s.params.includes(orderId)).length, 1);
   assert.equal(storage.objects.has(`orders/${orderId}/source`), false, "the source is deleted once the print file exists");
-  const print = storage.objects.get(`orders/${orderId}/print.png`)!;
+  const print = storage.objects.get(printKeyOf(orderId, "png"))!;
   const png = PNG.sync.read(print.bytes);
   assert.deepEqual([png.width, png.height].sort(), [3300, 4200], "rendered at the print area's full pixel size");
   assert.ok(png.width > png.height, "the landscape picture prints landscape");
@@ -156,7 +158,7 @@ test("a finished picture, ordered, paid, made and shipped: one vendor order, the
 
   prodigi.progress(vendor.id, "production");
   assert.equal((await t.action(api.prints.refresh, { orderId, token })).state, "in_production");
-  assert.equal(storage.objects.has(`orders/${orderId}/print.png`), false, "the print file is deleted once the vendor has it");
+  assert.equal(storage.objects.has(printKeyOf(orderId, "png")), false, "the print file is deleted once the vendor has it");
   prodigi.progress(vendor.id, "shipped");
   const shipped = await t.action(api.prints.refresh, { orderId, token });
   assert.equal(shipped.state, "shipped");
@@ -185,7 +187,7 @@ test("a mug and a double-sided cushion: the picture twice across the wrap; a pho
 
   const mug = await ordered("mug-11oz", "artwork", await artworkBundle());
   await t.action(api.prints.checkout, { orderId: mug.orderId, token: mug.token });
-  const png = PNG.sync.read(storage.objects.get(`orders/${mug.orderId}/print.png`)!.bytes);
+  const png = PNG.sync.read(storage.objects.get(printKeyOf(mug.orderId, "png"))!.bytes);
   assert.deepEqual([png.width, png.height], [2670, 1110], "the vendor's whole wrap");
   const half = 1335;
   let differ = 0;
@@ -194,7 +196,7 @@ test("a mug and a double-sided cushion: the picture twice across the wrap; a pho
 
   const cushion = await ordered("cushion-14-linen", "photo", photoJpeg(4000, 3000));
   await t.action(api.prints.checkout, { orderId: cushion.orderId, token: cushion.token });
-  const jpg = jpeg.decode(storage.objects.get(`orders/${cushion.orderId}/print.jpg`)!.bytes, { useTArray: true });
+  const jpg = jpeg.decode(storage.objects.get(printKeyOf(cushion.orderId, "jpg"))!.bytes, { useTArray: true });
   assert.deepEqual([jpg.width, jpg.height], [6000, 3000], "two 3000×3000 squares from the photo's own pixels, not enlarged to the vendor's 4650×2325");
 
   const landscapeOnCase = await t.action(api.prints.offer, { variantId: "case-ip16", countryCode: "US", source: "photo", width: 4000, height: 3000 });
@@ -232,6 +234,14 @@ test("each order records the application, tenant and customer it belongs to", as
   assert.equal(g?.tenantId, "color-anything");
   assert.equal(g?.customerId, "guest");
   assert.equal(s?.customerId, "sam");
+
+  // The token alone is not enough for a signed-in customer's order: another account, or no account, sees nothing.
+  const mine = await t.as("sam").action(api.prints.refresh, { orderId: signedIn.orderId, token: signedIn.token });
+  assert.equal(mine.orderId, signedIn.orderId);
+  await assert.rejects(t.as("ada").action(api.prints.refresh, { orderId: signedIn.orderId, token: signedIn.token }), /no such order/i);
+  await assert.rejects(t.action(api.prints.refresh, { orderId: signedIn.orderId, token: signedIn.token }), /no such order/i);
+  // A guest order stays readable by whoever holds its token (the device that placed it).
+  assert.equal((await t.action(api.prints.refresh, { orderId: guest.orderId, token: guest.token })).orderId, guest.orderId);
 });
 
 test("a photo: real pixels decide; a soft print needs acknowledgement; a too-small photo is refused", async () => {
@@ -250,7 +260,7 @@ test("a photo: real pixels decide; a soft print needs acknowledgement; a too-sma
   assert.equal(stripe.sessions.size > 0 ? sessionOf(small.orderId) : undefined, undefined, "no checkout without acknowledgement");
   const acknowledged = await ordered("fineart-11x14", "photo", photoJpeg(1200, 1600), { acknowledge: true });
   assert.ok((await t.action(api.prints.checkout, { orderId: acknowledged.orderId, token: acknowledged.token })).checkoutUrl);
-  const kept = storage.objects.get(`orders/${acknowledged.orderId}/print.jpg`)!;
+  const kept = storage.objects.get(printKeyOf(acknowledged.orderId, "jpg"))!;
   const decoded = jpeg.decode(kept.bytes);
   assert.ok(decoded.width <= 1200 && decoded.height <= 1600, "never enlarged");
   assert.ok(Math.abs(decoded.width / decoded.height - 11 / 14) < 0.01, "cut to the print's shape");
@@ -284,12 +294,23 @@ test("the vendor is down when payment lands: retried later with the same key, ma
   const before = prodigi.createCalls;
   prodigi.nextCreate = "500";
   const r1 = await t.action(api.prints.refresh, { orderId, token });
-  assert.ok(["submit_unknown", "submitted"].includes(r1.state));
+  assert.equal(r1.state, "submit_unknown");
+  // Straight away: the vendor's search may not show the order yet, so nothing is sent again.
   const r2 = await t.action(api.prints.refresh, { orderId, token });
-  assert.equal(r2.state, "submitted");
-  assert.equal(r2.title, "Order placed");
+  assert.equal(r2.state, "submit_unknown");
+  assert.equal(prodigi.createCalls - before, 1, "never resent before the vendor's records have settled");
+  // Six minutes later the vendor still has no such order: sent again, with the same key, once.
+  const realNow = Date.now;
+  Date.now = () => realNow() + 6 * 60_000;
+  try {
+    const r3 = await t.action(api.prints.refresh, { orderId, token });
+    assert.equal(r3.state, "submitted");
+    assert.equal(r3.title, "Order placed");
+  } finally {
+    Date.now = realNow;
+  }
   assert.equal(vendorOf(orderId).length, 1);
-  assert.ok(prodigi.createCalls - before >= 2);
+  assert.equal(prodigi.createCalls - before, 2);
 });
 
 test("the vendor refuses the order after payment: refunded automatically, once", async () => {
@@ -312,7 +333,7 @@ test("cancelling: before payment nothing is charged; after payment it is refunde
   assert.equal(c1.ok, true);
   assert.equal(c1.order.state, "expired");
   assert.equal(sessionOf(unpaid.orderId).status, "expired");
-  assert.equal(storage.objects.has(`orders/${unpaid.orderId}/print.jpg`), false);
+  assert.equal(storage.objects.has(printKeyOf(unpaid.orderId, "jpg")), false);
 
   const paid = await ordered("fineart-11x14", "photo", photoJpeg(1650, 2100));
   await t.action(api.prints.checkout, { orderId: paid.orderId, token: paid.token });
@@ -342,7 +363,7 @@ test("an abandoned checkout expires unpaid: nothing sent, files deleted", async 
   assert.equal(v.state, "expired");
   assert.equal(v.title, "Not ordered");
   assert.equal(vendorOf(orderId).length, 0);
-  assert.equal(storage.objects.has(`orders/${orderId}/print.jpg`), false);
+  assert.equal(storage.objects.has(printKeyOf(orderId, "jpg")), false);
 });
 
 test("a payment that doesn't match the order is held for a person, never sent", async () => {
