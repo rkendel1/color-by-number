@@ -251,8 +251,9 @@ await new Promise<void>((r) => harness.listen(HARNESS_PORT, "127.0.0.1", r));
 const browser = await chromium.launch();
 const errors: string[] = [];
 const only = process.env.SCENES?.split(",");
+const onlyDevices = process.env.DEVICES?.split(",");
 try {
-  for (const device of DEVICES) {
+  for (const device of DEVICES.filter((d) => !onlyDevices || onlyDevices.includes(d.id))) {
     mkdirSync(join(OUT, device.id), { recursive: true });
     for (const scene of SCENES.filter((s) => !only || only.includes(s.name))) {
       current = scene.files;
