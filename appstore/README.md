@@ -14,15 +14,47 @@ hand or with `fastlane deliver`.
 | Categories | `metadata/primary_category.txt`, `secondary_category.txt` | Entertainment, Graphics & Design (recommendation) |
 | Copyright | `metadata/copyright.txt` | **TODO: legal name of the seller** |
 | App Review notes and demo account | `metadata/review_information/` | Ready: the account exists on production (below) |
-| iPhone screenshots, 6.9" (1320 × 2868) | `screenshots/iphone-6.9/` | 8 images, ready to upload |
-| iPad screenshots, 13" (2064 × 2752) | `screenshots/ipad-13/` | 8 images, ready to upload (required: the app supports iPad) |
+| Screenshots, every size App Store Connect lists (table below) | `screenshots/<slot>-<width>x<height>/` | 8 images per size, ready to upload |
+| Landscape promotional images (Product page, Search results) | `promo/<width>x<height>.png` | Ready (table below) |
 | All screenshots on one sheet, for review | `screenshots/overview.png` | Not for upload |
 | App icon, 1024 × 1024, opaque | `media-kit/logo/app-icon-1024.png` | Same file as `assets/brand/icon.png` (the build already uses it) |
 | Press kit: fact sheet, boilerplate, brand | `media-kit/press-kit.md` | Ready |
 | Hero banner, social card, logos, device renders | `media-kit/` | Ready |
 
-App Store Connect scales the 6.9" iPhone set to every smaller iPhone and the 13" iPad set to every iPad, so these two
-sets cover every device.
+### Which folder goes where
+
+Upload the folder whose size App Store Connect shows for the slot. Each folder holds the same 8 screens, in order.
+
+| App Store Connect slot | Size (portrait) | Folder |
+| --- | --- | --- |
+| iPhone 6.9" | 1320 × 2868 | `screenshots/iphone-6.9-1320x2868/` |
+| iPhone 6.1" or 6.3" | 1206 × 2622 | `screenshots/iphone-6.3-1206x2622/` |
+| iPhone 6.1" or 6.3" | 1179 × 2556 | `screenshots/iphone-6.1-1179x2556/` |
+| iPhone, the 7:10 screen | 2007 × 2853 | `screenshots/iphone-2007x2853/` |
+| iPhone, the 7:10 screen | 1398 × 2034 | `screenshots/iphone-1398x2034/` |
+| iPad 12.9" or 13" | 2064 × 2752 | `screenshots/ipad-13-2064x2752/` |
+| iPad 12.9" or 13" | 2048 × 2732 | `screenshots/ipad-12.9-2048x2732/` |
+
+For one slot, upload one of its sizes, not both. Every image was checked for its exact pixel size when it was made
+(`compose.mts` stops if one is off by a pixel). Landscape screenshot sizes are not made: the app's screens are shown
+upright.
+
+The 6.1"/6.3" and 6.9" sets frame the same captures (the screens have the same 19.5:9 shape). The 7:10 iPhone sizes
+come from their own capture at 669 × 951 points, so the app lays itself out for that screen (three columns of pictures,
+a wider palette), not a stretched phone.
+
+### Promotional images (landscape)
+
+| App Store Connect slot | Size | File |
+| --- | --- | --- |
+| Product page | 5244 × 2950 | `promo/5244x2950.png` |
+| Product page | 3840 × 1646 | `promo/3840x1646.png` |
+| Search results | 5244 × 2950 | `promo/5244x2950.png` (the same file) |
+| Search results | 3840 × 2560 | `promo/3840x2560.png` |
+| Search results | 1920 × 1280 | `promo/1920x1280.png` |
+
+The name, the line "When you're bored, make something.", three phones (photo page, coloring, a friend's game) on the
+brand teal. Nothing that matters is within 5% of an edge.
 
 ## The listing
 
@@ -70,8 +102,8 @@ Two honest limits:
 
 - **Not captured on a device or the Simulator.** Fonts are Inter (on iOS the app uses San Francisco, which looks very
   close), and the screens were rendered by react-native-web, not UIKit. Before submitting, compare one screenshot with
-  the app on an iPhone. If anything differs, capture that screen on the Simulator at 1320 × 2868 (iPhone 16 Pro Max)
-  and replace the raw image; `compose.mts` frames any 1320 × 2580 capture.
+  the app on an iPhone. If anything differs, capture that screen on the Simulator (iPhone 16 Pro Max) and replace the
+  raw image in `.feltkit/appstore/raw/iphone-6.9/` (1320 × 2580: the screen without the status bar and home indicator).
 - **The "photo" is not a photograph.** The repository has no real photos (the converter was judged on synthetic images,
   see `docs/conversion/`), so screenshot 2 uses the synthetic "flowers" image and the page the real converter made from
   it. A real photo of yours would make a stronger screenshot 2: put it through the app, finish part of it, and capture.
@@ -93,7 +125,7 @@ node --import tsx scripts/appstore/compose.mts
 ```
 
 `capture.mts` writes the raw screens to `.feltkit/appstore/raw/` (`SCENES=coloring,friend` captures only those);
-`compose.mts` writes `screenshots/`, `media-kit/` and the website's images (`site/assets/`). Change words in `screenshots.json` and run `compose.mts` again.
+`compose.mts` writes `screenshots/` (every size in `scripts/appstore/devices.ts`), `promo/`, `media-kit/` and the website's images (`site/assets/`). Change words in `screenshots.json` and run `compose.mts` again.
 
 ## Claims, checked
 
@@ -189,5 +221,5 @@ policy first (`docs/print-fulfillment/readiness.md`, blocker 6).
 
 The bundle identifier is `com.coloranything.app` (`native/native.json`); the README's Simulator steps now say the same.
 
-Not made: an App Preview video. It is optional; if you want one, record 15 to 30 seconds of coloring on the Simulator
-(`xcrun simctl io booted recordVideo`) at the 6.9" size.
+Not made: App Preview videos (886 × 1920 for iPhone, 1200 × 1600 for iPad). They are optional; screenshots alone are
+enough to submit.

@@ -2,12 +2,16 @@
 // from appstore/screenshots.json, at the exact pixel size App Store Connect asks for.
 //
 // Run: node --import tsx scripts/appstore/compose.mts
-// Writes appstore/screenshots/<device>/NN-<scene>.png (opaque PNG, sRGB, no transparency) and appstore/screenshots/overview.png
+// Writes appstore/screenshots/<size>/NN-<scene>.png (opaque PNG, sRGB, exact pixel size), appstore/screenshots/overview.png,
+// the landscape promotional images in appstore/promo/, the press kit and the website's images.
+//
+// Each size is laid out once per shape of screen, on a stage of fixed width (1320 px for phones, 2064 px for the rest),
+// and the stage is scaled to the size's exact pixels, so every size of one shape looks the same.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { PNG } from "pngjs";
-import { DEVICES, type Device } from "./devices.ts";
+import { DEVICES, TARGETS, type Device, type Target } from "./devices.ts";
 
 const { chromium } = createRequire(import.meta.url)("playwright") as typeof import("playwright");
 const ROOT = new URL("../../", import.meta.url).pathname;
@@ -37,28 +41,33 @@ const STATUS_ICONS = `<svg viewBox="0 0 78 14" height="100%"><g fill="currentCol
 <path d="M31 3.2c2.9 0 5.5 1.1 7.5 3l-1.4 1.5A8.6 8.6 0 0 0 31 5.3c-2.3 0-4.4.9-6 2.4l-1.5-1.5c2-1.9 4.6-3 7.5-3Zm0 4c1.8 0 3.4.7 4.6 1.8L34.2 10.5A4.4 4.4 0 0 0 31 9.2c-1.2 0-2.4.5-3.2 1.3l-1.4-1.5A6.5 6.5 0 0 1 31 7.2Zm0 4 1.8 1.9-1.8 1.8-1.8-1.8L31 11.2Z"/>
 <rect x="45" y="1.5" width="25" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="47" y="3.5" width="21" height="8" rx="2.2"/><path d="M71.5 5.6v3.8c.8-.3 1.3-1 1.3-1.9s-.5-1.6-1.3-1.9Z" fill-opacity=".45"/></g></svg>`;
 
-/** A screenshot with its caption; or, `bare`, the device alone on a transparent page (for the press kit). */
-function html(device: Device, s: (typeof copy.screens)[number], bare = false): string {
+/** A screenshot with its caption at `target`'s size; or, with no target, the device alone on a transparent page (press kit). */
+function html(device: Device, s: (typeof copy.screens)[number], target?: Target): string {
+  const bare = !target;
   const { screen: S } = device;
-  const phone = device.id.startsWith("iphone");
+  const phone = device.kind === "phone";
+  const ipad = device.id.startsWith("ipad");
   const shot = join(RAW, device.id, `${s.scene}.png`);
   const edge = edges(shot);
-  // Sizes in output pixels. The screen is drawn at `k` output pixels per point.
+  // Sizes in stage pixels. The screen is drawn at `k` stage pixels per point.
   const pad = phone ? 92 : 150;
   const head = phone ? 112 : 132;
   const sub = phone ? 46 : 54;
-  const textTop = phone ? 150 : 150;
+  const textTop = 150;
   const deviceTop = phone ? 690 : 640;
   const bezel = phone ? 26 : 30;
+  const stageWidth = phone ? 1320 : 2064;
+  const stage = target ? { width: stageWidth, height: Math.ceil((stageWidth * target.height) / target.width) } : { width: 0, height: 0 };
   // As wide as the margins allow, but never taller than the space under the caption (the device ends `bottom` px from the foot).
   const bottom = phone ? 0 : 70;
-  const fit = Math.min((device.output.width - 2 * (phone ? 150 : 230) - 2 * bezel) / S.width, (device.output.height - deviceTop - bottom - 2 * bezel) / S.height);
+  const fit = Math.min((stage.width - 2 * (phone ? 150 : 230) - 2 * bezel) / S.width, (stage.height - deviceTop - bottom - 2 * bezel) / S.height);
   const k = bare ? device.scale : fit;
   const sw = S.width * k;
   const sh = S.height * k;
   const margin = 120;
-  // The page: the App Store size, or just the device with room for its shadow.
-  const O = bare ? { width: sw + 2 * bezel + 2 * margin, height: sh + 2 * bezel + 2 * margin } : device.output;
+  // The stage: the layout size, or just the device with room for its shadow. The page is the target's exact pixels.
+  const O = bare ? { width: sw + 2 * bezel + 2 * margin, height: sh + 2 * bezel + 2 * margin } : stage;
+  const page = target ? { width: target.width, height: target.height, scale: target.width / stage.width } : { ...O, scale: 1 };
   const r = device.corner * k;
   const overlay = bare
     ? ""
@@ -71,7 +80,8 @@ function html(device: Device, s: (typeof copy.screens)[number], bare = false): s
         : "";
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box}html,body{margin:0}
-body{width:${O.width}px;height:${O.height}px;overflow:hidden;position:relative;background:${bare ? "transparent" : s.background};font-family:"Inter Display","Inter",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+body{width:${page.width}px;height:${page.height}px;overflow:hidden;background:${bare ? "transparent" : s.background}}
+.stage{width:${O.width}px;height:${O.height}px;overflow:hidden;position:relative;transform:scale(${page.scale});transform-origin:0 0;font-family:"Inter Display","Inter",sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
 .glow{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.18))}
 .petals{position:absolute;opacity:.10}
 h1{position:absolute;left:${pad}px;right:${pad}px;top:${textTop}px;margin:0;font-weight:800;font-size:${head}px;line-height:1.04;letter-spacing:-.025em;text-align:center;white-space:pre-line}
@@ -92,39 +102,42 @@ p{position:absolute;left:${pad + (phone ? 40 : 160)}px;right:${pad + (phone ? 40
   background:rgba(250,247,242,.96);box-shadow:0 calc(10px * var(--k)) calc(30px * var(--k)) rgba(0,0,0,.28);color:#1b1714;font:400 calc(15px * var(--k))/1.3 Inter,sans-serif}
 .note img{width:calc(38px * var(--k));height:calc(38px * var(--k));border-radius:calc(9px * var(--k))}.note>div{flex:1}.nt{display:flex;justify-content:space-between}.nt i{font-style:normal;color:#8a8580}
 ${bare ? ".glow,.petals,h1,p{display:none}" : ""}
-</style></head><body><div class="glow"></div>
+</style></head><body><div class="stage"><div class="glow"></div>
 <svg class="petals" style="right:${-O.width * 0.22}px;bottom:${-O.width * 0.18}px;width:${O.width * 0.95}px" viewBox="-420 -420 840 840">${[0, 72, 144, 216, 288].map((a) => `<path d="${petal}" transform="rotate(${a})" fill="#fff"/>`).join("")}</svg>
 <h1>${s.headline}</h1><p>${s.sub}</p>
 <div class="device"><div class="screen">
-  <div class="status"><span>9:41${phone ? "" : `<span style="margin-left:${8 * k}px;font-weight:500">Tue Dec 15</span>`}</span><span class="icons">${STATUS_ICONS}</span></div>
+  <div class="status"><span>9:41${!ipad ? "" : `<span style="margin-left:${8 * k}px;font-weight:500">Tue Dec 15</span>`}</span><span class="icons">${STATUS_ICONS}</span></div>
   ${phone ? '<div class="island"></div>' : ""}
   <img class="app" src="data:image/png;base64,${b64(shot)}">
   <div class="home"></div>
-</div></div>${overlay}</body></html>`;
+</div></div>${overlay}</div></body></html>`;
 }
 
 rmSync(OUT, { recursive: true, force: true });
 const KIT = join(ROOT, "appstore/media-kit");
 const browser = await chromium.launch();
 const written: Record<string, string[]> = {};
-for (const device of DEVICES) {
-  mkdirSync(join(OUT, device.id), { recursive: true });
-  const page = await browser.newPage({ viewport: { width: device.output.width, height: device.output.height }, deviceScaleFactor: 1 });
+for (const target of TARGETS) {
+  const device = DEVICES.find((d) => d.id === target.capture)!;
+  mkdirSync(join(OUT, target.id), { recursive: true });
+  const page = await browser.newPage({ viewport: { width: target.width, height: target.height }, deviceScaleFactor: 1 });
   for (const [i, s] of copy.screens.entries()) {
-    await page.setContent(html(device, s));
+    await page.setContent(html(device, s, target));
     await page.evaluate(() => document.fonts.ready);
-    const file = join(device.id, `${String(i + 1).padStart(2, "0")}-${s.scene}.png`);
+    const file = join(target.id, `${String(i + 1).padStart(2, "0")}-${s.scene}.png`);
     await page.screenshot({ path: join(OUT, file), omitBackground: false });
-    (written[device.id] ??= []).push(file);
-    console.log(file);
+    const png = PNG.sync.read(readFileSync(join(OUT, file)));
+    if (png.width !== target.width || png.height !== target.height) throw new Error(`${file} is ${png.width} × ${png.height}, not ${target.width} × ${target.height}`);
+    (written[target.id] ??= []).push(file);
   }
+  console.log(`${target.id}: ${copy.screens.length} × ${target.width} × ${target.height}`);
   await page.close();
 }
 // One sheet to review the whole set at a glance (not for upload).
 const sheet = await browser.newPage({ viewport: { width: 2400, height: 800 }, deviceScaleFactor: 1 });
 const row = (id: string, h: number) => `<div class="row">${written[id]!.map((f) => `<img style="height:${h}px" src="data:image/png;base64,${b64(join(OUT, f))}">`).join("")}</div>`;
 await sheet.setContent(`<style>body{margin:0;padding:40px;background:#efe6d6;font:600 28px Inter,sans-serif;color:#3f342c}.row{display:flex;gap:20px;margin:14px 0 40px}img{border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.15)}</style>
-<div>iPhone 6.9" (1320 × 2868)</div>${row("iphone-6.9", 560)}<div>iPad 13" (2064 × 2752)</div>${row("ipad-13", 330)}`);
+${TARGETS.filter((t) => ["iphone-6.3-1206x2622", "iphone-2007x2853", "ipad-13-2064x2752"].includes(t.id)).map((t) => `<div>${t.slot}, ${t.width} × ${t.height} (the other size for this slot looks the same)</div>${row(t.id, 330)}`).join("")}`);
 await sheet.evaluate(() => document.fonts.ready);
 await sheet.screenshot({ path: join(OUT, "overview.png"), fullPage: true });
 
@@ -137,9 +150,9 @@ const renders: Record<string, string> = {};
 for (const [id, scenes] of [["iphone-6.9", ["coloring", "photo", "friend", "library", "mono", "layers", "rosette"]], ["ipad-13", ["coloring", "rosette"]]] as const) {
   const device = DEVICES.find((d) => d.id === id)!;
   for (const scene of scenes) {
-    await kit.setContent(html(device, copy.screens.find((c) => c.scene === scene)!, true));
+    await kit.setContent(html(device, copy.screens.find((c) => c.scene === scene)!));
     const file = join("devices", `${id.split("-")[0]}-${scene}.png`);
-    await kit.locator("body").screenshot({ path: join(KIT, file), omitBackground: true });
+    await kit.locator(".stage").screenshot({ path: join(KIT, file), omitBackground: true });
     renders[`${id}/${scene}`] = file;
     console.log(`media-kit/${file}`);
   }
@@ -181,6 +194,53 @@ for (const [file, scale] of [["hero-1200x630.png", 1], ["hero-2400x1260.png", 2]
   await h.screenshot({ path: join(KIT, file) });
   await h.close();
   console.log(`media-kit/${file}`);
+}
+
+// ---------------------------------------------------------------- promotional images (App Store "Product page" and "Search results" sizes)
+// Landscape: the name, the line and three phones on the brand's teal, laid out on a 1920-wide stage and scaled to each
+// exact size. Nothing that matters sits in the outer 5%.
+const PROMO = join(ROOT, "appstore/promo");
+rmSync(PROMO, { recursive: true, force: true });
+mkdirSync(PROMO, { recursive: true });
+const promo = (W: number, H: number) => {
+  const BW = 1920;
+  const BH = Math.ceil((BW * H) / W);
+  // Text in the left 34%; the three phones in the right part, never over the text: the group spans 2.76 phone widths
+  // around cx, and a phone is 0.51 of its height wide.
+  const cx = Math.round(BW * 0.72);
+  const ph = Math.round(Math.min(BH * 0.86, (cx - BW * 0.44) / 1.38 / 0.51));
+  const pw = Math.round(ph * 0.51);
+  const head = Math.round(Math.min(BH * 0.085, 88));
+  const phoneImg = (scene: string, style: string) => img(renders[`iphone-6.9/${scene}`]!, `height:${ph}px;${style}`);
+  return `<!doctype html><meta charset="utf-8"><style>html,body{margin:0}body{width:${W}px;height:${H}px;overflow:hidden;background:#2f6f6b}
+.stage{width:${BW}px;height:${BH}px;position:relative;overflow:hidden;transform:scale(${W / BW});transform-origin:0 0;color:#fff;font-family:'Inter Display',Inter,sans-serif;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(90% 120% at 75% 10%,rgba(255,255,255,.18),rgba(255,255,255,0) 60%),#2f6f6b}
+.petals{position:absolute;left:-${Math.round(BH * 0.35)}px;bottom:-${Math.round(BH * 0.45)}px;width:${Math.round(BH * 1.1)}px;opacity:.09}
+.t{position:absolute;left:${Math.round(BW * 0.07)}px;top:50%;transform:translateY(-50%);width:${Math.round(BW * 0.34)}px}
+.brand{display:flex;align-items:center;gap:${Math.round(head * 0.3)}px;font:800 ${Math.round(head * 0.5)}px/1 'Inter Display';letter-spacing:-.02em}
+h1{margin:${Math.round(head * 0.45)}px 0 ${Math.round(head * 0.3)}px;font:800 ${head}px/1.03 'Inter Display';letter-spacing:-.03em}
+p{margin:0;font:500 ${Math.round(head * 0.3)}px/1.4 Inter;opacity:.9}
+.tags{margin-top:${Math.round(head * 0.4)}px;display:flex;flex-wrap:wrap;gap:${Math.round(head * 0.14)}px}
+.tags span{font:600 ${Math.round(head * 0.2)}px Inter;padding:${Math.round(head * 0.1)}px ${Math.round(head * 0.2)}px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}</style>
+<div class="stage">
+<svg class="petals" viewBox="-420 -420 840 840">${[0, 72, 144, 216, 288].map((a) => `<path d="${petal}" transform="rotate(${a})" fill="#fff"/>`).join("")}</svg>
+${phoneImg("photo", `left:${cx - pw * 1.38}px;top:${(BH - ph) / 2 + ph * 0.09}px;transform:rotate(-8deg) scale(.88)`)}
+${phoneImg("friend", `left:${cx + pw * 0.38}px;top:${(BH - ph) / 2 + ph * 0.09}px;transform:rotate(8deg) scale(.88)`)}
+${phoneImg("coloring", `left:${cx - pw / 2}px;top:${(BH - ph) / 2}px`)}
+<div class="t"><div class="brand">${markSvg(Math.round(head * 0.85))}Color Anything</div><h1>When you're bored, make something.</h1>
+<p>Calm color-by-number for iPhone and iPad. Color the pictures inside, turn your photos into pages, or take turns with a friend.</p>
+<div class="tags"><span>No ads</span><span>No streaks</span><span>Colors offline</span></div></div></div>`;
+};
+for (const [W, H] of [[5244, 2950], [3840, 1646], [3840, 2560], [1920, 1280]] as const) {
+  const pg = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  await pg.setContent(promo(W, H));
+  await pg.evaluate(() => document.fonts.ready);
+  const file = join(PROMO, `${W}x${H}.png`);
+  await pg.screenshot({ path: file });
+  await pg.close();
+  const png = PNG.sync.read(readFileSync(file));
+  if (png.width !== W || png.height !== H) throw new Error(`${file} is ${png.width} × ${png.height}`);
+  console.log(`promo/${W}x${H}.png`);
 }
 
 // ---------------------------------------------------------------- website images (site/index.html)

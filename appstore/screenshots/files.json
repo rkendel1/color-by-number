@@ -1,22 +1,72 @@
 {
-  "iphone-6.9": [
-    "iphone-6.9/01-coloring.png",
-    "iphone-6.9/02-photo.png",
-    "iphone-6.9/03-friend.png",
-    "iphone-6.9/04-library.png",
-    "iphone-6.9/05-mono.png",
-    "iphone-6.9/06-layers.png",
-    "iphone-6.9/07-rosette.png",
-    "iphone-6.9/08-finished.png"
+  "iphone-6.9-1320x2868": [
+    "iphone-6.9-1320x2868/01-coloring.png",
+    "iphone-6.9-1320x2868/02-photo.png",
+    "iphone-6.9-1320x2868/03-friend.png",
+    "iphone-6.9-1320x2868/04-library.png",
+    "iphone-6.9-1320x2868/05-mono.png",
+    "iphone-6.9-1320x2868/06-layers.png",
+    "iphone-6.9-1320x2868/07-rosette.png",
+    "iphone-6.9-1320x2868/08-finished.png"
   ],
-  "ipad-13": [
-    "ipad-13/01-coloring.png",
-    "ipad-13/02-photo.png",
-    "ipad-13/03-friend.png",
-    "ipad-13/04-library.png",
-    "ipad-13/05-mono.png",
-    "ipad-13/06-layers.png",
-    "ipad-13/07-rosette.png",
-    "ipad-13/08-finished.png"
+  "iphone-6.3-1206x2622": [
+    "iphone-6.3-1206x2622/01-coloring.png",
+    "iphone-6.3-1206x2622/02-photo.png",
+    "iphone-6.3-1206x2622/03-friend.png",
+    "iphone-6.3-1206x2622/04-library.png",
+    "iphone-6.3-1206x2622/05-mono.png",
+    "iphone-6.3-1206x2622/06-layers.png",
+    "iphone-6.3-1206x2622/07-rosette.png",
+    "iphone-6.3-1206x2622/08-finished.png"
+  ],
+  "iphone-6.1-1179x2556": [
+    "iphone-6.1-1179x2556/01-coloring.png",
+    "iphone-6.1-1179x2556/02-photo.png",
+    "iphone-6.1-1179x2556/03-friend.png",
+    "iphone-6.1-1179x2556/04-library.png",
+    "iphone-6.1-1179x2556/05-mono.png",
+    "iphone-6.1-1179x2556/06-layers.png",
+    "iphone-6.1-1179x2556/07-rosette.png",
+    "iphone-6.1-1179x2556/08-finished.png"
+  ],
+  "iphone-2007x2853": [
+    "iphone-2007x2853/01-coloring.png",
+    "iphone-2007x2853/02-photo.png",
+    "iphone-2007x2853/03-friend.png",
+    "iphone-2007x2853/04-library.png",
+    "iphone-2007x2853/05-mono.png",
+    "iphone-2007x2853/06-layers.png",
+    "iphone-2007x2853/07-rosette.png",
+    "iphone-2007x2853/08-finished.png"
+  ],
+  "iphone-1398x2034": [
+    "iphone-1398x2034/01-coloring.png",
+    "iphone-1398x2034/02-photo.png",
+    "iphone-1398x2034/03-friend.png",
+    "iphone-1398x2034/04-library.png",
+    "iphone-1398x2034/05-mono.png",
+    "iphone-1398x2034/06-layers.png",
+    "iphone-1398x2034/07-rosette.png",
+    "iphone-1398x2034/08-finished.png"
+  ],
+  "ipad-13-2064x2752": [
+    "ipad-13-2064x2752/01-coloring.png",
+    "ipad-13-2064x2752/02-photo.png",
+    "ipad-13-2064x2752/03-friend.png",
+    "ipad-13-2064x2752/04-library.png",
+    "ipad-13-2064x2752/05-mono.png",
+    "ipad-13-2064x2752/06-layers.png",
+    "ipad-13-2064x2752/07-rosette.png",
+    "ipad-13-2064x2752/08-finished.png"
+  ],
+  "ipad-12.9-2048x2732": [
+    "ipad-12.9-2048x2732/01-coloring.png",
+    "ipad-12.9-2048x2732/02-photo.png",
+    "ipad-12.9-2048x2732/03-friend.png",
+    "ipad-12.9-2048x2732/04-library.png",
+    "ipad-12.9-2048x2732/05-mono.png",
+    "ipad-12.9-2048x2732/06-layers.png",
+    "ipad-12.9-2048x2732/07-rosette.png",
+    "ipad-12.9-2048x2732/08-finished.png"
   ]
 }
