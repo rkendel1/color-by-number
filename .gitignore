@@ -21,3 +21,6 @@ src/**/*.[hH][eE][iI][cC]
 
 # The photo converter page for the phone app, built by `npm run build:studio`
 native/studio.generated.ts
+
+# The App Review demo password (scripts/app-review-account.mts): entered in App Store Connect, never committed
+appstore/metadata/review_information/demo_password.txt

@@ -8,11 +8,12 @@ hand or with `fastlane deliver`.
 | --- | --- | --- |
 | Name, subtitle, keywords, promotional text, description | `metadata/en-US/*.txt` | Ready; character limits checked (below) |
 | Privacy policy URL | `metadata/en-US/privacy_url.txt` | Filled from `shared/links.ts`; **see open items** |
-| Support URL | `metadata/en-US/support_url.txt` | **TODO: Apple requires one** |
-| Marketing URL (optional) | `metadata/en-US/marketing_url.txt` | The web app; remove it if you would rather not link it |
+| Support URL | `metadata/en-US/support_url.txt` | The website's Support section (`../site/`); **put in your domain** |
+| Marketing URL (optional) | `metadata/en-US/marketing_url.txt` | The website; **put in your domain** |
+| Website (one page: features, privacy, support and FAQ) | `../site/` | Ready to host; **put in the support e-mail** (`site/README.md`) |
 | Categories | `metadata/primary_category.txt`, `secondary_category.txt` | Entertainment, Graphics & Design (recommendation) |
 | Copyright | `metadata/copyright.txt` | **TODO: legal name of the seller** |
-| App Review notes and demo account | `metadata/review_information/` | Notes ready; **demo account TODO** |
+| App Review notes and demo account | `metadata/review_information/` | Ready: the account exists on production (below) |
 | iPhone screenshots, 6.9" (1320 × 2868) | `screenshots/iphone-6.9/` | 8 images, ready to upload |
 | iPad screenshots, 13" (2064 × 2752) | `screenshots/ipad-13/` | 8 images, ready to upload (required: the app supports iPad) |
 | All screenshots on one sheet, for review | `screenshots/overview.png` | Not for upload |
@@ -92,7 +93,7 @@ node --import tsx scripts/appstore/compose.mts
 ```
 
 `capture.mts` writes the raw screens to `.feltkit/appstore/raw/` (`SCENES=coloring,friend` captures only those);
-`compose.mts` writes `screenshots/` and `media-kit/`. Change words in `screenshots.json` and run `compose.mts` again.
+`compose.mts` writes `screenshots/`, `media-kit/` and the website's images (`site/assets/`). Change words in `screenshots.json` and run `compose.mts` again.
 
 ## Claims, checked
 
@@ -117,6 +118,38 @@ Every claim in the listing, and where it is true in the code.
 
 Deliberately **not** in the listing: prints and gifts. `docs/print-fulfillment/readiness.md` says ordering is not ready
 for real customers. When it is, add a screenshot and a description section, and update the privacy answers (below).
+
+## App Review demo account
+
+Starting a game with a friend needs sign-in, so App Review gets a built-in account on the production instance the app
+talks to (`https://color-by-number.fly.dev`, `"instance"` in `native/native.json`).
+
+| | |
+| --- | --- |
+| E-mail | `app-review@example.com` (in `metadata/review_information/demo_user.txt`) |
+| Password | Not in git. It is in `metadata/review_information/demo_password.txt`, which `.gitignore` keeps out, and was given to you in the session that made it |
+| Where it goes | App Store Connect > the app > App Review Information > Sign-in required: user name and password |
+
+`example.com` is reserved (RFC 2606): no mail can reach anyone through it and nobody else can own it, so no password reset
+or verification can ever be sent for it.
+
+Created and checked on 2026-12-15 with `scripts/app-review-account.mts`, which signs in through the same client the
+iOS app uses, signs up only if the account does not exist, and checks that the account can start a game:
+
+```
+created: app-review@example.com on https://color-by-number.fly.dev
+signs in: yes; can start a game: yes; games: 0
+```
+
+To check it again before submitting (or re-create it on a new server, or after someone deleted it):
+
+```bash
+APP_REVIEW_PASSWORD='<the password>' node --import tsx scripts/app-review-account.mts
+```
+
+A wrong password for an existing account is refused, not reset. If the password is lost, delete the account in the app
+(sign in, then About > Delete account) or from the instance's operator tools, then run the script with a
+new one.
 
 ## Answers for App Store Connect
 
@@ -143,19 +176,18 @@ policy first (`docs/print-fulfillment/readiness.md`, blocker 6).
 
 ## Open items (need you)
 
-1. **Support URL.** Apple requires one. `metadata/en-US/support_url.txt` is a placeholder.
+1. **Your domain.** Host `site/`, then put the domain in `metadata/en-US/support_url.txt` and `marketing_url.txt`, and
+   the support e-mail address in `site/index.html` (`site/README.md` lists both).
 2. **Copyright line.** `metadata/copyright.txt` needs the seller's legal name.
-3. **Demo account for App Review.** Starting a game needs sign-in. Create an account on the production server and put
-   it in `metadata/review_information/`. Do not commit the real password: enter it in App Store Connect, or keep it out
-   of git.
+3. **Demo password into App Store Connect** (App Review Information). See "App Review demo account".
 4. **Privacy policy.** The links point to stacklive.dev pages (`shared/links.ts`). Check that they name Color Anything
    and describe what it stores (account e-mail, games). Not verified here.
 5. **Procreate.** The layered file has been checked as a file but never opened in Procreate (README: "has not been
-   tried"). Open one in Procreate on an iPad before the listing promises it; if it does not hold up, change screenshot 6
-   and the "One number at a time" paragraph.
-6. **Bundle identifier.** `native/native.json` says `com.coloranything.app`; the README's Simulator steps say
-   `com.kendelconsulting.coloranything`. Make sure the identifier in App Store Connect is the one the build uses.
-7. **Look at one screenshot on a real iPhone** (see "Two honest limits").
+   tried"). Open one in Procreate on an iPad before the listing promises it; if it does not hold up, change screenshot 6,
+   the "One number at a time" paragraph and the website's Procreate answer.
+6. **Look at one screenshot on a real iPhone** (see "Two honest limits").
+
+The bundle identifier is `com.coloranything.app` (`native/native.json`); the README's Simulator steps now say the same.
 
 Not made: an App Preview video. It is optional; if you want one, record 15 to 30 seconds of coloring on the Simulator
 (`xcrun simctl io booted recordVideo`) at the 6.9" size.

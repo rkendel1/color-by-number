@@ -27,7 +27,7 @@ npm run convert:gallery        # conversion sheets (docs/conversion); also conve
 iOS Simulator (needs Xcode and CocoaPods; Ruby 4 needs `gem install nkf benchmark logger base64 bigdecimal mutex_m drb csv observer`):
 `npx feltkit dev --port 3200`, then `npm run build:ios -- --compile --instance http://localhost:3200`, then `npm run start:ios`
 (Metro; it has to run from `.feltkit/native`, not from the project root), then in `.feltkit/native` `xcrun simctl install booted build/ios/Build/Products/Debug-iphonesimulator/ColorAnything.app`
-and `xcrun simctl launch booted com.kendelconsulting.coloranything`. The Debug app loads its JavaScript from Metro. It is
+and `xcrun simctl launch booted com.coloranything.app`. The Debug app loads its JavaScript from Metro. It is
 unsigned: it runs on the Simulator only; a device or App Store build needs signing (`eas.json` is generated for EAS).
 
 The iOS app talks to the deployed server, https://color-by-number.fly.dev (`"instance"` in `native/native.json`). To use a local one

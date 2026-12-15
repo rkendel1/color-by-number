@@ -134,7 +134,7 @@ mkdirSync(join(KIT, "devices"), { recursive: true });
 mkdirSync(join(KIT, "logo"), { recursive: true });
 const kit = await browser.newPage({ viewport: { width: 2400, height: 3400 }, deviceScaleFactor: 1 });
 const renders: Record<string, string> = {};
-for (const [id, scenes] of [["iphone-6.9", ["coloring", "photo", "friend", "library", "rosette"]], ["ipad-13", ["coloring", "rosette"]]] as const) {
+for (const [id, scenes] of [["iphone-6.9", ["coloring", "photo", "friend", "library", "mono", "layers", "rosette"]], ["ipad-13", ["coloring", "rosette"]]] as const) {
   const device = DEVICES.find((d) => d.id === id)!;
   for (const scene of scenes) {
     await kit.setContent(html(device, copy.screens.find((c) => c.scene === scene)!, true));
@@ -182,5 +182,23 @@ for (const [file, scale] of [["hero-1200x630.png", 1], ["hero-2400x1260.png", 2]
   await h.close();
   console.log(`media-kit/${file}`);
 }
+
+// ---------------------------------------------------------------- website images (site/index.html)
+// Web-sized copies of the device renders (the 3x renders are several megabytes each), the icon, the social card.
+const SITE = join(ROOT, "site/assets");
+mkdirSync(SITE, { recursive: true });
+const small = await browser.newPage({ viewport: { width: 1200, height: 2000 }, deviceScaleFactor: 1 });
+for (const scene of ["coloring", "photo", "friend", "library", "mono", "layers", "rosette"]) {
+  await small.setContent(`<style>html,body{margin:0;background:transparent}</style><img id="x" style="display:block;width:640px" src="data:image/png;base64,${b64(join(KIT, renders[`iphone-6.9/${scene}`]!))}">`);
+  await small.locator("#x").screenshot({ path: join(SITE, `phone-${scene}.png`), omitBackground: true });
+}
+await small.close();
+writeFileSync(join(SITE, "og.png"), readFileSync(join(KIT, "hero-1200x630.png")));
+writeFileSync(join(SITE, "mark.svg"), mark);
+writeFileSync(join(SITE, "icon-180.png"), readFileSync(join(ROOT, "public/apple-touch-icon.png")));
+writeFileSync(join(SITE, "favicon.png"), readFileSync(join(ROOT, "public/favicon.png")));
+writeFileSync(join(SITE, "photo.jpg"), readFileSync(join(ROOT, ".feltkit/appstore/photo.jpg")));
+console.log("site/assets/");
+
 await browser.close();
 writeFileSync(join(OUT, "files.json"), JSON.stringify(written, null, 2) + "\n");
