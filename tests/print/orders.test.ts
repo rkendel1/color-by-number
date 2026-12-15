@@ -216,6 +216,24 @@ test("the same order key twice is one order; a wrong token reads nothing; no sec
   await assert.rejects(t.action(api.prints.refresh, { orderId: a.orderId, token: a.token }), /no such order/, "fails closed without the server secret");
 });
 
+test("each order records the application, tenant and customer it belongs to", async () => {
+  const args = { variantId: "fineart-11x14", countryCode: "US", source: "photo" as const, contentType: "image/jpeg" as const, acknowledgeLowQuality: false };
+  const guest = await t.action(api.prints.start, { ...newKeys(), ...args });
+  const signedIn = await t.as("sam").action(api.prints.start, { ...newKeys(), ...args });
+  // The record is internal (no surface reads it); the runtime's own internal call does.
+  const read = async (orderId: string) => {
+    const r = await t.runtime.call("prints:record", { orderId }, { principal: null, via: "test" as never, internal: true });
+    assert.ok(r.ok, JSON.stringify(r));
+    return r.value as { applicationId?: string; tenantId?: string; customerId?: string } | null;
+  };
+  const g = await read(guest.orderId);
+  const s = await read(signedIn.orderId);
+  assert.equal(g?.applicationId, "color-anything");
+  assert.equal(g?.tenantId, "color-anything");
+  assert.equal(g?.customerId, "guest");
+  assert.equal(s?.customerId, "sam");
+});
+
 test("a photo: real pixels decide; a soft print needs acknowledgement; a too-small photo is refused", async () => {
   const ok = await t.action(api.prints.offer, { variantId: "fineart-11x14", countryCode: "US", source: "photo", width: 3300, height: 4200 });
   assert.equal(ok.quality, "great");

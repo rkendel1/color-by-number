@@ -1,12 +1,16 @@
 // Runs the Prodigi adapter (shared/print/prodigi.ts) against Prodigi's REAL sandbox: never printed, never charged.
-// Usage: PRODIGI_API_KEY=<sandbox key> node --import tsx scripts/prodigi-sandbox.mts [--order]
+// Usage: PRODIGI_API_KEY=<sandbox key> node --import tsx scripts/prodigi-sandbox.mts [--order] [--shared]
+// --shared: through the shared path the server uses by default (@appport/prodigi hosted by localInvoker, behind
+// @feltdb/commerce's appportFulfillment); the log goes to api-test-log-shared.json.
 //   (in a Claude Code cloud session the proxy injects the saved key: PRODIGI_API_KEY=proxy-injected)
 //   Node must send through the proxy there: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
 // Checks every catalog SKU + attributes, quotes each to every country we sell to, prices them with our policy, and with
 // --order runs one order's lifecycle: create, repeat create (idempotency), find by our reference, get, cancel.
 // Writes docs/print-fulfillment/api-test-log.json. The test recipient is fictional; the asset is Prodigi's own sample.
 import { writeFileSync } from "node:fs";
-import { prodigiProvider, PRODIGI_SANDBOX } from "../shared/print/prodigi.ts";
+import { prodigiProvider, PRODIGI_CAPABILITIES, PRODIGI_SANDBOX } from "../shared/print/prodigi.ts";
+import { appportFulfillment, type CapabilityInvoker } from "@feltdb/commerce";
+import { localInvoker } from "@appport/prodigi";
 import { VARIANTS, SELL_TO, STORE_CURRENCY, layoutOf } from "../shared/print/catalog.ts";
 import { price, DEFAULT_POLICY } from "../shared/print/pricing.ts";
 import { chooseShipping } from "../shared/print/orders.ts";
@@ -27,7 +31,23 @@ const fetchImpl: Fetch = async (url, init) => {
   calls.push({ method: init?.method ?? "GET", path: new URL(url).pathname + new URL(url).search, status: res.status, ms: Date.now() - t });
   return { status: res.status, text: async () => text };
 };
-const prodigi = prodigiProvider({ apiKey: key, baseUrl: PRODIGI_SANDBOX, fetch: fetchImpl, timeoutMs: 30_000 });
+const shared = process.argv.includes("--shared");
+const prodigi = shared
+  ? appportFulfillment({
+      name: "prodigi",
+      capabilities: PRODIGI_CAPABILITIES,
+      metadata: { source: "color-anything-sandbox-check" },
+      invoke: (await localInvoker({
+        apiKey: key,
+        config: { environment: "sandbox", timeoutMs: 30_000 },
+        fetch: async (r) => {
+          const res = await fetchImpl(r.url, { method: r.method, headers: { ...(r.headers ?? {}) }, ...(r.body !== undefined ? { body: r.body as string } : {}), ...(r.signal ? { signal: r.signal } : {}) });
+          const text = await res.text();
+          return { status: res.status, ok: res.status >= 200 && res.status < 300, headers: { get: () => null }, text: async () => text, json: async () => JSON.parse(text) };
+        },
+      })) as CapabilityInvoker,
+    })
+  : prodigiProvider({ apiKey: key, baseUrl: PRODIGI_SANDBOX, fetch: fetchImpl, timeoutMs: 30_000 });
 const err = (e: unknown) => (e instanceof PrintError ? `${e.code}: ${e.message}` : e instanceof Error ? e.message : String(e));
 // The same choice the order service makes (shared/print/orders.ts).
 const pick = (qs: VendorQuote[], destination: string) => chooseShipping(qs, destination);
@@ -149,7 +169,7 @@ if (process.argv.includes("--order")) {
  }
 }
 log.calls = calls;
-writeFileSync(new URL("../docs/print-fulfillment/api-test-log.json", import.meta.url), JSON.stringify(log, null, 2) + "\n");
+writeFileSync(new URL(shared ? "../docs/print-fulfillment/api-test-log-shared.json" : "../docs/print-fulfillment/api-test-log.json", import.meta.url), JSON.stringify(log, null, 2) + "\n");
 const okP = products.filter((p) => (p as { ok: boolean }).ok).length;
 const okQ = quotes.filter((q) => (q as { ok: boolean }).ok).length;
 console.log(`products ${okP}/${products.length} ok, quotes ${okQ}/${quotes.length} ok, ${calls.length} calls`);
