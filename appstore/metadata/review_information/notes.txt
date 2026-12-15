@@ -1,0 +1,7 @@
+Coloring on your own needs no account and no network: open the app, tap any picture, pick a color at the bottom and tap the shapes with that number.
+
+"With a friend" (second tab) needs a free account. Sign in with the demo account in App Review Information (e-mail and password), tap "Start a game", choose a picture, and send the link to any browser (for example Safari on a Mac) to play the friend's side: the friend types a name and plays, with no account.
+
+Account deletion: About (the (i) button on the Color tab) > Delete account, or under "With a friend". Please do not delete the demo account; if it is deleted, signing up again with any e-mail address works too.
+
+"Add your own" (first tile on the Color tab) asks for photo or camera access only when used; the photo is turned into a coloring page on the device and is not uploaded.

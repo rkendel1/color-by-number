@@ -1,0 +1,22 @@
+{
+  "iphone-6.9": [
+    "iphone-6.9/01-coloring.png",
+    "iphone-6.9/02-photo.png",
+    "iphone-6.9/03-friend.png",
+    "iphone-6.9/04-library.png",
+    "iphone-6.9/05-mono.png",
+    "iphone-6.9/06-layers.png",
+    "iphone-6.9/07-rosette.png",
+    "iphone-6.9/08-finished.png"
+  ],
+  "ipad-13": [
+    "ipad-13/01-coloring.png",
+    "ipad-13/02-photo.png",
+    "ipad-13/03-friend.png",
+    "ipad-13/04-library.png",
+    "ipad-13/05-mono.png",
+    "ipad-13/06-layers.png",
+    "ipad-13/07-rosette.png",
+    "ipad-13/08-finished.png"
+  ]
+}

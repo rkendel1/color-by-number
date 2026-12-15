@@ -1,0 +1,55 @@
+{
+  "note": "Captions for the App Store screenshots, in upload order. compose.mts reads this file; edit the words here and run it again. Every claim is checked against the app in appstore/README.md (Claims, checked).",
+  "screens": [
+    {
+      "scene": "coloring",
+      "headline": "When you're bored,\nmake something.",
+      "sub": "Calm color-by-number. Tap a color, tap its number, watch it fill.",
+      "background": "#2f6f6b"
+    },
+    {
+      "scene": "photo",
+      "headline": "Turn your photos\ninto coloring pages",
+      "sub": "Photos, sketches and artwork become pages, made right on your phone.",
+      "background": "#c9573f",
+      "overlay": "photo"
+    },
+    {
+      "scene": "friend",
+      "headline": "Color together,\none turn each",
+      "sub": "Send a link. Your friend plays in any browser, with no app or account.",
+      "background": "#5b4e86",
+      "overlay": "notification"
+    },
+    {
+      "scene": "library",
+      "headline": "Your gallery,\nright where you left it",
+      "sub": "Every tap is saved on your device. No account needed to color, and it works offline.",
+      "background": "#4f7f5c"
+    },
+    {
+      "scene": "mono",
+      "headline": "See it in light\nand shade",
+      "sub": "Black & white numbers every shade, from 1, the darkest, to the lightest.",
+      "background": "#3f342c"
+    },
+    {
+      "scene": "layers",
+      "headline": "Build it up,\none number at a time",
+      "sub": "View each shade on its own, then send a layered file and palette to Procreate.",
+      "background": "#2f5d78"
+    },
+    {
+      "scene": "rosette",
+      "headline": "Patterns, landscapes\nand one sleepy cat",
+      "sub": "Original pictures to start with, and room for everything you make.",
+      "background": "#b5792a"
+    },
+    {
+      "scene": "finished",
+      "headline": "No ads.\nNo streaks. No rush.",
+      "sub": "Just you, a picture and a few quiet minutes.",
+      "background": "#8a4a5f"
+    }
+  ]
+}

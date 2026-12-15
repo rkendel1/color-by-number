@@ -178,10 +178,10 @@ try {
   await shot(app, "pictures", "The person's own picture, finished, on their phone (nothing has left the phone)");
 
   await tap(app, "Garden flowers");
-  await waitText(app, "Order a print");
-  await shot(app, "finished", "Finished picture: “Order a print” appears for pictures made from the person's own photos");
+  await waitText(app, "Prints & gifts");
+  await shot(app, "finished", "Finished picture: “Prints & gifts” appears for pictures made from the person's own photos");
 
-  await tap(app, "Order a print");
+  await tap(app, "Prints & gifts");
   await waitText(app, "Continue to payment");
   await waitText(app, /^Total$/);
   await shot(app, "choose", "Choose what to print, product and size; the preview is cut to the print's shape");
