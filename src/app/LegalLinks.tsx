@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { LEGAL_LINKS } from "../../shared/links";
+import { LEGAL_LINKS, SUPPORT_EMAIL } from "../../shared/links";
 
 /** Privacy policy, terms and user privacy, as quiet links. */
 export function LegalLinks({ before = "" }: { before?: string }) {
@@ -13,6 +13,14 @@ export function LegalLinks({ before = "" }: { before?: string }) {
           </a>
         </Fragment>
       ))}
+      {" · "}
+      <a className="text-link" href="/site/" target="_blank" rel="noreferrer">
+        About
+      </a>
+      {" · "}
+      <a className="text-link" href={`mailto:${SUPPORT_EMAIL}?subject=Color%20Anything`}>
+        Support: {SUPPORT_EMAIL}
+      </a>
     </span>
   );
 }

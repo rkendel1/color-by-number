@@ -35,7 +35,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { Logo } from "./Logo";
 import { Onboarding } from "./Onboarding";
 import { openLink, openPrivacy, openTerms } from "./links";
-import { LEGAL_LINKS } from "../shared/links";
+import { LEGAL_LINKS, SUPPORT_EMAIL } from "../shared/links";
 import { C } from "./theme";
 import { Navigator, useNav, type Screen } from "./nav";
 import { Header, IconButton, PrimaryButton, Thumbnail } from "./ui";
@@ -296,6 +296,9 @@ function AboutScreen() {
               {l.label}
             </Text>
           ))}
+          <Text style={styles.legalLink} onPress={() => openLink(`mailto:${SUPPORT_EMAIL}?subject=Color%20Anything`)} accessibilityRole="link">
+            Support: {SUPPORT_EMAIL}
+          </Text>
         </View>
       </ScrollView>
     </View>

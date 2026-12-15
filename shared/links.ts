@@ -14,3 +14,6 @@ export const LEGAL_LINKS = [
 
 /** Asked before an account is deleted, on the web and in the app. */
 export const DELETE_ACCOUNT_WARNING = "Your games, their history and your sign-in are erased from the server. Friends' links stop working. Pictures on this device stay. This can't be undone.";
+
+/** Where people write for help: on the website, in the web app's footer and in the iOS app's About screen. */
+export const SUPPORT_EMAIL = "randy@stacklive.dev";
