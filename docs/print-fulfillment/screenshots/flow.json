@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T23:12:10.488Z",
+  "at": "2026-12-15T00:30:58.677Z",
   "ok": true,
   "failure": null,
   "steps": [
@@ -9,7 +9,7 @@
     },
     {
       "file": "02-finished.png",
-      "caption": "Finished picture: “Order a print” appears for pictures made from the person's own photos"
+      "caption": "Finished picture: “Prints & gifts” appears for pictures made from the person's own photos"
     },
     {
       "file": "03-choose.png",
