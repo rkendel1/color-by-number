@@ -29,8 +29,8 @@
   "dependencies": {
     "@appport/prodigi": "file:vendor/appport-prodigi-0.1.0.tgz",
     "@feltdb/commerce": "file:vendor/feltdb-commerce-0.1.0.tgz",
-    "@feltdb/feltkit": "file:vendor/feltdb-feltkit-0.6.2-delete.tgz",
-    "@feltdb/webllm": ">=0.25.0 <1.0.0",
+    "@feltdb/feltkit": "file:vendor/feltdb-feltkit-0.6.8-delete.tgz",
+    "@feltdb/webllm": "^0.27.0",
     "@mlc-ai/web-llm": "^0.2.84",
     "expo": "^58.1.2",
     "jpeg-js": "^0.4.4",

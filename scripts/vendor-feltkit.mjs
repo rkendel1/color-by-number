@@ -1,4 +1,4 @@
-// FeltKit (0.6.2, 0.6.3) has no way to delete an account, and app code may not touch account records
+// FeltKit (up to and including 0.6.8) has no way to delete an account, and app code may not touch account records
 // (docs/feltkit-gaps.md, G14). The App Store requires it. `node scripts/vendor-feltkit.mjs [version]` takes the
 // published package, adds AccountStore.remove, POST /api/auth/delete, client.deleteAccount() and
 // useSession().deleteAccount, and writes it to vendor/, which package.json installs. A packaged dependency (not an
@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
-const version = process.argv[2] ?? "0.6.2";
+const version = process.argv[2] ?? "0.6.8";
 const work = mkdtempSync(join(tmpdir(), "feltkit-"));
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, stdio: ["ignore", "pipe", "inherit"] }).toString().trim();
 const published = run("npm", ["pack", `@feltdb/feltkit@${version}`, "--silent"], work);
